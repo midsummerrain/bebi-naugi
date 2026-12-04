@@ -881,6 +881,8 @@ summary small { font-weight: 400; color: var(--soft); }
 .tier.near .badge { background: var(--lavender); }
 .tier.new .badge { background: var(--edge); }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+/* The end of a long grid that is still being drawn (app.js grows it as it scrolls near). */
+.grid-tail { grid-column: 1 / -1; height: 1px; margin-top: -14px; }
 /* A dish card: the picture on top, then the name, one line of facts, one line on what is missing
    and the cook who made the video. */
 .card {
@@ -2788,17 +2790,50 @@ window.NAU = {"built":"2026-12-04","ing":[["bi-chay","bì chay","vegetarian shre
     if (layer) { layer.width = w; layer.height = h; drawNorth(performance.now()); }
     field.dataset.painted = 'true';
   }
+  // How far down the page is, without asking the browser for the page height every frame (reading
+  // it forces a layout when cards have just been drawn): kept by a ResizeObserver instead.
+  let pageRoom = null;
+  const measureRoom = () => { pageRoom = document.documentElement.scrollHeight - innerHeight; };
+  if ('ResizeObserver' in window) new ResizeObserver(measureRoom).observe(document.documentElement);
+  addEventListener('resize', measureRoom, {passive: true});
   function scrollFraction() {
-    const room = document.documentElement.scrollHeight - innerHeight;
-    return room > 0 ? Math.min(1, Math.max(0, scrollY / room)) : 0;
+    if (pageRoom === null) measureRoom();
+    return pageRoom > 0 ? Math.min(1, Math.max(0, scrollY / pageRoom)) : 0;
+  }
+  // Where each star sits only changes when the view turns (with the scroll, or with the clock by a
+  // few hundredths of a degree every 10 seconds), so the places are worked out then and each frame
+  // only twinkles them. The two sparkles ride on Polaris and the brightest star in view.
+  let placed = null, sparkles = null;
+  function placeStars(W, H, turn) {
+    const now = skyNow(), key = `${W}x${H}|${turn.toFixed(2)}|${Math.floor(now / 10000)}`;
+    if (placed?.key === key) return placed;
+    const view = northView(lstAt(now) + turn), stars = [];
+    let polaris = null, brightest = null;
+    // No ground on the page, so the sky is shown whole, stars below the horizon at their true places.
+    for (const s of NORTH_STARS) {
+      const p = view(s);
+      if (!p || p.x < -3 || p.x > W + 3 || p.y < -3 || p.y > H + 3) continue;
+      stars.push({s, x: Math.round(p.x), y: Math.round(p.y), amp: Math.min(.85, .4 + .5 * Math.max(0, 1 - Math.asin(p.up) / toRad / 55))});
+      if (s.polaris) polaris = p;
+      else if (p.up > .1 && (!brightest || s.mag < brightest.mag)) brightest = {...p, mag: s.mag, color: s.color};
+    }
+    sparkles ||= [...document.querySelectorAll('.field-sparkles i')];
+    sparkles.forEach((el, i) => {
+      const p = i === 0 ? polaris : brightest;
+      el.hidden = !p;
+      if (!p) return;
+      el.style.left = (Math.round(p.x) + .5) * north.pixel + 'px';
+      el.style.top = (Math.round(p.y) + .5) * north.pixel + 'px';
+      if (i === 1) el.style.background = p.color;
+    });
+    return (placed = {key, view, stars});
   }
   function drawNorth(t) {
     const canvas = document.getElementById('fieldStars');
     const ctx = canvas && canvas.getContext('2d');
     if (!ctx || !north.width) return;
     const W = canvas.width, H = canvas.height, progress = scrollFraction();
-    const turn = calm ? 0 : progress * 100;
-    const view = northView(lstAt(skyNow()) + turn);
+    const {view, stars} = placeStars(W, H, calm ? 0 : progress * 100);
     ctx.clearRect(0, 0, W, H);
     // Dawn creeping up in the east (to the right when facing north) near the end of the page.
     if (progress > .7) {
@@ -2807,16 +2842,9 @@ window.NAU = {"built":"2026-12-04","ing":[["bi-chay","bì chay","vegetarian shre
       glow.addColorStop(1, 'rgba(64,82,124,0)');
       ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
     }
-    let polaris = null, brightest = null;
-    // No ground on the page, so the sky is shown whole, stars below the horizon at their true places.
-    for (const s of NORTH_STARS) {
-      const p = view(s);
-      if (!p || p.x < -3 || p.x > W + 3 || p.y < -3 || p.y > H + 3) continue;
+    for (const {s, x, y, amp} of stars) {
       const wave = calm ? .5 : (.5 + .5 * Math.sin(t * s.speed + s.phase)) * (.65 + .35 * Math.sin(t * s.speed * 2.7 + s.phase * 1.3));
-      const amp = Math.min(.85, .4 + .5 * Math.max(0, 1 - Math.asin(p.up) / toRad / 55));
-      drawStar(ctx, Math.round(p.x), Math.round(p.y), s.mag, s.color, twinkleGlow(s.mag, amp, wave), .32, glint(t, s));
-      if (s.polaris) polaris = p;
-      else if (p.up > .1 && (!brightest || s.mag < brightest.mag)) brightest = {...p, mag: s.mag, color: s.color};
+      drawStar(ctx, x, y, s.mag, s.color, twinkleGlow(s.mag, amp, wave), .32, glint(t, s));
     }
     // Leonid meteors: a streak every 5 to 11 seconds, flying straight out from the radiant.
     if (!calm) {
@@ -2834,15 +2862,6 @@ window.NAU = {"built":"2026-12-04","ing":[["bi-chay","bì chay","vegetarian shre
     drawLanterns(ctx, t, W, H);
     north.view = view;
     drawNorthFigure(view, t);
-    // The two sparkles ride on Polaris and the brightest star in view.
-    [...document.querySelectorAll('.field-sparkles i')].forEach((el, i) => {
-      const p = i === 0 ? polaris : brightest;
-      el.hidden = !p;
-      if (!p) return;
-      el.style.left = (Math.round(p.x) + .5) * north.pixel + 'px';
-      el.style.top = (Math.round(p.y) + .5) * north.pixel + 'px';
-      if (i === 1) el.style.background = p.color;
-    });
   }
   // The figure lines show only over bare background, not the banner, cards, panels or controls.
   {
@@ -3476,7 +3495,7 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
       siteInfo: 'About', footTakedown: 'Are you the creator? Ask for removal or a fix', footSibling: 'bebi ăn gì? (find a place)',
       time: 'Time', anyTime: 'Any', upTo: n => `Under ${n} min`, cuisine: 'Cuisine', role: 'Kind', more: 'More',
       chay: 'Vegetarian', cheap: 'Cheap', easy: 'Easy', withVideo: 'Has video',
-      ready: 'Cook now', readyNote: 'You have everything, counting the pantry you chose.', near: 'Missing 1–2 things', nearNote: 'Buy one or two things and you are set.',
+      ready: 'Cook now', near: 'Missing 1–2 things',
       fresh: 'New ideas', showMore: n => `Show ${n} more`, showAll: n => `Show all (${n})`, levelLabel: 'Difficulty', levelAll: 'Any difficulty', sortLabel: 'Sort', sorts: {'': 'Recommended', quick: 'Quickest first', easy: 'Easiest first', hard: 'Hardest first', name: 'Name A–Z'},
       allDishes: 'All dishes', allRiceStyles: 'Either', withRice: 'With rice', noRice: 'No rice', riceLabel: 'Meal style', tiersLabel: 'Suggestion lists',
       missingN: n => `${n} missing`, noVideoShort: 'No video yet', otherSide: n => `Nothing on this side yet. The other side has ${n} dishes.`,
@@ -3520,8 +3539,12 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
   };
   let lang = 'vi';
   const t = key => T[lang][key];
-  const nf = n => n.toLocaleString(lang === 'vi' ? 'vi-VN' : 'en-US');
+  // One formatter and one collator per language, made once: toLocaleString and localeCompare with a
+  // locale build a new one on every call, which adds up over thousands of cards and sorts.
+  const numberFormats = {vi: new Intl.NumberFormat('vi-VN'), en: new Intl.NumberFormat('en-US')};
+  const nf = n => numberFormats[lang].format(n);
   const titleCollators = {vi: new Intl.Collator('vi'), en: new Intl.Collator('en')};
+  const compareText = (a, b, locale = lang) => titleCollators[locale].compare(a, b);
   const byTitle = (a, b) => titleCollators[lang].compare(dishName(a.d), dishName(b.d)) || a.d.i - b.d.i;
   const ingName = j => lang === 'en' && ING[j].en ? ING[j].en : ING[j].vi;
   const dishName = d => lang === 'en' && d.en ? d.en : d.vi;
@@ -3868,7 +3891,7 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
     }
   });
   // A card's preview loads when the card comes near the screen (not with Data Saver on), four at a
-  // time, and shows only once drawn; one that has not drawn itself in 15 seconds is dropped and the
+  // time, and shows only once drawn; one that has not drawn itself in 10 seconds is dropped and the
   // card keeps its picture.
   const LIVE_AT_ONCE = 4, liveQueue = [];
   let liveMisses = 0, liveHits = 0, liveOff = (() => { try { return sessionStorage.getItem('nau-live-off') === '1'; } catch { return false; } })();
@@ -3876,12 +3899,29 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
     ? new IntersectionObserver(entries => entries.forEach(en => { if (en.isIntersecting) { liveWatch.unobserve(en.target); fillLive(en.target); } }), {rootMargin: '200px 0px'})
     : null;
   function fillLive(pic) { if (!liveOff) { liveQueue.push(pic); pumpLive(); } }
+  // A preview whose card has scrolled far away is taken down (each is a whole TikTok player, and
+  // keeping one for every card scrolled past made the page slow); it loads again when the card
+  // comes back near.
+  const NEAR = 1200;
+  const nearScreen = el => { const r = el.getBoundingClientRect(); return r.bottom > -NEAR && r.top < innerHeight + NEAR; };
+  const liveFar = liveWatch ? new IntersectionObserver(entries => entries.forEach(en => {
+    if (en.isIntersecting) return;
+    const pic = en.target, frame = pic.querySelector('iframe.live');
+    liveFar.unobserve(pic);
+    if (frame) { clearTimeout(frame.waitTimer); frame.remove(); }
+    pic.classList.remove('live-on');
+    liveWatch.observe(pic);
+    pumpLive();
+  }), {rootMargin: `${NEAR}px 0px`}) : null;
   function pumpLive() {
     while (liveQueue.length && document.querySelectorAll('iframe.live[data-busy]').length < LIVE_AT_ONCE) {
       const pic = liveQueue.shift(), d = DISH_BY_ID.get(pic.dataset.live), v = d && liveCover(d);
-      if (!v || !pic.isConnected || pic.dataset.liveFailed) continue;
+      if (!v || !pic.isConnected || pic.dataset.liveFailed || pic.querySelector('iframe.live')) continue;
+      // Waited in the queue while the cook scrolled on: load it when it comes near again.
+      if (!nearScreen(pic)) { liveWatch.observe(pic); continue; }
       pic.insertAdjacentHTML('beforeend', playerFrame(v, PLAYER_PREVIEW, 'live', t('previewOf')(v.who)));
       const frame = pic.lastElementChild;
+      liveFar?.observe(pic);
       frame.tabIndex = -1;
       frame.dataset.busy = '1';
       frame.waitTimer = setTimeout(() => {
@@ -3893,7 +3933,9 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
   }
   if (liveWatch) {
     const watch = () => document.querySelectorAll('.pic[data-live]:not([data-watched])').forEach(p => { p.dataset.watched = '1'; liveWatch.observe(p); });
-    new MutationObserver(watch).observe(document.body, {childList: true, subtree: true});
+    // Cards are drawn only inside main (the results, the meal), so dialogs, toasts and menus do not
+    // set this off.
+    new MutationObserver(watch).observe(results.closest('main') || document.body, {childList: true, subtree: true});
     watch();
   }
 
@@ -4003,10 +4045,36 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
     </article></li>`;
   }
   const PAGE = 12;
+  // A long list (up to all 3,000 dishes) is drawn in batches as it scrolls near: building every card
+  // at once made about 140,000 elements and froze the page for seconds on "Xem tất cả món".
+  const BATCH = 48;
+  let gridTail = null;   // the cards of the current grid not drawn yet: {list, from}
+  const gridGrower = 'IntersectionObserver' in window
+    ? new IntersectionObserver(entries => { if (entries.some(en => en.isIntersecting)) growGrid(); }, {rootMargin: '1600px 0px'})
+    : null;
+  function growGrid() {
+    const tail = results.querySelector('.grid-tail');
+    if (!gridTail || !tail) { gridTail = null; gridGrower?.disconnect(); return; }
+    const next = gridTail.list.slice(gridTail.from, gridTail.from + BATCH);
+    gridTail.from += next.length;
+    tail.insertAdjacentHTML('beforebegin', next.map(card).join(''));
+    gridGrower.unobserve(tail);
+    if (gridTail.from >= gridTail.list.length) { tail.remove(); gridTail = null; return; }
+    gridGrower.observe(tail);   // a fresh look: grows again at once if the end is still near
+  }
   function grid(list) {
     const shown = list.slice(0, state.shown), rest = list.length - shown.length;
     const more = rest <= 0 ? '' : `<div class="more-row">${[20, 50].filter(n => n < rest).map(n => `<button type="button" class="btn btn-small more" data-more="${n}">${esc(t('showMore')(n))}</button>`).join('')}<button type="button" class="btn btn-small more" data-more="all">${esc(t('showAll')(nf(list.length)))}</button></div>`;
-    return `<ul class="grid">${shown.map(card).join('')}</ul>${more}`;
+    gridGrower?.disconnect();
+    gridTail = null;
+    let first = shown;
+    if (gridGrower && shown.length > BATCH * 2) {
+      first = shown.slice(0, BATCH * 2);
+      gridTail = {list: shown, from: first.length};
+      // Watch the end of the grid once renderResults has put it on the page.
+      queueMicrotask(() => { const tail = results.querySelector('.grid-tail'); if (tail && gridTail) gridGrower.observe(tail); });
+    }
+    return `<ul class="grid">${first.map(card).join('')}${gridTail ? '<li class="grid-tail" aria-hidden="true"></li>' : ''}</ul>${more}`;
   }
   // Difficulty is independent of browsing the full catalog.
   const levelRow = () => `<span class="label">${esc(t('levelLabel'))}</span>
@@ -4019,7 +4087,10 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
       + option('com', 'withRice', counts?.com) + option('khong', 'noRice', counts?.khong);
   }
 
-  let last;
+  // The suggestion lists for the current choices, worked out when first needed after each render
+  // (the catalog and "Món của mình" views do not need them; the meal and "Chọn hộ mình" do).
+  let lastLists = null;
+  const suggestionLists = () => lastLists || (lastLists = compute());
   function renderSectionKinds(saved) {
     const group = $('#catalogKinds');
     const drinks = state.dishSection === 'drinks';
@@ -4052,7 +4123,7 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
     renderSectionKinds(saved);
   }
   function renderResults() {
-    last = compute();
+    lastLists = null;
     if (state.view === 'saved') {
       const have = haveSet(), of = set => [...set].map(id => DISH_BY_ID.get(id)).filter(Boolean).map(d => score(d, have));
       const favs = sortBy(of(state.fav).sort(byTitle)), keeps = sortBy(of(state.saved).filter(s => !state.fav.has(s.d.id)).sort(byTitle));
@@ -4075,7 +4146,7 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
       return;
     }
     const inSection = currentSection();
-    const {ready, near, fresh, counts} = inSection ? compute(state.rice, inSection) : last;
+    const {ready, near, fresh, counts} = inSection ? compute(state.rice, inSection) : suggestionLists();
     const lists = {ready, near, fresh};
     const here = ready.length + near.length + fresh.length, there = counts.com + counts.khong - here;
     riceSwitch(counts);
@@ -4110,7 +4181,7 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
   function renderGroups() {
     $('#groupTabs').innerHTML = GROUPS.map(([id, vi, en]) => `<button type="button" role="tab" data-group="${id}" aria-selected="${state.group === id}">${icon(GROUP_ICON(id))}${esc(lang === 'vi' ? vi : en)}</button>`).join('');
     const items = ING.filter(g => g.group === state.group && (usedBy.get(g.i) || CHILDREN.has(g.i)))
-      .sort((a, b) => (a.parent >= 0 ? ING[a.parent].vi + ' ' + a.vi : a.vi).localeCompare(b.parent >= 0 ? ING[b.parent].vi + ' ' + b.vi : b.vi, 'vi'));
+      .sort((a, b) => compareText(a.parent >= 0 ? ING[a.parent].vi + ' ' + a.vi : a.vi, b.parent >= 0 ? ING[b.parent].vi + ' ' + b.vi : b.vi, 'vi'));
     $('#groupList').innerHTML = items.map(g => chip(g.i, g.staple
       ? {pressed: state.pantry.has(g.i), toggle: 'pantry'}
       : {cls: g.parent >= 0 ? 'child' : ''})).join('');
@@ -4944,7 +5015,7 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
       }
       return groups.filter(shelf => shelf.ingredients.length).map(({name, ingredients}) =>
         `<div class="tu-shelf"><span class="tu-shelf-name">${esc(name)}</span>
-          <ul class="tu-items">${ingredients.sort((a, b) => ingName(a).localeCompare(ingName(b), lang)).map(item).join('')}</ul></div>`).join('');
+          <ul class="tu-items">${ingredients.sort((a, b) => compareText(ingName(a), ingName(b))).map(item).join('')}</ul></div>`).join('');
     };
     const staples = missingStaples(have), stapleSet = new Set(staples);
     const common = ING.filter(g => !have.has(g.i) && (g.parent < 0 || !have.has(g.parent)) && !isAvoidedIngredient(g.i)
@@ -4952,7 +5023,7 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
       .sort((a, b) => (unlocked.get(b.i) || 0) - (unlocked.get(a.i) || 0)
         || stapleSet.has(b.i) - stapleSet.has(a.i)
         || (usedBy.get(b.i) || 0) - (usedBy.get(a.i) || 0)
-        || ingName(a.i).localeCompare(ingName(b.i), lang));
+        || compareText(ingName(a.i), ingName(b.i)));
     const ideasFor = cold => common.filter(g => isCold(g.i) === cold).slice(0, 36).map(g => g.i);
     const names = {cold: t('tuCold'), dry: t('tuDry')};
     const box = (kind, list, empty) => `<section class="tu-box tu-${kind}" aria-labelledby="tu-${kind}-title">
@@ -5102,7 +5173,7 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
   }
   function renderShop() {
     const items = [...state.shop.entries()].map(([id, x]) => ({g: ING_BY_ID.get(id), ...x})).filter(x => x.g)
-      .sort((a, b) => GROUPS.findIndex(g => g[0] === a.g.group) - GROUPS.findIndex(g => g[0] === b.g.group) || a.g.vi.localeCompare(b.g.vi, 'vi'));
+      .sort((a, b) => GROUPS.findIndex(g => g[0] === a.g.group) - GROUPS.findIndex(g => g[0] === b.g.group) || compareText(a.g.vi, b.g.vi, 'vi'));
     shopBody.innerHTML = `<div class="sheet-head">${pxIcon('basket', 'icon')}<h2 id="shopTitle">${esc(t('shopTitle'))}</h2>
         <button type="button" class="close" data-close aria-label="${esc(t('close'))}">${pxIcon('close')}</button></div>
       ${items.length ? `<ul class="shop-list">${items.map(x => `<li class="${x.done ? 'done' : ''}"><label><input type="checkbox" data-done="${x.g.id}" ${x.done ? 'checked' : ''}><span>${esc(ingName(x.g.i))}</span>
@@ -5116,7 +5187,7 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
   const mainKey = j => ING[j].parent >= 0 ? ING[j].parent : j;
   // The family meal is always a rice meal, whichever side of the rice switch is showing.
   function mamCandidates(role) {
-    return mamList(role, state.have.size ? (state.rice === 'com' ? last : compute('com')) : null);
+    return mamList(role, state.have.size ? (state.rice === 'com' ? suggestionLists() : compute('com')) : null);
   }
   function mamList(role, lists) {
     const pool = lists ? [...lists.ready, ...lists.near] : popular('com');
@@ -5205,7 +5276,10 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
       const firstNew = state.shown + 1;
       state.shown = ds.more === 'all' ? Infinity : state.shown + (+ds.more || PAGE);
       renderResults();
-      $(`#results .grid > li:nth-child(${firstNew}) h3 button`)?.focus();
+      // The first new card may be past the batch drawn at once: draw on until it is there.
+      const firstNewCard = () => $(`#results .grid > li:nth-child(${firstNew}) h3 button`);
+      while (!firstNewCard() && gridTail) growGrid();
+      firstNewCard()?.focus();
       return;
     }
     if (ds.level !== undefined) {
@@ -5333,7 +5407,8 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
   });
   $('#mamShuffle').addEventListener('click', () => { state.mamSeed++; state.mamTurn = {}; state.mamFix = {}; persist(); renderMam(); });
   $('#pickButton').addEventListener('click', e => {
-    const pool = state.have.size ? (last.ready.length ? last.ready : last.near.length ? last.near : last.fresh) : popular().slice(0, 60);
+    const lists = state.have.size && suggestionLists();
+    const pool = lists ? (lists.ready.length ? lists.ready : lists.near.length ? lists.near : lists.fresh) : popular().slice(0, 60);
     const choices = pool.slice(0, 40).filter(s => s.d.id !== state.lastPick);
     if (!choices.length) { $('#status').textContent = t('pickNone'); return; }
     const s = choices[Math.floor(Math.random() * choices.length)];
