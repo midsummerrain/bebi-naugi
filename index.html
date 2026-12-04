@@ -274,13 +274,16 @@ h1, h2, h3, h4 { margin: 0; line-height: 1.2; font-weight: 800; }
 .search::-webkit-search-cancel-button { filter: invert(1); }
 .search-bundle .btn { flex-shrink: 0; padding-inline: 20px; background: var(--accent); border-color: var(--accent); color: var(--page); }
 @media (hover:hover) { .search-bundle .btn-primary:hover { background: var(--ink); border-color: var(--ink); } }
-.hero-links { display: flex; flex-wrap: wrap; gap: 6px 26px; margin-top: 14px; }
+.hero-links { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 14px; }
 .link-btn { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font-weight: 600; font-size: var(--fs-md); }
 .link-btn .ico { width: 20px; height: 20px; color: var(--accent); }
 .link-btn span[aria-hidden] { color: var(--accent); transition: transform .15s; }
-@media (max-width: 500px) {
-  .hero-links .link-btn { padding-inline: 10px; border-radius: 6px; background: rgba(24, 16, 19, .88); }
-}
+/* Over the busy kitchen painting the two links sit on dark pills at every width, so they stay readable. */
+.hero-links .link-btn { padding-inline: 12px 14px; border-radius: 6px; background: rgba(24, 16, 19, .88); box-shadow: inset 0 0 0 1px #5a3b2d; }
+@media (max-width: 500px) { .hero-links .link-btn { padding-inline: 10px; } }
+/* A long label and a short one for the same control; the short one shows on phones. */
+.label-short { display: none; }
+@media (max-width: 500px) { .label-long { display: none; } .label-short { display: inline; } }
 @media (hover:hover) { .link-btn:hover { color: var(--accent); } .link-btn:hover span[aria-hidden] { transform: translateX(4px); } }
 /* The kitchen: the wall layer (the round window cut out, so the page sky shows through) and the
    counter layer, both anchored right at a whole-number scale, the three friends between them, and
@@ -992,8 +995,6 @@ summary small { font-weight: 400; color: var(--soft); }
 .card-meta-level-2 { --badge-edge: #c6acff; --badge-stamp: #d5b1f1; --badge-ink: #f2ddff; }
 .card-meta-level-3 { --badge-edge: #ff9fba; --badge-stamp: #f2a5bd; --badge-ink: #ffe0ea; }
 .card-meta-item[data-meta="kcal"] { --badge-edge: #ffc078; --badge-stamp: #ffb580; --badge-ink: #ffe0c0; }
-.card-meta-item.card-meta-empty { --badge-edge: #a6a8c1; --badge-stamp: #aaa3b8; --badge-ink: #ded8e8; }
-.card-meta-empty .card-meta-icon { filter: grayscale(1); }
 .card-meta-value {
   min-width: 0;
   overflow-wrap: anywhere;
@@ -1060,6 +1061,13 @@ summary small { font-weight: 400; color: var(--soft); }
 .fit.miss { color: var(--miss); }
 .fit.swap { display: flex; align-items: baseline; gap: 6px; color: var(--have); }
 .fit.swap .ico { width: 12px; height: 12px; flex: none; }
+/* What can be left out (garnish, chilli, MSG...): quiet, it is good news, not a problem. */
+.fit.omit { color: var(--soft); }
+/* How good a stand-in is: the same kind (green) or close enough (amber); "can skip" in grey. */
+.swap-kind { flex: none; align-self: center; padding: 0 5px; font-size: .6875rem; font-weight: 700; line-height: 1.5; white-space: nowrap; clip-path: var(--px-small); background: #163a26; color: var(--have); }
+.swap-kind.kind-close { background: #3a3016; color: #f4cf6b; }
+.swap-kind.kind-omit { background: var(--control); color: var(--soft); }
+.recipe-swaps .swap-kind { justify-self: start; }
 .fit b { font-weight: 600; color: var(--ink); }
 .opts { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 999px; background: rgba(5,6,8,.78); color: var(--ink); }
 .opts .ico { width: 16px; height: 5px; }
@@ -1089,9 +1097,11 @@ summary small { font-weight: 400; color: var(--soft); }
 /* Mâm cơm: three slots, one món mặn, one canh, one rau. */
 .mam { margin-top: 18px; padding: 18px clamp(14px, 2vw, 22px); background: var(--night-glass); border: 2px solid var(--accent); border-radius: 13px; }
 .mam-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
-.slot { display: grid; gap: 8px; }
+/* The three slots line up: label on top, the card filling the middle, "Đổi món" on one baseline. */
+.slot { display: grid; grid-template-rows: auto 1fr auto; gap: 8px; align-content: start; }
+.slot > .grid, .slot > .grid > li { height: 100%; }
 .slot-label { font-size: var(--fs-xs); font-weight: 600; color: var(--accent); letter-spacing: .04em; text-transform: uppercase; }
-.slot .card { height: auto; }
+.slot .card { height: 100%; }
 .slot-empty { padding: 16px; border: 2px dashed var(--line); color: var(--soft); font-size: var(--fs-sm); }
 
 /* ------------------------------------------------------------------ dialogs */
@@ -1122,6 +1132,9 @@ summary small { font-weight: 400; color: var(--soft); }
 .tag { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 3px 10px; font-size: var(--fs-sm); clip-path: var(--px-small); background: var(--control); }
 .tag.have { background: #163a26; color: var(--have); }
 .tag.swap { background: transparent; color: var(--have); border: 1px solid currentColor; }
+.tag.swap.buy { color: var(--miss); }
+.tag.omit { background: transparent; color: var(--soft); border: 1px dashed currentColor; }
+.recipe-swaps li small { color: var(--miss); font-size: var(--fs-xs); }
 .recipe-swaps { margin: 16px 0; padding: 10px 12px; border-inline-start: 2px solid var(--have); }
 .sheet .recipe-swaps h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; color: var(--have); }
 .recipe-swaps ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
@@ -1177,6 +1190,10 @@ summary small { font-weight: 400; color: var(--soft); }
   .opts { width: 36px; height: 36px; top: 6px; right: 6px; }
   .marks { top: 6px; left: 6px; }
   .tier-tab { padding: 6px 10px; font-size: var(--fs-sm); }
+  /* All three tabs fit on one line with their short names, nothing hidden off the edge. */
+  .tier-tabs { gap: 2px; }
+  .tier-tab { flex: 1 1 auto; justify-content: center; gap: 5px; padding-inline: 4px; min-width: 0; white-space: nowrap; }
+  .tier-tab b { min-width: 0; padding: 0 5px; }
   .brand span { display: none; }
   .footer-brand span { display: inline; }
   .footer:has(> details[open]) { flex-wrap: wrap; }
@@ -1186,6 +1203,9 @@ summary small { font-weight: 400; color: var(--soft); }
   .nav-link { font-size: var(--fs-xs); }
   .filter-row .label { min-width: 100%; }
   .ing-table .kind { min-width: 100%; }
+}
+@media (max-width: 370px) {
+  .tier-tab { gap: 3px; font-size: .8125rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
@@ -3395,6 +3415,8 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
       viewAllDishes: 'Xem tất cả món', filterByDish: 'Lọc theo món', anyDishType: 'Tất cả', searchDishes: 'Tìm',
       dishSearchTitle: q => `Kết quả cho “${q}”`, dishSearchEmpty: 'Không có món khớp với từ khóa và bộ lọc hiện tại.',
       dishSections: {steak: 'Steak', rice: 'Cơm', fried: 'Chiên, xào', pasta: 'Mì Ý', dessert: 'Món tráng miệng', ramen: 'Ramen, Mì', 'banh-mi': 'Bánh mì', drinks: 'Nước uống'},
+      dishSectionsShort: {fried: 'Chiên xào', dessert: 'Tráng miệng', ramen: 'Ramen'},
+      tierShort: {ready: 'Nấu ngay', near: 'Thiếu 1–2', fresh: 'Món mới'},
       drinksCounter: 'Quầy nước', drinksCounterMenu: 'Cà phê, trà và sinh\u00a0tố',
       drinkKindLabel: 'Loại đồ uống', allDrinks: 'Tất cả đồ uống',
       drinkKinds: {coffee: 'Cà phê', tea: 'Trà', smoothie: 'Sinh tố', juice: 'Nước ép', soda: 'Soda và giải khát', milk: 'Sữa và cacao', mocktail: 'Mocktail'},
@@ -3442,6 +3464,8 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
       match: n => `Khớp ${n}%`, missing: 'Thiếu', videoBy: h => `Video của @${h}`, videos: n => `${n} video`, noVideo: 'Chưa có video, tìm trên TikTok',
       substituteCount: n => `Có ${n} nguyên liệu thay thế`, substituteTitle: 'Nguyên liệu có thể thay', useInstead: (from, forName) => `Dùng ${from} thay ${forName}`,
       substituteEnergy: 'Kcal trong công thức tính theo nguyên liệu gốc.',
+      swapSame: 'Cùng loại', swapClose: 'Thay tạm', omitLabel: 'Có thể bỏ', omitNote: 'Không có thì bỏ qua, món vẫn nấu được.',
+      swapAvoid: n => `vì bạn không ăn ${n}`, rcBuySwap: n => `Mua ${n} để thay`, rcOmit: 'Có thể bỏ',
       save: 'Lưu món', unsave: 'Bỏ lưu', main: 'Chính', other: 'Phụ', spice: 'Gia vị riêng', ingredients: 'Nguyên liệu',
       ingNote: 'Danh sách do bebi tự ghi lại theo cách nấu phổ biến, có thể khác video.',
       addMissing: n => `Thêm ${n} thứ còn thiếu vào danh sách đi chợ`, added: 'Đã thêm vào danh sách đi chợ', allHave: 'Bạn có đủ nguyên liệu rồi',
@@ -3468,6 +3492,8 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
       viewAllDishes: 'Browse all dishes', filterByDish: 'Filter by dish type', anyDishType: 'All types', searchDishes: 'Search',
       dishSearchTitle: q => `Results for “${q}”`, dishSearchEmpty: 'No dishes match this search and the current filters.',
       dishSections: {steak: 'Steak', rice: 'Rice', fried: 'Fried, stir-fried', pasta: 'Pasta', dessert: 'Desserts', ramen: 'Ramen, noodles', 'banh-mi': 'Banh mi', drinks: 'Drinks'},
+      dishSectionsShort: {fried: 'Fried', ramen: 'Noodles'},
+      tierShort: {ready: 'Cook now', near: 'Missing 1–2', fresh: 'New ideas'},
       drinksCounter: 'Drinks counter', drinksCounterMenu: 'Coffee, tea and smoothies',
       drinkKindLabel: 'Type of drink', allDrinks: 'All drinks',
       drinkKinds: {coffee: 'Coffee', tea: 'Tea', smoothie: 'Smoothies', juice: 'Juices', soda: 'Soda and refreshers', milk: 'Milk and cocoa', mocktail: 'Mocktails'},
@@ -3515,6 +3541,8 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
       match: n => `${n}% match`, missing: 'Missing', videoBy: h => `Video by @${h}`, videos: n => `${n} videos`, noVideo: 'No video yet, search TikTok',
       substituteCount: n => `${n} ingredient ${n === 1 ? 'substitute' : 'substitutes'} available`, substituteTitle: 'Ingredient substitutions', useInstead: (from, forName) => `Use ${from} in place of ${forName}`,
       substituteEnergy: 'Calories are based on the original ingredients.',
+      swapSame: 'Same kind', swapClose: 'Close enough', omitLabel: 'Can skip', omitNote: 'Leave it out if you have none; the dish still works.',
+      swapAvoid: n => `as you don't eat ${n}`, rcBuySwap: n => `Buy ${n} instead`, rcOmit: 'Can skip',
       save: 'Save dish', unsave: 'Unsave', main: 'Main', other: 'Also', spice: 'Special seasoning', ingredients: 'Ingredients',
       ingNote: 'bebi\'s own list for the usual way to cook it; the video may differ.',
       addMissing: n => `Add ${n} missing ${n === 1 ? 'item' : 'items'} to the shopping list`, added: 'Added to the shopping list', allHave: 'You have everything',
@@ -3605,41 +3633,109 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
   // ------------------------------------------------------------------ matching
   const bacon = ING_BY_ID.get('thit-xong-khoi')?.i;
   const pork = ING_BY_ID.get('thit-heo')?.i;
-  const substitutesFor = new Map();
-  function allowSubstitute(required, available, vi, en) {
-    const need = ING_BY_ID.get(required), from = ING_BY_ID.get(available);
-    if (!need || !from) return;
-    if (!substitutesFor.has(need.i)) substitutesFor.set(need.i, []);
-    substitutesFor.get(need.i).push({from: from.i, vi, en});
-  }
-  allowSubstitute('thit-xong-khoi', 'thit-ba-chi',
-    'Thái ba chỉ mỏng và áp chảo cho ra bớt mỡ. Nếm rồi nêm thêm vì ba chỉ tươi nhạt hơn và không có vị khói.',
-    'Slice the pork belly thinly and render some of the fat in the pan. Season to taste because fresh pork belly is milder and unsmoked.');
-  allowSubstitute('thit-ba-chi', 'thit-xong-khoi',
-    'Dùng bacon lát dày nếu có. Nếm trước khi thêm muối vì bacon đã được ướp.',
-    'Use thick-cut bacon if you have it. Taste before adding salt because bacon is already cured.');
-  allowSubstitute('thit-xong-khoi', 'ba-chi-muoi-pancetta',
-    'Pancetta có vị mặn và ít mùi khói hơn. Áp chảo cho mỡ trong rồi mới nêm thêm.',
-    'Pancetta is salty and generally less smoky. Render the fat and taste before adding salt.');
-  allowSubstitute('ba-chi-muoi-pancetta', 'thit-xong-khoi',
-    'Dùng bacon lát dày, cắt theo cỡ trong công thức. Bacon xông khói sẽ làm món thơm mùi khói hơn.',
-    'Use thick-cut bacon and cut it to the size specified. Smoked bacon will give the dish a smokier flavor.');
-  const interchangeable = [
-    ['tom-su', 'tom-the', 'Canh độ chín theo cỡ tôm. Tôm nhỏ chín nhanh hơn.', 'Check doneness based on shrimp size. Smaller shrimp cook faster.'],
-    ['tom-su', 'tom-cang-xanh', 'Chọn tôm có cỡ gần nhau để dễ canh độ chín.', 'Choose similarly sized shrimp so they cook in about the same time.'],
-    ['dui-ga', 'uc-ga', 'Cắt thịt dày đều và canh thời gian theo độ dày từng miếng.', 'Cut the pieces to an even thickness and adjust the cooking time to their size.'],
-    ['nam-mo', 'nam-bao-ngu', 'Cắt miếng vừa ăn và xào đến khi nước nấm bay bớt.', 'Cut into bite-size pieces and sauté until the excess mushroom liquid evaporates.'],
-    ['nam-dui-ga', 'nam-bao-ngu', 'Tùy cỡ nấm, xé hoặc thái miếng vừa ăn rồi canh độ chín.', 'Tear or slice the mushrooms into bite-size pieces and adjust cooking time to their size.'],
-    ['nam-rom', 'nam-mo', 'Cắt nấm theo kích cỡ tương đương để chín đều.', 'Cut the mushrooms to similar sizes so they cook evenly.'],
-    ['cai-ngot', 'cai-thia', 'Tách phần cọng và lá, cho cọng vào trước nếu dày.', 'Separate the stems from the leaves and cook thick stems first.'],
-    ['giam-tao', 'giam-dua', 'Nêm từng ít một vì độ chua của hai loại giấm khác nhau.', 'Add the vinegar gradually because the two types differ in acidity.'],
-    ['pho-mai-parmesan', 'pho-mai-grana-padano', 'Bào mịn và nếm trước khi thêm muối.', 'Grate it finely and taste the dish before adding salt.'],
-    ['thit-heo-than', 'thit-than-noi-heo', 'Canh thời gian theo độ dày để phần thịt nạc giữ độ mọng.', 'Adjust the time to the thickness so the lean meat stays juicy.'],
+  // A generic item covers its fresh cuts and kinds (thịt heo covers ba chỉ and nạc vai, cá covers cá
+  // basa), and a fresh cut counts as the generic item; prepared products (stock, canned, dried,
+  // cured, sauces, powders) and offal never do: chicken is not chicken stock, pork is not prosciutto.
+  const PREPARED = /^(?:nuoc-dung|bot-|siro-|mut-|sot-|huong-|tinh-chat|ruoc-|nuoc-ep|goi-|hat-nem-dashi)|(?:^|-)(?:hop|kho|say|chin|muoi|ngam|xong-khoi|chien-gion|adobo|tocino|rendang|charque|prosciutto|corned-beef|sisig|eso|cheong|lap-yuk|khach-gia|thuong-hai|takuan|gari|petis|ngapi|deo|nametake|sukiyaki|yakiniku|ponzu|pesto|umaitare|jjajang|requeijao)(?:-|$)/;
+  const OFFAL = /^(?:dai|ma|luoi|mo|long|gan|tim|bao-tu|vach|xuong|duoi|sach|tai|mui|oc)-/;
+  const MEATS = new Set(['thit', 'gia-cam']);
+  const isPrepared = j => ING[j].parent >= 0 && (PREPARED.test(ING[j].id) || (MEATS.has(ING[j].group) && OFFAL.test(ING[j].id)));
+
+  // ------------------------------------------------------------------ substitutes
+  // What can stand in for what, classified by hand from everyday cooking:
+  //   same:  the same kind (another shrimp, another white fish, another lean pork cut), swap 1:1;
+  //   close: it works, but the dish tastes or feels a little different.
+  // A main ingredient only takes a "same" swap, so a dish never turns into another dish; the other
+  // ingredients and seasonings take either. Each family lists ingredients that can all stand in for
+  // one another, with one short note for the cook.
+  const SWAP_FAMILIES = [
+    ['same', 'tom tom-su tom-the tom-cang-xanh', 'Cùng là tôm tươi, tôm nhỏ chín nhanh hơn nên canh lửa theo cỡ tôm.', 'All fresh shrimp; smaller ones cook faster, so time them to the size.'],
+    ['same', 'ca-basa ca-dieu-hong ca-chem ca-loc ca-tre ca-ro-dong ca-tram ca-chep ca-bop ca-tuyet ca-trap-do ca-nheo', 'Cùng là cá thịt trắng, kho, chiên hay nấu canh đều được. Canh thời gian theo độ dày miếng cá.', 'All white-fleshed fish that braise, fry or go in soup the same way; time it to the thickness.'],
+    ['same', 'ca-thu ca-saba ca-nuc ca-ngu ca-trich ca-moi', 'Cùng là cá biển nhiều dầu, vị đậm. Khử tanh bằng gừng, sả như công thức.', 'All rich, oily sea fish; take off the fishiness with ginger or lemongrass as the recipe says.'],
+    ['close', 'muc muc-ong bach-tuoc', 'Bạch tuộc dai hơn mực, cần nấu lâu hơn một chút hoặc thái mỏng hơn.', 'Octopus is chewier than squid; cook it a little longer or slice it thinner.'],
+    ['close', 'ngheu vem-xanh vem-den so-long', 'Cùng là nghêu sò có vỏ. Nấu đến khi vỏ mở là chín, bỏ con không mở.', 'All shellfish in the shell; they are done when they open, throw away any that stay shut.'],
+    ['same', 'cua-bien ghe', 'Ghẹ và cua biển nấu giống nhau, ghẹ ít thịt hơn nên dùng nhiều con hơn.', 'Crab and blue crab cook the same; blue crab has less meat, so use a few more.'],
+    ['same', 'nac-vai thit-heo-nac thit-heo-than thit-dui-heo thit-co-heo thit-than-noi-heo thit-nac-nong-heo', 'Cùng là thịt heo nạc. Phần nạc hơn thì chín nhanh và dễ khô, đừng nấu quá lửa.', 'All lean pork; the leaner the cut, the faster it cooks and dries out, so do not overcook it.'],
+    ['close', 'thit-ba-chi nac-vai', 'Ba chỉ béo và mềm hơn nạc vai. Kho hay rim đều được, chắt bớt mỡ nếu cần.', 'Pork belly is fattier and softer than shoulder; both braise well, skim off fat if needed.'],
+    ['close', 'suon-non suon-cot-let suon-sun', 'Cùng là sườn heo, chặt miếng vừa ăn và canh thời gian theo độ dày.', 'All pork ribs or chops; cut them bite-size and time them to the thickness.'],
+    ['same', 'thit-bo-than thit-bo-than-lung-ribeye thit-bo-vai-flat-iron thit-bo-mong thit-bo-chuck-flap thit-be', 'Cùng là thịt bò mềm để xào, áp chảo. Thái mỏng ngang thớ, xào lửa lớn thật nhanh.', 'All tender beef for stir-frying or searing; slice thin across the grain and cook fast and hot.'],
+    ['same', 'bap-bo nam-bo ba-chi-bo', 'Cùng là phần bò để hầm, kho. Hầm đủ lâu cho mềm.', 'All beef cuts for stewing; give them long enough to turn tender.'],
+    ['same', 'dui-ga uc-ga', 'Cùng là thịt gà. Ức nạc hơn nên chín nhanh hơn, cắt miếng dày đều.', 'Both chicken; breast is leaner and cooks faster, so cut even pieces.'],
+    ['close', 'canh-ga dui-ga', 'Cánh và đùi gà nấu được như nhau, cánh nhiều da nên chiên, nướng giòn hơn.', 'Wings and thighs cook alike; wings have more skin and crisp up more.'],
+    ['close', 'thit-heo-xay thit-bo-xay thit-ga-xay', 'Thịt xay loại nào cũng được, vị và độ béo khác nhau một chút.', 'Any minced meat works; the taste and fat differ a little.'],
+    ['same', 'trung-ga trung-vit', 'Trứng vịt to và béo hơn trứng gà, dùng số quả bằng nhau hoặc bớt một quả.', 'Duck eggs are bigger and richer; use the same number or one fewer.'],
+    ['close', 'trung-ga trung-cut', 'Khoảng 4 đến 5 trứng cút bằng 1 trứng gà.', 'About 4 to 5 quail eggs make one hen egg.'],
+    ['close', 'dau-hu dau-hu-non', 'Đậu hũ non mềm, dễ nát, hợp nấu canh hơn chiên.', 'Silken tofu is soft and breaks easily; it suits soup better than frying.'],
+    ['same', 'nam-rom nam-mo nam-bao-ngu nam-dui-ga nam-hai-san nam-kim-cham nam-maitake nam-nameko nam-dong-co', 'Nấm tươi loại nào cũng được, cắt cỡ tương đương và xào đến khi nước nấm bay bớt.', 'Any fresh mushroom works; cut to a similar size and cook off the water they give.'],
+    ['same', 'cai-ngot cai-thia cai-be-xanh cai-komatsuna cai-lan', 'Cùng là cải lá, cho phần cọng vào trước rồi mới cho lá.', 'All leafy greens; add the stems first, then the leaves.'],
+    ['close', 'cai-ngot cai-bo-xoi', 'Cải bó xôi mềm và chín rất nhanh, cho vào sau cùng.', 'Spinach is tender and wilts fast; add it last.'],
+    ['close', 'bap-cai cai-thao', 'Cải thảo mềm và ngọt hơn bắp cải, nấu ngắn hơn.', 'Napa cabbage is softer and sweeter; cook it for less time.'],
+    ['close', 'hanh-tim hanh-tay', 'Hành tây ngọt và nhiều nước hơn hành tím, dùng ít hơn một chút.', 'Onion is sweeter and juicier than shallot; use a little less.'],
+    ['close', 'hanh-la he hanh-dai-negi', 'Cùng họ hành, mùi hơi khác nhưng dùng thay nhau được.', 'All from the onion family; the smell differs a little but they swap fine.'],
+    ['same', 'chanh chanh-vang tac', 'Cùng để lấy vị chua, nêm từng chút cho vừa.', 'All for sourness; add a little at a time and taste.'],
+    ['close', 'me-chua chanh', 'Chanh chua gắt hơn me, cho vào lúc gần tắt bếp để giữ mùi.', 'Lime is sharper than tamarind; add it near the end to keep its smell.'],
+    ['same', 'giam giam-tao giam-dua giam-sushi', 'Độ chua các loại giấm khác nhau, nêm từ từ.', 'Vinegars differ in strength; add it gradually.'],
+    ['same', 'duong duong-phen duong-thot-not duong-den duong-mia-panela duong-mia-dang-phien', 'Cùng để tạo vị ngọt, đường nâu và đường thốt nốt thơm hơn và làm món sẫm màu hơn.', 'All for sweetness; brown and palm sugar smell richer and darken the dish.'],
+    ['close', 'duong mat-ong', 'Mật ong ngọt hơn đường, dùng khoảng hai phần ba lượng.', 'Honey is sweeter than sugar; use about two thirds as much.'],
+    ['same', 'nuoc-tuong nuoc-tuong-tamari nuoc-tuong-trang-shiro-shoyu nuoc-tuong-canh-guk-ganjang', 'Cùng là nước tương, độ mặn khác nhau nên nêm từ từ.', 'All soy sauce; saltiness varies, so season gradually.'],
+    ['close', 'dau-an mo-heo', 'Mỡ heo thơm hơn dầu ăn, dùng lượng bằng nhau.', 'Lard tastes richer than oil; use the same amount.'],
+    ['same', 'bo-lat bo-thuc-vat-margarine', 'Bơ thực vật thay bơ lạt được, vị kém béo thơm hơn.', 'Margarine stands in for butter, with a little less flavour.'],
+    ['close', 'hat-nem bot-ngot', 'Cùng để tạo vị ngọt cho món, nêm ít một và nếm lại.', 'Both add savouriness; add a little and taste.'],
+    ['same', 'bot-nang bot-bap bot-khoai-tay', 'Cùng là bột làm sệt, hòa với nước lạnh rồi mới cho vào nồi.', 'All starches for thickening; mix with cold water before adding.'],
+    ['close', 'bot-chien-gion bot-mi', 'Bột mì cũng tạo lớp áo, nhưng kém giòn hơn bột chiên giòn.', 'Plain flour also coats, but it is less crisp.'],
+    ['close', 'bun banh-pho hu-tieu mien', 'Cùng là sợi gạo hoặc sợi miến, trụng theo hướng dẫn trên gói.', 'All rice or glass noodles; cook them as the packet says.'],
+    ['close', 'mi-trung mi-goi', 'Mì gói chín nhanh hơn mì trứng, bỏ gói gia vị nếu không dùng.', 'Instant noodles cook faster than egg noodles; skip the flavour packet if not needed.'],
+    ['close', 'mi-y nui', 'Cùng là mì Ý, hình dạng khác nhưng nấu xốt như nhau.', 'Both pasta; a different shape, the same sauce.'],
+    ['close', 'gao gao-lut', 'Gạo lứt cần nhiều nước và nấu lâu hơn gạo trắng.', 'Brown rice needs more water and longer cooking.'],
+    ['same', 'com com-nguoi', 'Cơm nấu xong để nguội là dùng được.', 'Cooked rice, cooled, works.'],
+    ['close', 'gao com-nguoi', 'Nấu cơm từ gạo rồi để nguội trước khi chiên hay xào.', 'Cook the rice first and let it cool before frying.'],
+    ['close', 'sua-tuoi sua-dau-nanh sua-hat sua-yen-mach', 'Sữa thực vật thay sữa tươi được, vị nhạt và ít béo hơn.', 'Plant milk stands in for milk; it is lighter and less rich.'],
+    ['close', 'kem-tuoi sua-tuoi', 'Sữa tươi loãng hơn kem tươi, xốt sẽ kém sánh.', 'Milk is thinner than cream, so the sauce is less thick.'],
+    ['same', 'pho-mai-mozzarella pho-mai-bao-pizza', 'Cùng là phô mai kéo sợi khi nướng.', 'Both melt into strings when baked.'],
+    ['same', 'pho-mai-parmesan pho-mai-grana-padano pho-mai-pecorino-romano', 'Cùng là phô mai cứng bào. Bào mịn và nếm trước khi thêm muối.', 'All hard grating cheeses; grate finely and taste before adding salt.'],
+    ['close', 'pho-mai-cheddar pho-mai-lat', 'Phô mai lát tan nhanh, vị nhẹ hơn cheddar.', 'Sliced cheese melts fast and is milder than cheddar.'],
+    ['close', 'nuoc-dung-ga nuoc-dung-heo nuoc-dung-bo nuoc-dung-rau-cu nuoc-co-ga', 'Nước dùng loại nào cũng được, vị nền của món sẽ khác một chút.', 'Any stock works; the base taste changes a little.'],
+    ['same', 'nuoc-dung-dashi hondashi dashi-trang-shiro', 'Cùng là nước dashi, hạt nêm dashi pha theo hướng dẫn trên gói.', 'All dashi; make granules up as the packet says.'],
+    ['close', 'ruou-thieu-hung ruou-trang ruou-sake', 'Cùng là rượu nấu ăn để khử mùi, dùng lượng bằng nhau.', 'All cooking wine to take off smells; use the same amount.'],
+    ['close', 'mirin ruou-sake', 'Rượu sake thay mirin được, thêm chút đường vì mirin ngọt hơn.', 'Sake stands in for mirin; add a little sugar since mirin is sweeter.'],
+    ['close', 'ot ot-bot', 'Ớt bột thay ớt tươi được, cho từ từ cho vừa độ cay.', 'Chilli powder stands in for fresh chilli; add it gradually to taste.'],
+    ['close', 'banh-mi banh-mi-sandwich', 'Bánh mì nào cũng ăn kèm hay kẹp được.', 'Any bread works on the side or in a sandwich.'],
+    ['close', 'xuc-xich lap-xuong', 'Lạp xưởng ngọt và béo hơn xúc xích, bớt đường trong món.', 'Chinese sausage is sweeter and fattier; use less sugar.'],
+    ['close', 'ngo-ri ngo-tay', 'Ngò tây mùi nhẹ hơn ngò rí, dùng để rắc lên món.', 'Parsley is milder than coriander; use it to garnish.'],
+    ['close', 'tia-to la-vung-han', 'Cùng là lá tía tô, lá vừng Hàn to và mùi nhẹ hơn.', 'Both perilla; the Korean leaf is bigger and milder.'],
   ];
-  for (const [a, b, vi, en] of interchangeable) {
-    allowSubstitute(a, b, vi, en);
-    allowSubstitute(b, a, vi, en);
+  // One way only: [needed, stands in, kind, note vi, note en].
+  const SWAP_ONE_WAY = [
+    ['thit-xong-khoi', 'thit-ba-chi', 'close', 'Thái ba chỉ mỏng và áp chảo cho ra bớt mỡ. Nếm rồi nêm thêm vì ba chỉ tươi nhạt hơn và không có vị khói.', 'Slice the pork belly thinly and render some of the fat in the pan. Season to taste because fresh pork belly is milder and unsmoked.'],
+    ['thit-ba-chi', 'thit-xong-khoi', 'close', 'Dùng bacon lát dày nếu có. Nếm trước khi thêm muối vì bacon đã được ướp.', 'Use thick-cut bacon if you have it. Taste before adding salt because bacon is already cured.'],
+    ['thit-xong-khoi', 'ba-chi-muoi-pancetta', 'close', 'Pancetta có vị mặn và ít mùi khói hơn. Áp chảo cho mỡ trong rồi mới nêm thêm.', 'Pancetta is salty and generally less smoky. Render the fat and taste before adding salt.'],
+    ['ba-chi-muoi-pancetta', 'thit-xong-khoi', 'close', 'Dùng bacon lát dày, cắt theo cỡ trong công thức. Bacon xông khói sẽ làm món thơm mùi khói hơn.', 'Use thick-cut bacon and cut it to the size specified. Smoked bacon will give the dish a smokier flavor.'],
+    ['hat-nem', 'muoi', 'close', 'Nêm muối và một chút đường thay hạt nêm.', 'Season with salt and a pinch of sugar in place of stock powder.'],
+    ['ot', 'tuong-ot', 'close', 'Tương ớt cho vị cay và hơi ngọt, bớt đường trong món.', 'Chilli sauce adds heat and a little sweetness; use less sugar.'],
+    ['ot', 'sa-te', 'close', 'Sa tế cay và có mùi sả, tỏi phi, cho ít một.', 'Sa tế is hot with lemongrass and fried garlic; add a little at a time.'],
+  ];
+  // Things that only finish a dish (garnish herbs, MSG, fried shallots, toasted sesame, chilli,
+  // pepper, colour): when they are not the main thing, the dish can be cooked without them.
+  const OPTIONAL = new Set(['bot-ngot', 'hanh-phi', 'me-vung', 'me-den', 'ngo-ri', 'ngo-gai', 'ngo-tay', 'hanh-la', 'rau-ram', 'rau-om',
+    'hung-que', 'hung-lui', 'thi-la', 'tia-to', 'rau-song', 'la-chanh', 'ot', 'ot-bot', 'ot-kho', 'ot-xanh', 'sa-te', 'tuong-ot', 'tieu',
+    'tieu-trang', 'dau-dieu', 'nuoc-mau', 'mau-thuc-pham-do', 'la-nguyet-que', 'dau-phong'].map(id => ING_BY_ID.get(id)?.i).filter(j => j !== undefined));
+  const isOptional = j => OPTIONAL.has(j) || (ING[j].parent >= 0 && OPTIONAL.has(ING[j].parent) && !isPrepared(j));
+  const swapsFor = new Map();
+  function allowSwap(needId, fromId, kind, vi, en) {
+    const need = ING_BY_ID.get(needId), from = ING_BY_ID.get(fromId);
+    if (!need || !from || need === from) return;
+    const list = swapsFor.get(need.i) || swapsFor.set(need.i, []).get(need.i);
+    if (!list.some(x => x.from === from.i)) list.push({from: from.i, kind, vi, en});
   }
+  for (const [kind, ids, vi, en] of SWAP_FAMILIES) {
+    const members = ids.split(' ');
+    for (const a of members) for (const b of members) allowSwap(a, b, kind, vi, en);
+  }
+  for (const [need, from, kind, vi, en] of SWAP_ONE_WAY) allowSwap(need, from, kind, vi, en);
+  // The best stand-ins first: the same kind before a close one.
+  for (const list of swapsFor.values()) list.sort((a, b) => (a.kind === 'close') - (b.kind === 'close'));
+  // The stand-ins a dish may use for one ingredient: a main ingredient takes the same kind only.
+  const swapOptions = (j, isMain) => (swapsFor.get(j) || []).filter(x => !isMain || x.kind === 'same');
 
   const ingredientMatches = (need, from) => need === from || ING[from].parent === need || ING[need].parent === from;
   function isAvoidedIngredient(j) {
@@ -3650,8 +3746,9 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
     }
     return false;
   }
-  // What counts as "have": the chosen items, their generic parent (ba chỉ is pork) and, for a chosen
-  // generic item, all its cuts (pork covers ba chỉ and nạc vai), plus the pantry the cook chose.
+  // What counts as "have": the chosen items, the generic item of a fresh cut (ba chỉ is pork) and the
+  // fresh cuts and kinds of a generic item (pork covers ba chỉ and nạc vai; see PREPARED above), plus
+  // the pantry the cook chose.
   function haveSet() {
     const out = new Set();
     const selected = new Set();
@@ -3659,8 +3756,8 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
       if (isAvoidedIngredient(j)) continue;
       selected.add(j);
       out.add(j);
-      if (ING[j].parent >= 0) out.add(ING[j].parent);
-      for (const c of CHILDREN.get(j) || []) if (!isAvoidedIngredient(c)) out.add(c);
+      if (ING[j].parent >= 0 && !isPrepared(j)) out.add(ING[j].parent);
+      for (const c of CHILDREN.get(j) || []) if (!isPrepared(c) && !isAvoidedIngredient(c)) out.add(c);
     }
     const chosen = new Set(out);
     for (const j of state.pantry) {
@@ -3672,9 +3769,15 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
   }
   const pinOk = s => [...state.pin].every(p => !isAvoidedIngredient(p) && [...s.d.main, ...s.d.other]
     .some(j => ingredientMatches(j, p) || s.substitutes.get(j)?.from === p));
-  function hasAvoidedIngredient(d) {
-    return state.noEat.size > 0 && [...d.main, ...d.other, ...d.spice, ...d.base]
-      .some(isAvoidedIngredient);
+  // A dish with something the cook can't eat stays when that thing can go: a side ingredient that
+  // only finishes the dish is left out, anything else is swapped for a stand-in they can eat. Only a
+  // main ingredient with no same-kind stand-in hides the dish.
+  function blockedByAvoid(d) {
+    if (!state.noEat.size) return false;
+    const main = new Set(d.main);
+    return [...d.main, ...d.other, ...d.spice, ...d.base].some(j => isAvoidedIngredient(j)
+      && !(!main.has(j) && isOptional(j))
+      && !swapOptions(j, main.has(j)).some(x => !isAvoidedIngredient(x.from)));
   }
   function passes(d, rice = state.rice) {
     if (rice !== 'all' && riceSide(d) !== rice) return false;
@@ -3686,37 +3789,47 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
     if (state.levels.size && !state.levels.has(d.level || 1)) return false;
     if (state.withVideo && !liveVideos(d).length) return false;
     if (state.hidden.has(d.id)) return false;
-    if (hasAvoidedIngredient(d)) return false;
+    if (blockedByAvoid(d)) return false;
     return true;
   }
+  // How well a dish fits. For each ingredient the cook lacks (or can't eat), in this order: a stand-in
+  // they have (same kind for a main ingredient, same or close for the rest), leaving it out if it
+  // only finishes the dish, or, for one they can't eat, a stand-in to buy. substitutes maps each
+  // swapped ingredient to its stand-in ({from, kind, vi, en, buy}); omitted lists what can be left out.
   function score(d, have) {
-    const needs = [...d.main, ...d.other, ...d.spice, ...d.base];
-    const substitutes = new Map();
-    const used = new Set();
+    const needs = [...d.main, ...d.other, ...d.spice, ...d.base], main = new Set(d.main);
+    const substitutes = new Map(), omitted = [], used = new Set();
     for (const need of needs) {
-      if (have.all.has(need) || isAvoidedIngredient(need)) continue;
-      const swap = substitutesFor.get(need)?.find(({from}) => have.selected.has(from) && !used.has(from)
-        && !needs.some(j => have.all.has(j) && ingredientMatches(j, from)));
-      if (!swap) continue;
-      substitutes.set(need, swap);
-      used.add(swap.from);
+      const avoided = isAvoidedIngredient(need);
+      if (!avoided && have.all.has(need)) continue;
+      const options = swapOptions(need, main.has(need)).filter(x => !used.has(x.from) && !isAvoidedIngredient(x.from)
+        && !needs.some(j => j !== need && have.all.has(j) && ingredientMatches(j, x.from)));
+      // Name what the cook picked (tôm thẻ) before the generic item it implies (tôm).
+      const owned = options.find(x => have.selected.has(x.from)) || options.find(x => have.all.has(x.from));
+      if (owned) { substitutes.set(need, owned); used.add(owned.from); continue; }
+      if (!main.has(need) && isOptional(need)) { omitted.push(need); continue; }
+      if (avoided && options.length) { substitutes.set(need, {...options[0], buy: true}); used.add(options[0].from); }
     }
-    const has = j => have.all.has(j) || substitutes.has(j);
+    const omit = new Set(omitted);
+    const has = j => (!isAvoidedIngredient(j) && have.all.has(j)) || (substitutes.has(j) && !substitutes.get(j).buy) || omit.has(j);
     const chosen = j => have.chosen.has(j) || state.have.has(substitutes.get(j)?.from);
     const mainHave = d.main.filter(has).length, otherHave = d.other.filter(has).length;
     const spiceHave = d.spice.filter(has).length + d.base.filter(has).length;
     const total = 2 * d.main.length + d.other.length + .5 * (d.spice.length + d.base.length) || 1;
-    const missing = needs.filter(j => !has(j));
+    // A stand-in to buy is listed as missing in place of what it stands in for.
+    const missing = [...new Set(needs.filter(j => !has(j)).map(j => substitutes.get(j)?.buy ? substitutes.get(j).from : j))];
     const uses = d.main.some(chosen) || d.other.some(chosen);
     const mainUses = d.main.some(chosen);
-    return {d, mainHave, missing, uses, mainUses, substitutes, pct: Math.round(100 * (2 * mainHave + otherHave + .5 * spiceHave) / total)};
+    return {d, mainHave, missing, uses, mainUses, substitutes, omitted, pct: Math.round(100 * (2 * mainHave + otherHave + .5 * spiceHave) / total)};
   }
-  // Best match first; among equals, the Việt dishes, everyday dishes before projects that take hours
-  // (pickles, salted eggs), the commoner dish, one with a video, then the quicker one.
+  // Everyday dishes before projects that take more than three hours (pickles, salted eggs over four
+  // days), which otherwise topped the lists because they have few ingredients; then the best match,
+  // the Việt dishes, the commoner dish, then the quicker one.
   const favoriteFirst = (a, b) => state.fav.has(b.d.id) - state.fav.has(a.d.id);
-  const order = (a, b) => favoriteFirst(a, b) || b.pct - a.pct || a.missing.length - b.missing.length
-    || a.substitutes.size - b.substitutes.size || a.d.tier - b.d.tier
-    || (a.d.time > 180) - (b.d.time > 180) || b.d.pop - a.d.pop || a.d.time - b.d.time || byTitle(a, b);
+  const order = (a, b) => favoriteFirst(a, b) || (a.d.time > 180) - (b.d.time > 180)
+    || b.pct - a.pct || a.missing.length - b.missing.length
+    || a.substitutes.size + a.omitted.length - b.substitutes.size - b.omitted.length || a.d.tier - b.d.tier
+    || b.d.pop - a.d.pop || a.d.time - b.d.time || byTitle(a, b);
   function compute(rice = state.rice, inSection = null) {
     const have = haveSet(), ready = [], near = [], fresh = [], counts = {com: 0, khong: 0};
     const lists = {ready, near, fresh};
@@ -3967,6 +4080,7 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
     const bars = [4, 7, 10].map((height, i) => `<rect x="${1 + i * 4}" y="${12 - height}" width="3" height="${height}" opacity="${i < level ? 1 : .38}"/>`).join('');
     return `<svg viewBox="0 0 14 14" class="card-meta-icon" aria-hidden="true" fill="currentColor"><path fill="#282237" d="M0 7h4V4h4V1h5v12H0z"/>${bars}</svg>`;
   }
+  const swapKind = swap => `<span class="swap-kind kind-${swap.kind}">${esc(t(swap.kind === 'same' ? 'swapSame' : 'swapClose'))}</span>`;
   const cardBadge = (iconName, value, style = '', level) => `<span class="card-meta-badge${style}"><span class="card-meta-stamp">${cardIcon(iconName, level)}</span>${value}</span>`;
   function cardMeta(d) {
     const [methodKey, toolKey, kcal, maxKcal] = CARD_DATA[d.id] || [];
@@ -3984,16 +4098,18 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
       : methodKey === 'simmer' && d.role === 'chao' ? (en ? 'Simmer porridge' : 'Nấu cháo')
       : methodKey === 'poach' && d.id.startsWith('trung-chan-') ? (en ? 'Poach eggs' : 'Chần trứng')
       : method?.[langIndex] || (en ? 'Method unavailable' : 'Chưa rõ cách nấu');
-    const energyContent = validEnergy ? `${esc(energy)} <small class="card-meta-portion">${en ? '/ serving' : '/ phần'}</small>` : esc(energy);
+    // Kcal and the way of cooking show only when known: most dishes have no kcal yet, and a row of
+    // "— kcal" and "Chưa rõ cách nấu" badges on every card was noise.
+    const energyContent = `${esc(energy)} <small class="card-meta-portion">${en ? '/ serving' : '/ phần'}</small>`;
     const cookingIcon = method?.[2] || 'prep';
-    const methodBadge = cardBadge(cookingIcon, `<span class="card-meta-method">${esc(cook)}</span>`, ' card-meta-method-badge');
+    const methodBadge = method ? cardBadge(cookingIcon, `<span class="card-meta-method">${esc(cook)}</span>`, ' card-meta-method-badge') : '';
     const toolBadge = tool ? cardBadge('tool', `<span class="card-meta-tool">${esc(tool)}</span>`, ' card-meta-tool-badge') : '';
-    const cookLabel = esc(tool ? `${cook}, ${tool}` : cook);
+    const cookLabel = esc([method && cook, tool].filter(Boolean).join(', '));
     return `<ul class="card-meta" aria-label="${en ? 'Recipe details' : 'Thông tin nấu món'}">
       ${item('time', 'clock', esc(time), time)}
       ${difficulty ? item('difficulty', 'difficulty', esc(difficulty), difficulty, ` card-meta-level-${d.level}`) : ''}
-      ${item('kcal', 'kcal', energyContent, energyLabel, validEnergy ? '' : ' card-meta-empty')}
-      <li class="card-meta-item card-meta-cook" data-meta="cook" data-vessel="${method ? cookingIcon : 'unknown'}" aria-label="${cookLabel}" title="${cookLabel}"><span class="card-meta-value">${methodBadge}${toolBadge}</span></li>
+      ${validEnergy ? item('kcal', 'kcal', energyContent, energyLabel) : ''}
+      ${method || tool ? `<li class="card-meta-item card-meta-cook" data-meta="cook" data-vessel="${method ? cookingIcon : 'tool'}" aria-label="${cookLabel}" title="${cookLabel}"><span class="card-meta-value">${methodBadge}${toolBadge}</span></li>` : ''}
     </ul>`;
   }
   const isUnmodifiedPhoto = photo => photo?.license === 'Cookbeo noncommercial photo reuse';
@@ -4026,9 +4142,17 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
         : `<p class="fit">${esc(t('match')(s.pct))}, ${esc(t('missingN')(s.missing.length))}</p>`;
     }
     if (s.substitutes.size) {
-      const [need, {from}] = s.substitutes.entries().next().value;
-      const label = s.substitutes.size === 1 ? t('useInstead')(ingName(from), ingName(need)) : t('substituteCount')(s.substitutes.size);
-      fit += `<p class="fit swap">${pxIcon('swap')}${esc(label)}</p>`;
+      const [need, swap] = s.substitutes.entries().next().value;
+      const one = s.substitutes.size === 1;
+      const label = one ? t('useInstead')(ingName(swap.from), ingName(need)) : t('substituteCount')(s.substitutes.size);
+      fit += `<p class="fit swap">${pxIcon('swap')}${one ? swapKind(swap) : ''}${esc(label)}</p>`;
+    }
+    // What can be left out shows only where it matters (dishes that are ready or close) and not for
+    // the basic seasonings (pepper on nearly every card was noise; the dish view still lists them).
+    const skip = s.omitted.filter(j => !STAPLES.includes(j));
+    if (skip.length && s.missing.length <= 2) {
+      const names = skip.slice(0, 2).map(ingName).join(', ') + (skip.length > 2 ? ` +${skip.length - 2}` : '');
+      fit += `<p class="fit omit">${esc(t('omitLabel'))}: ${esc(names)}</p>`;
     }
     const cuisine = cuisineOf(d) === 'viet' ? '' : `<span>${esc(CUISINES[cuisineOf(d)][lang === 'vi' ? 0 : 1])}</span>`;
     const marks = fav || saved ? `<span class="marks">${fav ? `<i class="fav">${pxIcon('heart')}</i>` : ''}${saved ? `<i class="keep">${pxIcon('bookmark-on')}</i>` : ''}</span>` : '';
@@ -4154,7 +4278,7 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
     // Open the best list that has something, unless the cook picked a tab themself.
     if (!state.tabPicked || !lists[state.tab].length) state.tab = ['ready', 'near', 'fresh'].find(k => lists[k].length) || 'ready';
     const tabs = ['ready', 'near', 'fresh'].map(k => `<button type="button" role="tab" class="tier-tab ${k}" data-tab="${k}" aria-selected="${state.tab === k}"${lists[k].length ? '' : ' disabled'}>
-      <span>${esc(t(k))}</span><b>${nf(lists[k].length)}</b></button>`).join('');
+      <span class="label-long">${esc(t(k))}</span><span class="label-short">${esc(t('tierShort')[k])}</span><b>${nf(lists[k].length)}</b></button>`).join('');
     results.innerHTML = here ? `<div class="tier-tabs" role="tablist" aria-label="${esc(t('tiersLabel'))}">${tabs}</div>
       <section class="tier ${state.tab}" role="tabpanel" aria-label="${esc(t(state.tab))}">${state.pantry.size ? '' : `<button type="button" class="text-btn pantry-shortcut" data-tu-open>${esc(t('tuOpen'))}</button>`}${grid(lists[state.tab])}</section>`
       : `<div class="empty"><p>${esc(there ? t('otherSide')(nf(there)) : t('pickNone'))}</p></div>`;
@@ -4396,14 +4520,16 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
   }
   function renderDishSections() {
     const group = $('#dishSections');
-    const names = t('dishSections');
+    const names = t('dishSections'), short = t('dishSectionsShort');
+    // On phones the seven stools share the width, so long names switch to a short one.
+    const name = key => short[key] ? `<span class="label-long">${esc(names[key])}</span><span class="label-short">${esc(short[key])}</span>` : esc(names[key]);
     group.setAttribute('aria-label', t('dishSectionsLabel'));
     group.innerHTML = Object.keys(DISH_SECTIONS).filter(key => key !== 'drinks').map(key =>
       `<button type="button" class="dish-stool" data-dish-section="${key}" aria-controls="results" aria-pressed="${state.dishSection === key}">
         <span class="dish-stool-lamp" aria-hidden="true"></span>
         <svg class="dish-stool-food" aria-hidden="true" focusable="false" viewBox="0 0 28 20"><use href="#dish-pixel-${key}"/></svg>
         <img class="dish-stool-seat" src="assets/pixel/kitchen-stool.png" alt="" width="17" height="20">
-        <span class="dish-stool-name">${esc(names[key])}</span>
+        <span class="dish-stool-name">${name(key)}</span>
       </button>`).join('');
   }
   let catalogScroll;
@@ -4575,7 +4701,7 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
     if (!query) return [];
     const out = [];
     for (const d of DISH) {
-      if (state.hidden.has(d.id) || hasAvoidedIngredient(d)) continue;
+      if (state.hidden.has(d.id) || blockedByAvoid(d)) continue;
       const relevance = dishSearchScore(d, query);
       if (relevance) out.push({d, relevance});
     }
@@ -4653,17 +4779,19 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
     const have = haveSet(), s = score(d, have), saved = state.saved.has(d.id);
     const tags = list => list.map(j => {
       const swap = s.substitutes.get(j);
-      return swap
-        ? `<span class="tag swap">${esc(t('useInstead')(ingName(swap.from), ingName(j)))}</span>`
-        : `<span class="tag ${have.all.has(j) ? 'have' : 'miss'}">${esc(ingName(j))}</span>`;
+      if (swap) return `<span class="tag swap${swap.buy ? ' buy' : ''}">${esc(t('useInstead')(ingName(swap.from), ingName(j)))}</span>`;
+      if (s.omitted.includes(j)) return `<span class="tag omit">${esc(ingName(j))} (${esc(t('omitLabel').toLocaleLowerCase(lang))})</span>`;
+      return `<span class="tag ${have.all.has(j) && !isAvoidedIngredient(j) ? 'have' : 'miss'}">${esc(ingName(j))}</span>`;
     }).join('');
     const rows = [['main', d.main], ['other', d.other], ['spice', d.spice], ['base', d.base]].filter(([, l]) => l.length)
       .map(([k, l]) => `<li><span class="kind">${esc(t(k))}</span>${tags(l)}</li>`).join('');
-    const swaps = s.substitutes.size ? `<section class="recipe-swaps" aria-labelledby="dishSwapTitle">
+    // Each stand-in with how good it is and a note, then what can be left out.
+    const swaps = s.substitutes.size || s.omitted.length ? `<section class="recipe-swaps" aria-labelledby="dishSwapTitle">
       <h3 id="dishSwapTitle">${pxIcon('swap')}${esc(t('substituteTitle'))}</h3>
-      <ul>${[...s.substitutes].map(([need, swap]) => `<li><strong>${esc(t('useInstead')(ingName(swap.from), ingName(need)))}</strong>
-        <span>${esc(swap[lang])}</span></li>`).join('')}</ul>
-      ${CARD_DATA[d.id]?.[2] > 0 ? `<p>${esc(t('substituteEnergy'))}</p>` : ''}</section>` : '';
+      <ul>${[...s.substitutes].map(([need, swap]) => `<li>${swapKind(swap)}<strong>${esc(t('useInstead')(ingName(swap.from), ingName(need)))}</strong>
+        ${isAvoidedIngredient(need) ? `<small>${esc(t('swapAvoid')(ingName(need)))}</small>` : ''}<span>${esc(swap[lang])}</span></li>`).join('')}
+        ${s.omitted.length ? `<li><span class="swap-kind kind-omit">${esc(t('omitLabel'))}</span><strong>${esc(s.omitted.map(ingName).join(', '))}</strong><span>${esc(t('omitNote'))}</span></li>` : ''}</ul>
+      ${s.substitutes.size && CARD_DATA[d.id]?.[2] > 0 ? `<p>${esc(t('substituteEnergy'))}</p>` : ''}</section>` : '';
     // The video, nothing around it but small "Video 1, 2, 3" switches when there are several and one
     // quiet credit line at the end (owner: viewers need no more; takedown requests are in the footer).
     const alive = liveVideos(d);
@@ -4825,9 +4953,9 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
       return ingredientKeys.find(({key}) => n.includes(' ' + key + ' '))?.j;
     };
     const row = ([amount, name]) => {
-      const j = match(name), swap = fit.substitutes.get(j);
-      const mark = j === undefined ? '' : have.all.has(j) || swap ? 'have' : 'miss';
-      const label = swap ? t('rcSwap')(ingName(swap.from)) : mark === 'have' ? t('rcHave') : t('rcMiss');
+      const j = match(name), swap = fit.substitutes.get(j), skip = fit.omitted.includes(j);
+      const mark = j === undefined ? '' : swap?.buy ? 'miss' : (have.all.has(j) && !isAvoidedIngredient(j)) || swap || skip ? 'have' : 'miss';
+      const label = swap ? t(swap.buy ? 'rcBuySwap' : 'rcSwap')(ingName(swap.from)) : skip ? t('rcOmit') : mark === 'have' ? t('rcHave') : t('rcMiss');
       return `<tr><th scope="row">${esc(name)}${mark ? `<span class="rc-mark ${mark}">${esc(label)}</span>` : ''}</th>
         <td>${esc(amount ? scaleAmount(amount, ratio) : t('rcEnough'))}</td></tr>`;
     };
@@ -5191,10 +5319,13 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
   }
   function mamList(role, lists) {
     const pool = lists ? [...lists.ready, ...lists.near] : popular('com');
-    // A family meal wants everyday dishes: commoner and quicker first, ready before missing.
-    let list = pool.filter(s => s.d.role === role && s.d.time <= 150)
-      .sort((a, b) => a.missing.length - b.missing.length || b.d.pop - a.d.pop || b.pct - a.pct || a.d.time - b.d.time);
-    if (!list.length && lists) list = lists.fresh.filter(s => s.d.role === role).slice(0, 12);
+    // A Vietnamese family meal wants everyday Việt dishes: Việt first (a Brazilian picanha is not a
+    // mâm cơm), then ready before missing, commoner and quicker first.
+    const viet = s => cuisineOf(s.d) === 'viet';
+    const mealOrder = (a, b) => viet(b) - viet(a) || a.missing.length - b.missing.length || b.d.pop - a.d.pop || b.pct - a.pct || a.d.time - b.d.time;
+    let list = pool.filter(s => s.d.role === role && s.d.time <= 150).sort(mealOrder);
+    // Nothing close: new ideas for this slot, the closest matches only (half or more of the dish).
+    if (!list.length && lists) list = lists.fresh.filter(s => s.d.role === role && s.d.time <= 150 && s.pct >= 50).sort(mealOrder).slice(0, 12);
     if (!list.length && !state.have.size) list = DISH.filter(d => d.role === role && d.pop >= 2 && passes(d, 'com')).map(d => score(d, haveSet()));
     return list;
   }
@@ -5202,7 +5333,7 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
     const used = new Set(), picks = [];
     SLOTS.forEach((role, n) => {
       const fixed = state.mamFix[role] && DISH_BY_ID.get(state.mamFix[role]);
-      if (fixed && !hasAvoidedIngredient(fixed)) { fixed.main.forEach(j => used.add(mainKey(j))); picks.push(score(fixed, haveSet())); return; }
+      if (fixed && !blockedByAvoid(fixed)) { fixed.main.forEach(j => used.add(mainKey(j))); picks.push(score(fixed, haveSet())); return; }
       const list = mamCandidates(role);
       if (!list.length) { picks.push(null); return; }
       let k = (state.mamSeed + (state.mamTurn?.[role] || 0)) % list.length, tries = 0;
