@@ -842,16 +842,17 @@ summary small { font-weight: 400; color: var(--soft); }
 .pantry-note .pantry-shortcut { margin: 0; }
 .profile-sheet { width: min(480px, 100% - 24px); }
 .profile-sheet .sheet-head { grid-template-columns: minmax(0, 1fr) auto; }
-.profile-form { display: grid; gap: 6px; margin-top: 18px; }
-.profile-form label { font-weight: 700; font-size: var(--fs-sm); }
-.profile-form > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
-.profile-form input { width: 100%; min-height: 44px; padding: 6px 10px; border: 1px solid var(--edge);
-  border-radius: 6px; background: var(--control); color: var(--ink); font: inherit; }
+/* Two people share the kitchen: a big button each, numbered 1 and 2. */
+.profile-people { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.profile-people p { grid-column: 1 / -1; margin: 0; font-weight: 700; font-size: var(--fs-sm); }
+.profile-person { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 10px 14px; border: 2px solid var(--frame); border-radius: 10px; background: var(--night-glass); color: var(--ink); font: 700 1.25rem/1.2 var(--display-font); text-align: left; cursor: pointer; }
+.profile-person:hover { border-color: var(--lavender); }
+.profile-person[aria-pressed=true] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.profile-person:disabled { opacity: .6; cursor: progress; }
+.profile-num { display: grid; place-items: center; flex: none; width: 30px; height: 30px; background: var(--control); color: var(--ink); font-family: var(--ui-font, 'Be Vietnam Pro', system-ui, sans-serif); font-size: 1rem; font-weight: 800; line-height: 1; clip-path: var(--px-small); }
+.profile-person[aria-pressed=true] .profile-num { background: var(--accent); color: var(--accent-ink); }
 .profile-actions { display: flex; flex-wrap: wrap; gap: 0 15px; margin-top: 10px; }
 .profile-actions p { flex-basis: 100%; margin: 0; color: var(--accent); font-weight: 700; overflow-wrap: anywhere; }
-.profile-results { display: grid; gap: 6px; list-style: none; padding: 0; margin: 8px 0; }
-.profile-results button { width: 100%; min-height: 42px; padding: 6px 10px; text-align: left; overflow-wrap: anywhere;
-  border: 1px solid var(--line); border-radius: 6px; background: var(--page); color: var(--ink); }
 .profile-status { margin: 8px 0 0; color: var(--lavender); font-size: var(--fs-sm); overflow-wrap: anywhere; }
 .profile-status:empty { display: none; }
 .seg {
@@ -2506,13 +2507,11 @@ summary small { font-weight: 400; color: var(--soft); }
         <p id="profileCurrent"></p><button class="text-btn" id="profileCopy" type="button"></button>
         <button class="text-btn" id="profileGuest" type="button"></button>
       </div>
-      <form class="profile-form" id="profileForm" role="search">
-        <label for="profileInput" id="profileLabel">Tên hồ sơ</label>
-        <div><input id="profileInput" type="search" maxlength="40" required autocomplete="off" placeholder="Ví dụ Bi">
-          <button class="btn btn-primary btn-small" id="profileOpen" type="submit">Mở</button></div>
-      </form>
-      <ul class="profile-results" id="profileResults"></ul>
-      <button class="btn btn-small" id="profileCreate" type="button" hidden></button>
+      <div class="profile-people" id="profilePeople" role="group" aria-labelledby="profilePick">
+        <p id="profilePick">Chọn người</p>
+        <button type="button" class="profile-person" data-person="Hai" aria-pressed="false"><span class="profile-num" aria-hidden="true">1</span>Hai</button>
+        <button type="button" class="profile-person" data-person="Bebi" aria-pressed="false"><span class="profile-num" aria-hidden="true">2</span>Bebi</button>
+      </div>
       <p class="profile-status" id="profileStatus" role="status"></p>
       <button class="text-btn" id="profileRetry" type="button" hidden></button>
     </div>
@@ -3006,22 +3005,22 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
   const cached = handle => read(`${activeKey}:${handle}`) || (last?.handle === handle && last.state ? last : null);
   const requested = link || last?.handle;
   let active = requested ? cached(requested) : null;
-  let ui, app, ready = false, timer, searchTimer, searchRound = 0, navigation = 0, sending, conflict = false;
+  let ui, app, ready = false, timer, navigation = 0, sending, conflict = false;
 
   const words = {
     vi: {
-      profile: 'Hồ sơ', name: 'Tên hồ sơ', placeholder: 'Ví dụ Bi', open: 'Mở', create: name => `Tạo hồ sơ ${name}`,
+      profile: 'Hồ sơ', pick: 'Chọn người',
       close: 'Đóng', guest: 'Về tủ bếp trên máy này', own: name => `Tủ bếp của ${name}`,
-      view: name => `Đang xem tủ của ${name}`, copy: 'Chép link', copied: 'Đã chép link',
-      invalid: 'Nhập tên từ 1 đến 40 ký tự.', missing: 'Chưa có hồ sơ này.', offline: 'Chưa kết nối được hồ sơ.',
+      view: name => `Đang xem tủ của ${name}. Chỉ máy đã tạo hồ sơ này mới sửa được.`, copy: 'Chép link', copied: 'Đã chép link',
+      missing: 'Chưa có hồ sơ này.', offline: 'Chưa kết nối được hồ sơ.',
       loading: 'Đang mở…', wait: 'Đợi lưu tủ bếp rồi thử lại.', retry: 'Thử lưu lại',
       conflict: 'Tủ bếp vừa được cập nhật ở tab khác.', reload: 'Tải bản mới nhất',
     },
     en: {
-      profile: 'Profile', name: 'Profile name', placeholder: 'For example, Bi', open: 'Open', create: name => `Create ${name}`,
+      profile: 'Profile', pick: 'Choose who',
       close: 'Close', guest: 'Back to this device’s kitchen', own: name => `${name}’s kitchen`,
-      view: name => `Viewing ${name}’s kitchen`, copy: 'Copy link', copied: 'Link copied',
-      invalid: 'Enter a name with 1 to 40 characters.', missing: 'This profile hasn’t been created yet.', offline: 'Profiles are unavailable right now.',
+      view: name => `Viewing ${name}’s kitchen. Only the device that created it can change it.`, copy: 'Copy link', copied: 'Link copied',
+      missing: 'This profile hasn’t been created yet.', offline: 'Profiles are unavailable right now.',
       loading: 'Opening…', wait: 'Try again when the kitchen has finished saving.', retry: 'Retry saving',
       conflict: 'The kitchen was updated in another tab.', reload: 'Load the latest version',
     },
@@ -3054,7 +3053,7 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
     if (url.href !== location.href) history.replaceState(null, '', url);
   }
   function say(message) { if (ui) ui.status.textContent = message; }
-  function setBusy(value) { ui.form.setAttribute('aria-busy', value); ui.open.disabled = value; ui.create.disabled = value; }
+  function setBusy(value) { ui.people.setAttribute('aria-busy', value); ui.persons.forEach(button => { button.disabled = value; }); }
   function updateButtons() {
     if (!ui) return;
     ui.toggle.querySelector('span').textContent = active?.display_name || t('profile');
@@ -3067,9 +3066,8 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
     }
     ui.title.textContent = t('profile');
     ui.close.setAttribute('aria-label', t('close'));
-    ui.label.textContent = t('name');
-    ui.input.placeholder = t('placeholder');
-    ui.open.textContent = t('open');
+    ui.pick.textContent = t('pick');
+    ui.persons.forEach(button => button.setAttribute('aria-pressed', String(!!active && isPerson(active, button.dataset.person))));
     ui.current.textContent = active ? t(ownerKey() ? 'own' : 'view')(active.display_name) : '';
     ui.actions.hidden = !active;
     ui.guest.textContent = t('guest');
@@ -3146,30 +3144,25 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
     } catch (error) {
       if (navigation !== operation) return;
       say(t(error.status === 404 ? 'missing' : 'offline'));
-      if (error.status === 404) {
-        ui.create.textContent = t('create')(ui.input.value.trim());
-        ui.create.hidden = false;
-      }
     } finally { if (navigation === operation) setBusy(false); }
   }
 
-  function nameInput() {
-    const name = ui.input.value.trim().replace(/\s+/gu, ' ');
-    if (name.length <= 40 && /[\p{L}\p{N}]/u.test(name)) return name;
-    say(t('invalid'));
-    ui.input.focus();
-    return '';
-  }
+  // The kitchen has two people, Hai and Bebi. Picking one opens their profile, or creates it with this
+  // device's kitchen the first time (the device that creates a profile is the one that can change it).
+  const isPerson = (profile, name) => fold(profile.display_name) === fold(name) || profile.handle === fold(name);
+  const findProfiles = async name => (await request('?q=' + encodeURIComponent(name))).profiles;
 
-  async function create() {
-    const name = nameInput();
-    if (!name || !(await canSwitch())) return;
+  async function choose(name) {
+    if (active && isPerson(active, name)) { ui.dialog.close(); return; }
+    if (!(await canSwitch())) return;
     const operation = ++navigation;
     setBusy(true);
     say(t('loading'));
     try {
-      const state = shared(app.guest());
-      const {profile, write_key: key} = await request('', 'POST', {display_name: name, state});
+      const match = (await findProfiles(name)).find(profile => isPerson(profile, name));
+      if (navigation !== operation) return;
+      if (match) { setBusy(false); await open(match.handle); return; }
+      const {profile, write_key: key} = await request('', 'POST', {display_name: name, state: shared(app.guest())});
       keys[profile.handle] = key;
       write(keysKey, keys);
       if (navigation !== operation) return;
@@ -3178,60 +3171,9 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
       ui.dialog.close();
     } catch (error) {
       if (navigation !== operation) return;
-      if (error.status === 409 && error.data.handle) await open(error.data.handle);
+      if (error.status === 409 && error.data?.handle) { setBusy(false); await open(error.data.handle); }
       else say(t('offline'));
     } finally { if (navigation === operation) setBusy(false); }
-  }
-
-  const exactMatch = (profiles, name) => profiles.find(profile => fold(profile.display_name) === fold(name) || profile.handle === fold(name));
-  const findProfiles = async name => (await request('?q=' + encodeURIComponent(name))).profiles;
-
-  async function openName(name) {
-    if (!(await canSwitch())) return;
-    const operation = ++navigation;
-    setBusy(true);
-    say(t('loading'));
-    try {
-      const match = exactMatch(await findProfiles(name), name);
-      if (navigation !== operation) return;
-      if (match) { setBusy(false); await open(match.handle); }
-      else {
-        say(t('missing'));
-        ui.create.textContent = t('create')(name);
-        ui.create.hidden = false;
-      }
-    } catch { if (navigation === operation) say(t('offline')); }
-    finally { if (navigation === operation) setBusy(false); }
-  }
-
-  function search() {
-    const query = ui.input.value.trim();
-    clearTimeout(searchTimer);
-    const round = ++searchRound;
-    ui.create.hidden = true;
-    ui.results.replaceChildren();
-    say('');
-    if (!query || query.length > 40) return;
-    searchTimer = setTimeout(async () => {
-      try {
-        const profiles = await findProfiles(query);
-        if (round !== searchRound || !ui.dialog.open) return;
-        for (const profile of profiles) {
-          const row = document.createElement('li');
-          const button = document.createElement('button');
-          button.type = 'button';
-          button.textContent = profile.display_name;
-          button.addEventListener('click', () => open(profile.handle));
-          row.append(button);
-          ui.results.append(row);
-        }
-        const name = ui.input.value.trim();
-        if (/[\p{L}\p{N}]/u.test(name) && !exactMatch(profiles, name)) {
-          ui.create.textContent = t('create')(name);
-          ui.create.hidden = false;
-        }
-      } catch { if (round === searchRound) say(t('offline')); }
-    }, 200);
   }
 
   async function restore() {
@@ -3260,25 +3202,20 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
   function mount(handlers) {
     app = handlers;
     const get = id => document.getElementById('profile' + id);
-    ui = Object.fromEntries(['Toggle', 'Dialog', 'Title', 'Close', 'Form', 'Label', 'Input', 'Open', 'Results', 'Create',
-      'Status', 'Actions', 'Current', 'Guest', 'Copy', 'Retry'].map(id => [id.toLowerCase(), get(id)]));
+    ui = Object.fromEntries(['Toggle', 'Dialog', 'Title', 'Close', 'People', 'Pick', 'Status', 'Actions', 'Current',
+      'Guest', 'Copy', 'Retry'].map(id => [id.toLowerCase(), get(id)]));
+    ui.persons = [...ui.people.querySelectorAll('[data-person]')];
     ui.toggle.hidden = false;
     updateButtons();
     ui.toggle.addEventListener('click', () => {
+      say(conflict ? t('conflict') : '');
       ui.dialog.showModal();
-      ui.input.value = '';
-      ui.input.focus();
-      search();
-      if (conflict) say(t('conflict'));
+      (ui.persons.find(button => button.getAttribute('aria-pressed') === 'true') || ui.persons[0]).focus();
     });
     ui.dialog.addEventListener('close', () => {
-      searchRound++;
-      clearTimeout(searchTimer);
       if (document.activeElement === document.body) ui.toggle.focus();
     });
-    ui.input.addEventListener('input', search);
-    ui.form.addEventListener('submit', event => { event.preventDefault(); const name = nameInput(); if (name) openName(name); });
-    ui.create.addEventListener('click', create);
+    ui.persons.forEach(button => button.addEventListener('click', () => choose(button.dataset.person)));
     ui.guest.addEventListener('click', async () => {
       if (await canSwitch()) { navigation++; apply(null); ui.dialog.close(); }
     });
