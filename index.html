@@ -887,7 +887,6 @@ summary small { font-weight: 400; color: var(--soft); }
    pink bow and an apron. 32px art at 3x. They breathe, blink and wag; hovering makes one hop; the chosen one
    smiles with hearts. Every pixel moves in whole steps, and nothing moves under reduced motion. */
 .profile-people { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
-.profile-people > p { grid-column: 1 / -1; margin: 0 0 2px; font: 700 var(--fs-h3)/1.2 var(--display-font); letter-spacing: -.01em; }
 .profile-person { --glow: 104, 146, 255; position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; padding: 10px 8px 14px; border: 2px solid var(--frame); border-radius: 14px; background: radial-gradient(90% 70% at 50% 38%, rgba(var(--glow), .3), rgba(var(--glow), .06) 62%, transparent 80%), var(--night-glass); color: var(--ink); text-align: center; cursor: pointer; }
 .pet-bebi { --glow: 255, 128, 176; }
 .profile-person:hover { border-color: var(--lavender); }
@@ -917,8 +916,6 @@ summary small { font-weight: 400; color: var(--soft); }
   .profile-person[aria-pressed=true] .pet-heart { animation: pet-heart 2.4s steps(1, end) infinite; }
   .profile-person[aria-pressed=true] .pet-heart-2 { animation-delay: -.8s; }
   .profile-person[aria-pressed=true] .pet-heart-3 { animation-delay: -1.6s; }
-  /* the pet that opened by itself hops twice in the header to say hello */
-  #profileToggle[data-hello] .pet-body { animation: pet-hop .7s steps(1, end) 2; }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .profile-person:hover .pet-body { animation: pet-hop .7s steps(1, end) infinite; }
@@ -930,8 +927,6 @@ summary small { font-weight: 400; color: var(--soft); }
 @keyframes pet-wag-b { 0% { opacity: 0; } 50% { opacity: 1; } }
 @keyframes pet-hop { 0% { transform: none; } 15% { transform: translateY(-2px); } 30% { transform: translateY(-3px); } 45% { transform: translateY(-2px); } 60% { transform: none; } }
 @keyframes pet-heart { 0% { opacity: 1; transform: none; } 25% { transform: translateY(-1px); } 50% { transform: translateY(-2px); } 75% { opacity: 1; transform: translateY(-3px); } 90% { opacity: 0; } }
-.profile-actions { display: flex; flex-wrap: wrap; gap: 0 15px; margin-top: 10px; }
-.profile-actions p { flex-basis: 100%; margin: 0; color: var(--accent); font-weight: 700; overflow-wrap: anywhere; }
 .profile-status { margin: 8px 0 0; color: var(--lavender); font-size: var(--fs-sm); overflow-wrap: anywhere; }
 .profile-status:empty { display: none; }
 .seg {
@@ -2560,19 +2555,14 @@ summary small { font-weight: 400; color: var(--soft); }
   <dialog class="sheet profile-sheet" id="profileDialog" aria-labelledby="profileTitle">
     <div class="sheet-inner">
       <div class="sheet-head">
-        <h2 id="profileTitle">Hồ sơ</h2>
+        <h2 id="profileTitle">Ai đang nấu hôm nay?</h2>
         <button type="button" class="close" id="profileClose" data-close aria-label="Đóng"><svg class="ico" aria-hidden="true"><use href="#px-close"/></svg></button>
       </div>
-      <div class="profile-people" id="profilePeople" role="group" aria-labelledby="profilePick">
-        <p id="profilePick">Ai đang nấu hôm nay?</p>
+      <div class="profile-people" id="profilePeople" role="group" aria-labelledby="profileTitle">
         <button type="button" class="profile-person pet-hai" data-person="Hai" aria-pressed="false"><span class="pet-stage"><svg class="pet" viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path class="pet-shadow" d="M9 29h14v1H9zM10 30h12v1H10z"/><g class="pet-body"><g class="pet-wag pet-wag-a"><path fill="#26182c" d="M25 15h1v1H25zM24 16h1v1H24zM26 16h2v1H26zM24 17h1v1H24zM28 17h1v1H28zM25 18h1v1H25zM28 18h1v1H28zM26 19h1v1H26zM29 19h1v1H29zM27 20h1v1H27zM29 20h1v1H29zM27 21h1v1H27zM29 21h1v1H29zM27 22h1v1H27zM29 22h1v1H29zM26 23h1v1H26zM29 23h1v1H29zM25 24h1v1H25zM29 24h1v1H29zM20 25h5v1H20zM28 25h1v1H28zM20 26h1v1H20zM27 26h1v1H27zM20 27h7v1H20z"/><path fill="#433d63" d="M25 16h1v1H25zM25 17h3v1H25zM26 18h2v1H26zM27 19h2v1H27zM28 20h1v1H28zM28 21h1v1H28zM28 22h1v1H28zM27 23h2v1H27zM26 24h3v1H26zM25 25h3v1H25zM21 26h6v1H21z"/></g><g class="pet-wag pet-wag-b"><path fill="#26182c" d="M21 15h4v1H21zM20 16h1v1H20zM25 16h1v1H25zM21 17h3v1H21zM26 17h1v1H26zM24 18h1v1H24zM27 18h1v1H27zM24 19h1v1H24zM27 19h1v1H27zM25 20h1v1H25zM27 20h1v1H27zM25 21h1v1H25zM27 21h1v1H27zM25 22h1v1H25zM27 22h1v1H27zM24 23h1v1H24zM27 23h1v1H27zM23 24h1v1H23zM26 24h1v1H26zM20 25h3v1H20zM26 25h1v1H26zM20 26h1v1H20zM24 26h2v1H24zM20 27h4v1H20z"/><path fill="#433d63" d="M21 16h4v1H21zM24 17h2v1H24zM25 18h2v1H25zM25 19h2v1H25zM26 20h1v1H26zM26 21h1v1H26zM26 22h1v1H26zM25 23h2v1H25zM24 24h2v1H24zM23 25h3v1H23zM21 26h3v1H21z"/></g><path fill="#26182c" d="M13 0h6v1H13zM6 1h2v1H6zM12 1h1v1H12zM19 1h1v1H19zM24 1h2v1H24zM6 2h1v1H6zM8 2h1v1H8zM11 2h1v1H11zM20 2h1v1H20zM23 2h1v1H23zM25 2h1v1H25zM6 3h1v1H6zM9 3h1v1H9zM11 3h1v1H11zM20 3h1v1H20zM22 3h1v1H22zM25 3h1v1H25zM6 4h1v1H6zM10 4h12v1H10zM25 4h1v1H25zM6 5h1v1H6zM9 5h2v1H9zM12 5h1v1H12zM19 5h1v1H19zM21 5h2v1H21zM25 5h1v1H25zM6 6h1v1H6zM8 6h1v1H8zM12 6h1v1H12zM19 6h1v1H19zM23 6h1v1H23zM25 6h1v1H25zM7 7h1v1H7zM24 7h1v1H24zM6 8h1v1H6zM25 8h1v1H25zM6 9h1v1H6zM25 9h1v1H25zM6 10h1v1H6zM25 10h1v1H25zM6 11h1v1H6zM25 11h1v1H25zM6 12h1v1H6zM25 12h1v1H25zM6 13h1v1H6zM25 13h1v1H25zM2 14h2v1H2zM6 14h1v1H6zM25 14h1v1H25zM28 14h2v1H28zM4 15h2v1H4zM26 15h2v1H26zM4 16h2v1H4zM26 16h2v1H26zM2 17h2v1H2zM6 17h1v1H6zM25 17h1v1H25zM28 17h2v1H28zM7 18h2v1H7zM23 18h2v1H23zM9 19h7v1H9zM17 19h6v1H17zM10 20h2v1H10zM20 20h2v1H20zM7 21h4v1H7zM12 21h1v1H12zM19 21h1v1H19zM21 21h4v1H21zM6 22h1v1H6zM10 22h1v1H10zM13 22h1v1H13zM18 22h1v1H18zM21 22h1v1H21zM25 22h1v1H25zM6 23h1v1H6zM10 23h1v1H10zM14 23h1v1H14zM17 23h1v1H17zM21 23h1v1H21zM25 23h1v1H25zM6 24h1v1H6zM10 24h1v1H10zM15 24h2v1H15zM21 24h1v1H21zM25 24h1v1H25zM7 25h4v1H7zM21 25h4v1H21zM8 26h1v1H8zM23 26h1v1H23zM9 27h14v1H9zM9 28h1v1H9zM14 28h1v1H14zM17 28h1v1H17zM22 28h1v1H22zM10 29h4v1H10zM18 29h4v1H18z"/><path fill="#2f2a4a" d="M22 6h1v1H22zM23 7h1v1H23zM24 8h1v1H24zM24 9h1v1H24zM24 10h1v1H24zM24 11h1v1H24zM24 12h1v1H24zM24 13h1v1H24zM24 14h1v1H24zM25 15h1v1H25zM6 16h1v1H6zM25 16h1v1H25zM7 17h2v1H7zM23 17h2v1H23zM9 18h14v1H9z"/><path fill="#3567c9" d="M12 20h1v1H12zM19 20h1v1H19zM13 21h1v1H13zM18 21h1v1H18zM14 22h1v1H14zM17 22h1v1H17zM15 23h2v1H15z"/><path fill="#433d63" d="M7 2h1v1H7zM24 2h1v1H24zM8 3h1v1H8zM23 3h1v1H23zM9 4h1v1H9zM22 4h1v1H22zM11 5h1v1H11zM20 5h1v1H20zM7 6h1v1H7zM9 6h1v1H9zM20 6h2v1H20zM24 6h1v1H24zM8 7h1v1H8zM10 7h13v1H10zM7 8h17v1H7zM7 9h17v1H7zM7 10h17v1H7zM7 11h17v1H7zM7 12h17v1H7zM7 13h17v1H7zM7 14h17v1H7zM6 15h2v1H6zM10 15h5v1H10zM17 15h5v1H17zM24 15h1v1H24zM7 16h18v1H7zM9 17h14v1H9zM7 22h3v1H7zM22 22h3v1H22zM7 23h3v1H7zM22 23h3v1H22zM9 24h1v1H9zM22 24h1v1H22zM10 28h4v1H10zM18 28h4v1H18z"/><path fill="#4d8cf5" d="M14 20h4v1H14zM14 21h1v1H14zM16 21h2v1H16zM15 22h2v1H15z"/><path fill="#5d5788" d="M10 6h2v1H10z"/><path fill="#8a84bf" d="M9 7h1v1H9z"/><path fill="#c7a983" d="M12 24h1v1H12zM19 24h1v1H19z"/><path fill="#d9d3ef" d="M19 2h1v1H19zM14 3h1v1H14zM18 3h2v1H18zM18 5h1v1H18zM13 6h6v1H13z"/><path fill="#e6cfb4" d="M9 26h14v1H9z"/><path fill="#ff7aa8" d="M8 15h2v1H8zM22 15h2v1H22z"/><path fill="#ff9cbc" d="M7 3h1v1H7zM24 3h1v1H24zM7 4h2v1H7zM23 4h2v1H23zM7 5h2v1H7zM23 5h2v1H23zM15 15h2v1H15zM7 24h2v1H7zM23 24h2v1H23z"/><path fill="#fff4e3" d="M11 21h1v1H11zM20 21h1v1H20zM11 22h2v1H11zM19 22h2v1H19zM11 23h3v1H11zM18 23h3v1H18zM11 24h1v1H11zM13 24h2v1H13zM17 24h2v1H17zM20 24h1v1H20zM11 25h10v1H11z"/><path fill="#ffffff" d="M13 1h6v1H13zM12 2h7v1H12zM12 3h2v1H12zM15 3h3v1H15zM13 5h5v1H13zM16 19h1v1H16zM13 20h1v1H13zM18 20h1v1H18zM15 21h1v1H15z"/><g class="pet-eyes pet-eyes-open"><path fill="#1a1224" d="M9 10h2v1H9zM21 10h2v1H21zM8 11h1v1H8zM10 11h2v1H10zM20 11h1v1H20zM22 11h2v1H22zM8 12h4v1H8zM20 12h4v1H20zM9 13h2v1H9zM21 13h2v1H21z"/><path fill="#433d63" d="M8 10h1v1H8zM11 10h1v1H11zM20 10h1v1H20zM23 10h1v1H23zM8 14h1v1H8zM11 14h1v1H11zM20 14h1v1H20zM23 14h1v1H23z"/><path fill="#ffd75e" d="M8 13h1v1H8zM11 13h1v1H11zM20 13h1v1H20zM23 13h1v1H23zM9 14h2v1H9zM21 14h2v1H21z"/><path fill="#ffffff" d="M9 11h1v1H9zM21 11h1v1H21z"/></g><g class="pet-eyes pet-eyes-shut"><path fill="#433d63" d="M8 10h4v1H8zM20 10h4v1H20zM8 11h4v1H8zM20 11h4v1H20zM8 12h4v1H8zM20 12h4v1H20zM9 13h2v1H9zM21 13h2v1H21zM8 14h1v1H8zM11 14h1v1H11zM20 14h1v1H20zM23 14h1v1H23z"/><path fill="#8a84bf" d="M8 13h1v1H8zM11 13h1v1H11zM20 13h1v1H20zM23 13h1v1H23zM9 14h2v1H9zM21 14h2v1H21z"/></g><g class="pet-eyes pet-eyes-happy"><path fill="#433d63" d="M8 10h4v1H8zM20 10h4v1H20zM8 11h4v1H8zM20 11h4v1H20zM8 12h1v1H8zM11 12h1v1H11zM20 12h1v1H20zM23 12h1v1H23zM9 13h2v1H9zM21 13h2v1H21zM8 14h4v1H8zM20 14h4v1H20z"/><path fill="#8a84bf" d="M9 12h2v1H9zM21 12h2v1H21zM8 13h1v1H8zM11 13h1v1H11zM20 13h1v1H20zM23 13h1v1H23z"/></g><g class="pet-mouth pet-mouth-calm"><path fill="#b3acdf" d="M13 16h1v1H13zM15 16h2v1H15zM18 16h1v1H18zM14 17h1v1H14zM17 17h1v1H17z"/></g><g class="pet-mouth pet-mouth-happy"><path fill="#b3acdf" d="M13 16h1v1H13zM15 16h2v1H15zM18 16h1v1H18zM14 17h1v1H14zM17 17h1v1H17z"/><path fill="#ff7aa8" d="M15 17h2v1H15z"/></g></g><path class="pet-heart pet-heart-1" d="M-4 6h2v1H-4zM-1 6h2v1H-1zM-4 7h5v1H-4zM-3 8h3v1H-3zM-2 9h1v1H-2z"/><path class="pet-heart pet-heart-2" d="M31 3h2v1H31zM34 3h2v1H34zM31 4h5v1H31zM32 5h3v1H32zM33 6h1v1H33z"/><path class="pet-heart pet-heart-3" d="M31 15h2v1H31zM34 15h2v1H34zM31 16h5v1H31zM32 17h3v1H32zM33 18h1v1H33z"/></svg></span><span class="pet-name"><span class="profile-num" aria-hidden="true">1</span>Hai</span></button>
         <button type="button" class="profile-person pet-bebi" data-person="Bebi" aria-pressed="false"><span class="pet-stage"><svg class="pet" viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path class="pet-shadow" d="M9 29h14v1H9zM10 30h12v1H10z"/><g class="pet-body"><path fill="#26182c" d="M11 4h10v1H11zM9 5h2v1H9zM21 5h2v1H21zM8 6h1v1H8zM23 6h1v1H23zM7 7h1v1H7zM24 7h1v1H24zM6 8h1v1H6zM25 8h1v1H25zM6 9h1v1H6zM25 9h1v1H25zM6 10h1v1H6zM25 10h1v1H25zM6 11h1v1H6zM25 11h1v1H25zM6 12h1v1H6zM25 12h1v1H25zM6 13h1v1H6zM25 13h1v1H25zM6 14h1v1H6zM25 14h1v1H25zM6 15h1v1H6zM25 15h1v1H25zM6 16h1v1H6zM25 16h1v1H25zM6 17h1v1H6zM25 17h1v1H25zM7 18h2v1H7zM23 18h2v1H23zM9 19h1v1H9zM22 19h1v1H22zM10 20h1v1H10zM21 20h1v1H21zM6 21h4v1H6zM22 21h4v1H22zM5 22h1v1H5zM10 22h1v1H10zM21 22h1v1H21zM26 22h1v1H26zM5 23h1v1H5zM10 23h1v1H10zM21 23h1v1H21zM26 23h1v1H26zM5 24h1v1H5zM10 24h1v1H10zM21 24h1v1H21zM26 24h1v1H26zM6 25h4v1H6zM22 25h4v1H22zM7 26h1v1H7zM24 26h1v1H24zM8 27h16v1H8zM9 28h1v1H9zM14 28h1v1H14zM17 28h1v1H17zM22 28h1v1H22zM10 29h4v1H10zM18 29h4v1H18z"/><path fill="#a2683c" d="M22 6h1v1H22zM23 7h1v1H23zM24 8h1v1H24zM24 9h1v1H24zM24 10h1v1H24zM24 11h1v1H24zM24 12h1v1H24zM24 13h1v1H24zM24 14h1v1H24zM24 15h1v1H24zM24 16h1v1H24zM7 17h2v1H7zM23 17h2v1H23zM9 18h2v1H9zM21 18h2v1H21z"/><path fill="#c98a55" d="M11 6h10v1H11zM9 7h14v1H9zM8 8h16v1H8zM8 9h16v1H8zM8 10h16v1H8zM8 11h16v1H8zM8 12h16v1H8zM8 13h5v1H8zM19 13h5v1H19zM8 14h4v1H8zM20 14h4v1H20zM8 15h4v1H8zM20 15h4v1H20zM8 16h4v1H8zM20 16h4v1H20zM9 17h4v1H9zM19 17h4v1H19zM6 22h4v1H6zM22 22h4v1H22zM6 23h4v1H6zM22 23h4v1H22zM8 24h2v1H8zM22 24h2v1H22zM10 28h1v1H10zM13 28h1v1H13zM18 28h1v1H18zM21 28h1v1H21z"/><path fill="#e05a8f" d="M21 21h1v1H21zM8 26h3v1H8zM21 26h3v1H21z"/><path fill="#e3a9c2" d="M11 18h10v1H11zM10 19h1v1H10zM21 19h1v1H21zM11 20h10v1H11zM11 21h10v1H11zM11 22h1v1H11zM20 22h1v1H20zM11 23h1v1H11zM20 23h1v1H20zM11 24h1v1H11zM20 24h1v1H20zM11 25h1v1H11zM20 25h1v1H20zM11 26h3v1H11zM15 26h6v1H15z"/><path fill="#e3ad78" d="M11 5h10v1H11zM9 6h2v1H9zM21 6h1v1H21zM8 7h1v1H8zM7 8h1v1H7zM7 9h1v1H7zM7 10h1v1H7zM7 11h1v1H7zM7 12h1v1H7zM7 13h1v1H7zM7 14h1v1H7zM7 15h1v1H7zM7 16h1v1H7z"/><path fill="#f0d3b0" d="M17 13h2v1H17zM18 14h2v1H18zM12 15h1v1H12zM18 15h2v1H18zM12 16h8v1H12zM13 17h6v1H13z"/><path fill="#ff4f86" d="M13 23h1v1H13zM15 23h2v1H15zM12 24h5v1H12zM13 25h3v1H13zM14 26h1v1H14z"/><path fill="#ff86b2" d="M10 25h1v1H10zM21 25h1v1H21z"/><path fill="#ff8db0" d="M12 23h1v1H12z"/><path fill="#ffb8d2" d="M10 21h1v1H10z"/><path fill="#fff1dd" d="M13 13h4v1H13zM12 14h6v1H12zM13 15h5v1H13zM6 24h2v1H6zM24 24h2v1H24zM11 28h2v1H11zM19 28h2v1H19z"/><path fill="#ffffff" d="M11 19h10v1H11zM12 22h8v1H12zM14 23h1v1H14zM17 23h3v1H17zM17 24h3v1H17zM12 25h1v1H12zM16 25h4v1H16z"/><g class="pet-wag pet-wag-a"><path fill="#26182c" d="M7 5h5v1H7zM20 5h5v1H20zM5 6h2v1H5zM10 6h2v1H10zM20 6h2v1H20zM25 6h2v1H25zM4 7h1v1H4zM9 7h1v1H9zM22 7h1v1H22zM27 7h1v1H27zM3 8h1v1H3zM8 8h1v1H8zM23 8h1v1H23zM28 8h1v1H28zM2 9h1v1H2zM8 9h1v1H8zM23 9h1v1H23zM29 9h1v1H29zM2 10h1v1H2zM7 10h1v1H7zM24 10h1v1H24zM29 10h1v1H29zM2 11h1v1H2zM7 11h1v1H7zM24 11h1v1H24zM29 11h1v1H29zM2 12h1v1H2zM7 12h1v1H7zM24 12h1v1H24zM29 12h1v1H29zM2 13h1v1H2zM7 13h1v1H7zM24 13h1v1H24zM29 13h1v1H29zM2 14h1v1H2zM7 14h1v1H7zM24 14h1v1H24zM29 14h1v1H29zM2 15h1v1H2zM7 15h1v1H7zM24 15h1v1H24zM29 15h1v1H29zM2 16h1v1H2zM7 16h1v1H7zM24 16h1v1H24zM29 16h1v1H29zM2 17h1v1H2zM7 17h1v1H7zM24 17h1v1H24zM29 17h1v1H29zM2 18h1v1H2zM7 18h1v1H7zM24 18h1v1H24zM29 18h1v1H29zM2 19h1v1H2zM8 19h1v1H8zM23 19h1v1H23zM29 19h1v1H29zM2 20h1v1H2zM8 20h1v1H8zM23 20h1v1H23zM29 20h1v1H29zM2 21h1v1H2zM8 21h1v1H8zM23 21h1v1H23zM29 21h1v1H29zM3 22h1v1H3zM8 22h1v1H8zM23 22h1v1H23zM28 22h1v1H28zM4 23h4v1H4zM24 23h4v1H24z"/><path fill="#5e301a" d="M9 6h1v1H9zM22 6h1v1H22zM8 7h1v1H8zM26 7h1v1H26zM7 8h1v1H7zM27 8h1v1H27zM7 9h1v1H7zM28 9h1v1H28zM6 10h1v1H6zM28 10h1v1H28zM6 11h1v1H6zM6 12h1v1H6zM6 13h1v1H6zM28 13h1v1H28zM6 14h1v1H6zM28 14h1v1H28zM6 15h1v1H6zM28 15h1v1H28zM6 16h1v1H6zM6 17h1v1H6zM6 18h1v1H6zM28 18h1v1H28zM7 19h1v1H7zM28 19h1v1H28zM7 20h1v1H7zM28 20h1v1H28zM3 21h1v1H3zM7 21h1v1H7zM28 21h1v1H28zM4 22h4v1H4zM24 22h4v1H24z"/><path fill="#7e4527" d="M7 6h2v1H7zM23 6h2v1H23zM5 7h1v1H5zM7 7h1v1H7zM23 7h2v1H23zM4 8h1v1H4zM6 8h1v1H6zM24 8h2v1H24zM3 9h1v1H3zM5 9h2v1H5zM24 9h3v1H24zM3 10h1v1H3zM5 10h1v1H5zM25 10h2v1H25zM4 11h2v1H4zM25 11h3v1H25zM4 12h2v1H4zM25 12h3v1H25zM3 13h1v1H3zM5 13h1v1H5zM25 13h2v1H25zM3 14h1v1H3zM5 14h1v1H5zM25 14h2v1H25zM3 15h3v1H3zM25 15h3v1H25zM4 16h2v1H4zM25 16h3v1H25zM4 17h2v1H4zM25 17h3v1H25zM3 18h1v1H3zM5 18h1v1H5zM25 18h2v1H25zM3 19h1v1H3zM5 19h2v1H5zM24 19h3v1H24zM3 20h4v1H3zM24 20h4v1H24zM4 21h3v1H4zM24 21h4v1H24z"/><path fill="#a35f36" d="M6 7h1v1H6zM25 7h1v1H25zM5 8h1v1H5zM26 8h1v1H26zM4 9h1v1H4zM27 9h1v1H27zM4 10h1v1H4zM27 10h1v1H27zM3 11h1v1H3zM28 11h1v1H28zM3 12h1v1H3zM28 12h1v1H28zM4 13h1v1H4zM27 13h1v1H27zM4 14h1v1H4zM27 14h1v1H27zM3 16h1v1H3zM28 16h1v1H28zM3 17h1v1H3zM28 17h1v1H28zM4 18h1v1H4zM27 18h1v1H27zM4 19h1v1H4zM27 19h1v1H27z"/></g><g class="pet-wag pet-wag-b"><path fill="#26182c" d="M7 5h5v1H7zM20 5h5v1H20zM5 6h2v1H5zM10 6h2v1H10zM20 6h2v1H20zM25 6h2v1H25zM4 7h1v1H4zM9 7h1v1H9zM22 7h1v1H22zM27 7h1v1H27zM3 8h1v1H3zM8 8h1v1H8zM23 8h1v1H23zM28 8h1v1H28zM2 9h1v1H2zM8 9h1v1H8zM23 9h1v1H23zM29 9h1v1H29zM2 10h1v1H2zM7 10h1v1H7zM24 10h1v1H24zM29 10h1v1H29zM2 11h1v1H2zM7 11h1v1H7zM24 11h1v1H24zM29 11h1v1H29zM1 12h1v1H1zM6 12h1v1H6zM25 12h1v1H25zM30 12h1v1H30zM1 13h1v1H1zM6 13h1v1H6zM25 13h1v1H25zM30 13h1v1H30zM1 14h1v1H1zM6 14h1v1H6zM25 14h1v1H25zM30 14h1v1H30zM1 15h1v1H1zM6 15h1v1H6zM25 15h1v1H25zM30 15h1v1H30zM1 16h1v1H1zM6 16h1v1H6zM25 16h1v1H25zM30 16h1v1H30zM1 17h1v1H1zM6 17h1v1H6zM25 17h1v1H25zM30 17h1v1H30zM0 18h1v1H0zM5 18h1v1H5zM26 18h1v1H26zM31 18h1v1H31zM0 19h1v1H0zM6 19h1v1H6zM25 19h1v1H25zM31 19h1v1H31zM0 20h1v1H0zM6 20h1v1H6zM25 20h1v1H25zM31 20h1v1H31zM0 21h1v1H0zM6 21h1v1H6zM25 21h1v1H25zM31 21h1v1H31zM1 22h1v1H1zM6 22h1v1H6zM25 22h1v1H25zM30 22h1v1H30zM2 23h4v1H2zM26 23h4v1H26z"/><path fill="#5e301a" d="M9 6h1v1H9zM22 6h1v1H22zM8 7h1v1H8zM26 7h1v1H26zM7 8h1v1H7zM27 8h1v1H27zM7 9h1v1H7zM28 9h1v1H28zM6 10h1v1H6zM28 10h1v1H28zM6 11h1v1H6zM5 12h1v1H5zM5 13h1v1H5zM29 13h1v1H29zM5 14h1v1H5zM29 14h1v1H29zM5 15h1v1H5zM29 15h1v1H29zM5 16h1v1H5zM5 17h1v1H5zM4 18h1v1H4zM30 18h1v1H30zM5 19h1v1H5zM30 19h1v1H30zM5 20h1v1H5zM30 20h1v1H30zM1 21h1v1H1zM5 21h1v1H5zM30 21h1v1H30zM2 22h4v1H2zM26 22h4v1H26z"/><path fill="#7e4527" d="M7 6h2v1H7zM23 6h2v1H23zM5 7h1v1H5zM7 7h1v1H7zM23 7h2v1H23zM4 8h1v1H4zM6 8h1v1H6zM24 8h2v1H24zM3 9h1v1H3zM5 9h2v1H5zM24 9h3v1H24zM3 10h1v1H3zM5 10h1v1H5zM25 10h2v1H25zM4 11h2v1H4zM25 11h3v1H25zM3 12h2v1H3zM26 12h3v1H26zM2 13h1v1H2zM4 13h1v1H4zM26 13h2v1H26zM2 14h1v1H2zM4 14h1v1H4zM26 14h2v1H26zM2 15h3v1H2zM26 15h3v1H26zM3 16h2v1H3zM26 16h3v1H26zM3 17h2v1H3zM26 17h3v1H26zM1 18h1v1H1zM3 18h1v1H3zM27 18h2v1H27zM1 19h1v1H1zM3 19h2v1H3zM26 19h3v1H26zM1 20h4v1H1zM26 20h4v1H26zM2 21h3v1H2zM26 21h4v1H26z"/><path fill="#a35f36" d="M6 7h1v1H6zM25 7h1v1H25zM5 8h1v1H5zM26 8h1v1H26zM4 9h1v1H4zM27 9h1v1H27zM4 10h1v1H4zM27 10h1v1H27zM3 11h1v1H3zM28 11h1v1H28zM2 12h1v1H2zM29 12h1v1H29zM3 13h1v1H3zM28 13h1v1H28zM3 14h1v1H3zM28 14h1v1H28zM2 16h1v1H2zM29 16h1v1H29zM2 17h1v1H2zM29 17h1v1H29zM2 18h1v1H2zM29 18h1v1H29zM2 19h1v1H2zM29 19h1v1H29z"/></g><path fill="#26182c" d="M18 0h3v1H18zM25 0h3v1H25zM17 1h1v1H17zM21 1h4v1H21zM28 1h1v1H28zM17 2h1v1H17zM28 2h1v1H28zM17 3h1v1H17zM22 3h2v1H22zM28 3h1v1H28zM18 4h4v1H18zM24 4h4v1H24z"/><path fill="#3a2027" d="M15 13h3v1H15zM15 14h2v1H15z"/><path fill="#6e4552" d="M14 13h1v1H14z"/><path fill="#e05a8f" d="M27 1h1v1H27zM27 2h1v1H27zM18 3h4v1H18zM24 3h4v1H24z"/><path fill="#ff86b2" d="M20 1h1v1H20zM19 2h3v1H19zM25 2h2v1H25z"/><path fill="#ff8fb0" d="M8 13h2v1H8zM22 13h2v1H22z"/><path fill="#ffb8d2" d="M18 1h2v1H18zM25 1h2v1H25zM18 2h1v1H18zM24 2h1v1H24z"/><path fill="#ffd2e3" d="M22 2h2v1H22z"/><g class="pet-eyes pet-eyes-open"><path fill="#2a1620" d="M8 9h3v1H8zM21 9h3v1H21zM8 10h1v1H8zM10 10h2v1H10zM20 10h1v1H20zM22 10h2v1H22zM8 11h2v1H8zM11 11h1v1H11zM20 11h2v1H20zM23 11h1v1H23z"/><path fill="#7a4330" d="M9 12h2v1H9zM21 12h2v1H21z"/><path fill="#c98a55" d="M11 9h1v1H11zM20 9h1v1H20zM8 12h1v1H8zM11 12h1v1H11zM20 12h1v1H20zM23 12h1v1H23z"/><path fill="#d9b3c4" d="M10 11h1v1H10zM22 11h1v1H22z"/><path fill="#ffffff" d="M9 10h1v1H9zM21 10h1v1H21z"/></g><g class="pet-eyes pet-eyes-shut"><path fill="#2a1620" d="M8 11h1v1H8zM11 11h1v1H11zM20 11h1v1H20zM23 11h1v1H23zM9 12h2v1H9zM21 12h2v1H21z"/><path fill="#c98a55" d="M8 9h4v1H8zM20 9h4v1H20zM8 10h4v1H8zM20 10h4v1H20zM9 11h2v1H9zM21 11h2v1H21zM8 12h1v1H8zM11 12h1v1H11zM20 12h1v1H20zM23 12h1v1H23z"/></g><g class="pet-eyes pet-eyes-happy"><path fill="#2a1620" d="M9 10h2v1H9zM21 10h2v1H21zM8 11h1v1H8zM11 11h1v1H11zM20 11h1v1H20zM23 11h1v1H23z"/><path fill="#c98a55" d="M8 9h4v1H8zM20 9h4v1H20zM8 10h1v1H8zM11 10h1v1H11zM20 10h1v1H20zM23 10h1v1H23zM9 11h2v1H9zM21 11h2v1H21zM8 12h4v1H8zM20 12h4v1H20z"/></g><g class="pet-mouth pet-mouth-calm"><path fill="#3a2027" d="M14 15h1v1H14zM17 15h1v1H17zM15 16h2v1H15z"/></g><g class="pet-mouth pet-mouth-happy"><path fill="#3a2027" d="M14 15h1v1H14zM17 15h1v1H17z"/><path fill="#ff5f8f" d="M15 16h2v1H15zM15 17h2v1H15z"/></g></g><path class="pet-heart pet-heart-1" d="M-4 6h2v1H-4zM-1 6h2v1H-1zM-4 7h5v1H-4zM-3 8h3v1H-3zM-2 9h1v1H-2z"/><path class="pet-heart pet-heart-2" d="M31 3h2v1H31zM34 3h2v1H34zM31 4h5v1H31zM32 5h3v1H32zM33 6h1v1H33z"/><path class="pet-heart pet-heart-3" d="M31 15h2v1H31zM34 15h2v1H34zM31 16h5v1H31zM32 17h3v1H32zM33 18h1v1H33z"/></svg></span><span class="pet-name"><span class="profile-num" aria-hidden="true">2</span>Bebi</span></button>
       </div>
       <p class="profile-status" id="profileStatus" role="status"></p>
-      <div class="profile-actions" id="profileActions" hidden>
-        <p id="profileCurrent"></p><button class="text-btn" id="profileCopy" type="button"></button>
-        <button class="text-btn" id="profileGuest" type="button"></button>
-      </div>
       <button class="text-btn" id="profileRetry" type="button" hidden></button>
     </div>
   </dialog>
@@ -3051,8 +3041,6 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
 
   const activeKey = 'nau-profile-v1';
   const keysKey = 'nau-profile-owners-v1';
-  const placeKey = 'nau-profile-place-v1';
-  const guestKey = 'nau-profile-guest-v1';
   const sharedFields = ['have', 'pin', 'pantry', 'saved', 'fav', 'lang', 'riceView'];
   const shared = state => Object.fromEntries(sharedFields.filter(key => key in state).map(key => [key, state[key]]));
   const fold = name => name.normalize('NFKD').toLowerCase().replace(/\p{M}/gu, '').replace(/đ/g, 'd')
@@ -3065,23 +3053,20 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
   const sharedIngredients = new URLSearchParams(initialUrl.hash.slice(1)).has('co');
   const last = read(activeKey);
   const cached = handle => read(`${activeKey}:${handle}`) || (last?.handle === handle && last.state ? last : null);
-  const requested = link || last?.handle;
+  // Hai's kitchen opens unless this device has picked someone else
+  const requested = link || last?.handle || 'hai';
   let active = requested ? cached(requested) : null;
   let ui, app, ready = false, timer, navigation = 0, sending, conflict = false;
 
   const words = {
     vi: {
-      profile: 'Hồ sơ', pick: 'Ai đang nấu hôm nay?',
-      close: 'Đóng', guest: 'Về tủ bếp trên máy này', own: name => `Tủ bếp của ${name}`,
-      view: name => `Tủ của ${name}, chỉ xem trên máy này`, copy: 'Chép link', copied: 'Đã chép link',
+      profile: 'Hồ sơ', pick: 'Ai đang nấu hôm nay?', close: 'Đóng', own: name => `Tủ bếp của ${name}`,
       missing: 'Chưa có hồ sơ này.', offline: 'Chưa kết nối được hồ sơ.',
       loading: 'Đang mở…', wait: 'Đợi lưu tủ bếp rồi thử lại.', retry: 'Thử lưu lại',
       conflict: 'Tủ bếp vừa được cập nhật ở tab khác.', reload: 'Tải bản mới nhất',
     },
     en: {
-      profile: 'Profile', pick: 'Who’s cooking today?',
-      close: 'Close', guest: 'Back to this device’s kitchen', own: name => `${name}’s kitchen`,
-      view: name => `${name}’s kitchen, view only on this device`, copy: 'Copy link', copied: 'Link copied',
+      profile: 'Profile', pick: 'Who’s cooking today?', close: 'Close', own: name => `${name}’s kitchen`,
       missing: 'This profile hasn’t been created yet.', offline: 'Profiles are unavailable right now.',
       loading: 'Opening…', wait: 'Try again when the kitchen has finished saving.', retry: 'Retry saving',
       conflict: 'The kitchen was updated in another tab.', reload: 'Load the latest version',
@@ -3126,9 +3111,8 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
         if (title) title.textContent = t('own')(active.display_name);
       }
     }
-    ui.title.textContent = t('profile');
+    ui.title.textContent = t('pick');
     ui.close.setAttribute('aria-label', t('close'));
-    ui.pick.textContent = t('pick');
     let chosen = null;
     for (const button of ui.persons) {
       const on = !!active && isPerson(active, button.dataset.person);
@@ -3142,10 +3126,6 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
     }
     ui.mini.toggleAttribute('hidden', !chosen);
     ui.icon.toggleAttribute('hidden', !!chosen);
-    ui.current.textContent = active ? t(ownerKey() ? 'own' : 'view')(active.display_name) : '';
-    ui.actions.hidden = !active;
-    ui.guest.textContent = t('guest');
-    ui.copy.textContent = t('copy');
     ui.retry.textContent = t(conflict ? 'reload' : 'retry');
     ui.retry.hidden = !ownerKey() || !active.pending;
   }
@@ -3155,7 +3135,6 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
     conflict = false;
     ready = true;
     saveLocal();
-    if (profile && read(guestKey)) write(guestKey, null);
     updateUrl(profile?.handle, keepIngredientLink);
     app.apply(profile?.pending || profile?.state || null, keepIngredientLink);
     updateButtons();
@@ -3223,8 +3202,9 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
   }
 
   // The kitchen has two people, Hai (drawn as a black cat chef) and Bebi (a brown pup with a pink bow).
-  // Picking one opens their profile, or creates it with this device's kitchen the first time (the device
-  // that creates a profile is the one that can change it). The pet hops while its profile loads.
+  // Hai's kitchen opens by default. Picking the other one opens their profile, or creates it with this
+  // device's kitchen the first time (the device that creates a profile is the one that can change it), and
+  // the device remembers the pick. The pet hops while its profile loads.
   const isPerson = (profile, name) => fold(profile.display_name) === fold(name) || profile.handle === fold(name);
   const findProfiles = async name => (await request('?q=' + encodeURIComponent(name))).profiles;
 
@@ -3259,48 +3239,9 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
     } finally { if (navigation === operation) setBusy(false); }
   }
 
-  // Nobody has to pick on arrival. A device that hasn't picked anyone opens Bebi's kitchen in Vietnam and
-  // Hai's everywhere else, a failed lookup included. The country
-  // comes from Cloudflare's trace page, which sees the visitor's IP; only its two-letter code is kept on the
-  // device, for a week. A visit only opens a profile that exists, it never creates one. Choosing "this
-  // device's kitchen" in the picker turns this off until someone is picked again.
-  async function country() {
-    const known = read(placeKey);
-    if (known?.code && Date.now() - known.at < 7 * 864e5) return known.code;
-    try {
-      const response = await fetch('https://www.cloudflare.com/cdn-cgi/trace', {
-        cache: 'no-store', credentials: 'omit', signal: globalThis.AbortSignal?.timeout?.(3000),
-      });
-      const code = (await response.text()).match(/^loc=([A-Z]{2})$/m)?.[1];
-      if (code) { write(placeKey, {code, at: Date.now()}); return code; }
-    } catch {}
-    return /^Asia\/(Ho_Chi_Minh|Saigon)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone) ? 'VN' : '';
-  }
-
-  async function autoPick() {
-    if (link || sharedIngredients || read(guestKey)) return;
-    const operation = navigation;
-    // a tap or key press before the lookup returns means someone is already using this kitchen
-    let touched = false;
-    const touch = () => { touched = true; };
-    const types = ['pointerup', 'keydown'];
-    types.forEach(type => addEventListener(type, touch, {capture: true, passive: true}));
-    try {
-      const name = (await country()) === 'VN' ? 'Bebi' : 'Hai';
-      const match = (await findProfiles(name)).find(profile => isPerson(profile, name));
-      if (!match || touched || active || navigation !== operation || ui.dialog.open) return;
-      await open(match.handle, true);
-      if (active?.handle !== match.handle) return;
-      ui.toggle.dataset.hello = '';
-      setTimeout(() => delete ui.toggle.dataset.hello, 1600);
-    } catch {} finally {
-      types.forEach(type => removeEventListener(type, touch, {capture: true}));
-    }
-  }
-
   async function restore() {
     const handle = requested;
-    if (!handle) { ready = true; autoPick(); return; }
+    if (!handle) { ready = true; return; }
     const operation = ++navigation;
     try {
       const {profile} = await request('/' + encodeURIComponent(handle));
@@ -3324,8 +3265,8 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
   function mount(handlers) {
     app = handlers;
     const get = id => document.getElementById('profile' + id);
-    ui = Object.fromEntries(['Toggle', 'Icon', 'Mini', 'Dialog', 'Title', 'Close', 'People', 'Pick', 'Status', 'Actions',
-      'Current', 'Guest', 'Copy', 'Retry'].map(id => [id.toLowerCase(), get(id)]));
+    ui = Object.fromEntries(['Toggle', 'Icon', 'Mini', 'Dialog', 'Title', 'Close', 'People', 'Status', 'Retry']
+      .map(id => [id.toLowerCase(), get(id)]));
     ui.persons = [...ui.people.querySelectorAll('[data-person]')];
     ui.toggle.hidden = false;
     updateButtons();
@@ -3338,15 +3279,6 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
       if (document.activeElement === document.body) ui.toggle.focus();
     });
     ui.persons.forEach(button => button.addEventListener('click', () => choose(button.dataset.person)));
-    ui.guest.addEventListener('click', async () => {
-      if (await canSwitch()) { navigation++; apply(null); write(guestKey, true); ui.dialog.close(); }
-    });
-    ui.copy.addEventListener('click', async () => {
-      const url = new URL(location.pathname, location.origin);
-      url.searchParams.set('profile', active.handle);
-      try { await navigator.clipboard.writeText(url.href); say(t('copied')); }
-      catch { say(url.href); }
-    });
     ui.retry.addEventListener('click', async () => {
       if (conflict) await open(active.handle, true);
       else { say(''); await flush(); }
