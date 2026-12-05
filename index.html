@@ -3932,7 +3932,7 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
   // the finished dish. A clip the player reports as unavailable is skipped on this device for a week.
   const TIKTOK_ORIGIN = 'https://www.tiktok.com';
   const PLAYER_PREVIEW = 'controls=0&progress_bar=0&play_button=0&volume_control=0&fullscreen_button=0&timestamp=0&loop=0&autoplay=0&force_muted=1&music_info=0&description=0&rel=0&native_context_menu=0&closed_caption=0';
-  const PLAYER_FULL = 'autoplay=0&loop=0&rel=0&force_muted=1';
+  const PLAYER_FULL = 'autoplay=0&loop=0&rel=0';
   const DEAD = (() => {
     try {
       const all = JSON.parse(localStorage.getItem('nau-dead') || '{}'), now = Date.now();
@@ -3955,7 +3955,7 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
   const isYouTube = id => id.startsWith('yt:');
   const playerFrame = ({id, start, end}, query, cls, title) => {
     const src = isYouTube(id)
-      ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id.slice(3))}?autoplay=0&mute=1&rel=0&playsinline=1${start ? `&start=${start}` : ''}${end ? `&end=${end}` : ''}`
+      ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id.slice(3))}?autoplay=0${cls === 'live' ? '&mute=1' : ''}&rel=0&playsinline=1${start ? `&start=${start}` : ''}${end ? `&end=${end}` : ''}`
       : `${TIKTOK_ORIGIN}/player/v1/${encodeURIComponent(id)}?${query}`;
     return `<iframe class="${cls}" data-vid="${esc(id)}" src="${src}" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen title="${esc(title)}" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
   };
@@ -4024,11 +4024,6 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
         return;
       }
     } else if (m['x-tiktok-player'] && m.type === 'onPlayerReady') {
-      // Initialize each new player once so the official unmute control remains usable.
-      if (!frame.dataset.muteInitialized) {
-        frame.dataset.muteInitialized = '1';
-        frame.contentWindow.postMessage({'x-tiktok-player': true, type: 'mute'}, TIKTOK_ORIGIN);
-      }
       frameReady(frame);
       return;
     }
