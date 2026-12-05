@@ -917,6 +917,8 @@ summary small { font-weight: 400; color: var(--soft); }
   .profile-person[aria-pressed=true] .pet-heart { animation: pet-heart 2.4s steps(1, end) infinite; }
   .profile-person[aria-pressed=true] .pet-heart-2 { animation-delay: -.8s; }
   .profile-person[aria-pressed=true] .pet-heart-3 { animation-delay: -1.6s; }
+  /* the pet that opened by itself hops twice in the header to say hello */
+  #profileToggle[data-hello] .pet-body { animation: pet-hop .7s steps(1, end) 2; }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .profile-person:hover .pet-body { animation: pet-hop .7s steps(1, end) infinite; }
@@ -3049,6 +3051,8 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
 
   const activeKey = 'nau-profile-v1';
   const keysKey = 'nau-profile-owners-v1';
+  const placeKey = 'nau-profile-place-v1';
+  const guestKey = 'nau-profile-guest-v1';
   const sharedFields = ['have', 'pin', 'pantry', 'saved', 'fav', 'lang', 'riceView'];
   const shared = state => Object.fromEntries(sharedFields.filter(key => key in state).map(key => [key, state[key]]));
   const fold = name => name.normalize('NFKD').toLowerCase().replace(/\p{M}/gu, '').replace(/đ/g, 'd')
@@ -3151,6 +3155,7 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
     conflict = false;
     ready = true;
     saveLocal();
+    if (profile && read(guestKey)) write(guestKey, null);
     updateUrl(profile?.handle, keepIngredientLink);
     app.apply(profile?.pending || profile?.state || null, keepIngredientLink);
     updateButtons();
@@ -3254,9 +3259,48 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
     } finally { if (navigation === operation) setBusy(false); }
   }
 
+  // Nobody has to pick on arrival. A device that hasn't picked anyone opens Bebi's kitchen in Vietnam and
+  // Hai's everywhere else, a failed lookup included. The country
+  // comes from Cloudflare's trace page, which sees the visitor's IP; only its two-letter code is kept on the
+  // device, for a week. A visit only opens a profile that exists, it never creates one. Choosing "this
+  // device's kitchen" in the picker turns this off until someone is picked again.
+  async function country() {
+    const known = read(placeKey);
+    if (known?.code && Date.now() - known.at < 7 * 864e5) return known.code;
+    try {
+      const response = await fetch('https://www.cloudflare.com/cdn-cgi/trace', {
+        cache: 'no-store', credentials: 'omit', signal: globalThis.AbortSignal?.timeout?.(3000),
+      });
+      const code = (await response.text()).match(/^loc=([A-Z]{2})$/m)?.[1];
+      if (code) { write(placeKey, {code, at: Date.now()}); return code; }
+    } catch {}
+    return /^Asia\/(Ho_Chi_Minh|Saigon)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone) ? 'VN' : '';
+  }
+
+  async function autoPick() {
+    if (link || sharedIngredients || read(guestKey)) return;
+    const operation = navigation;
+    // a tap or key press before the lookup returns means someone is already using this kitchen
+    let touched = false;
+    const touch = () => { touched = true; };
+    const types = ['pointerup', 'keydown'];
+    types.forEach(type => addEventListener(type, touch, {capture: true, passive: true}));
+    try {
+      const name = (await country()) === 'VN' ? 'Bebi' : 'Hai';
+      const match = (await findProfiles(name)).find(profile => isPerson(profile, name));
+      if (!match || touched || active || navigation !== operation || ui.dialog.open) return;
+      await open(match.handle, true);
+      if (active?.handle !== match.handle) return;
+      ui.toggle.dataset.hello = '';
+      setTimeout(() => delete ui.toggle.dataset.hello, 1600);
+    } catch {} finally {
+      types.forEach(type => removeEventListener(type, touch, {capture: true}));
+    }
+  }
+
   async function restore() {
     const handle = requested;
-    if (!handle) { ready = true; return; }
+    if (!handle) { ready = true; autoPick(); return; }
     const operation = ++navigation;
     try {
       const {profile} = await request('/' + encodeURIComponent(handle));
@@ -3295,7 +3339,7 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
     });
     ui.persons.forEach(button => button.addEventListener('click', () => choose(button.dataset.person)));
     ui.guest.addEventListener('click', async () => {
-      if (await canSwitch()) { navigation++; apply(null); ui.dialog.close(); }
+      if (await canSwitch()) { navigation++; apply(null); write(guestKey, true); ui.dialog.close(); }
     });
     ui.copy.addEventListener('click', async () => {
       const url = new URL(location.pathname, location.origin);
