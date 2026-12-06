@@ -3950,8 +3950,7 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
     const video = d.videos.find(v => v.id === `yt:${id}` && !DEAD.has(v.id));
     return video && {...video, still: frame ? `mq${frame}` : 'mqdefault'};
   };
-  const liveCover = d => d.videos.find(v => COVERS[d.id]?.includes(v.id) && !DEAD.has(v.id))
-    || (d.photo || clipCover(d) ? undefined : d.videos.find(v => !v.id.startsWith('yt:') && !DEAD.has(v.id)));
+  const liveCover = d => d.videos.find(v => COVERS[d.id]?.includes(v.id) && !DEAD.has(v.id));
   const isYouTube = id => id.startsWith('yt:');
   const playerFrame = ({id, start, end}, query, cls, title) => {
     const src = isYouTube(id)
