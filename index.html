@@ -4990,7 +4990,13 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
     box.recipe = r;
     const en = lang === 'en' && r.se && r.se.length;
     const amounts = en ? r.ie : r.i, steps = en ? r.se : r.s, tip = en ? r.te : r.t;
-    const notes = (r.nt || []).map(([vi, english, url, credit]) => `<li>${esc(en ? english : vi)}
+    const notesBySource = new Map();
+    for (const [vi, english, url, credit] of r.nt || []) {
+      const key = url || Symbol();
+      if (!notesBySource.has(key)) notesBySource.set(key, {url, credit, descriptions: new Set()});
+      notesBySource.get(key).descriptions.add(en ? english : vi);
+    }
+    const notes = [...notesBySource.values()].map(({url, credit, descriptions}) => `<li>${esc([...descriptions].join(' '))}
       <a href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(`${t('rcTipSource')}: ${credit}`)}">${esc(t('rcTipSource'))}</a></li>`);
     const timed = r.st?.length === steps.length;
     renderRecipeTime(d.time, timed ? r.st : []);
