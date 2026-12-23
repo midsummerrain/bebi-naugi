@@ -3851,10 +3851,17 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
   window.addEventListener('message', e => {
     if (e.origin !== TIKTOK_ORIGIN) return;
     let m = e.data;
-    if (typeof m === 'string') { try { m = JSON.parse(m); } catch { return; } }
-    if (!m || typeof m !== 'object') return;
     const frame = [...document.querySelectorAll('iframe[data-vid]')].find(f => f.contentWindow === e.source);
     if (!frame) return;
+    // The player no longer says when it has drawn. Its page announces itself, and a clip that cannot
+    // play reports an error within half a second of that; one that stays quiet has drawn its cover.
+    if (m === '[tea-sdk]ready') {
+      clearTimeout(frame.drawTimer);
+      frame.drawTimer = setTimeout(() => frame.isConnected && frameReady(frame), 1800);
+      return;
+    }
+    if (typeof m === 'string') { try { m = JSON.parse(m); } catch { return; } }
+    if (!m || typeof m !== 'object') return;
     if (frame.classList.contains('live')) {
       // The widget can announce readiness while TikTok shows a black player at 00:00/00:00.
       // Keep the card art until the embedded video reports a real timeline.
@@ -3867,6 +3874,7 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
       return;
     }
     if (!m['x-tiktok-player'] || !/^on(Player)?Error$/.test(m.type)) return;
+    if (m.value?.errorType !== 'AUTOPLAY_ERROR') clearTimeout(frame.drawTimer);
     // The player sends onError and then onPlayerError with the reason; act on the reason, or on the
     // bare error if no reason follows.
     if (m.type === 'onPlayerError') {
@@ -3964,7 +3972,7 @@ window.NAU_ICONS = {"bot-dau-nanh":"bot-mi","dau-den":"dau-den","dau-do":"dau-do
     ['Taiwan FDA Food Nutrition Database', 'https://data.gov.tw/dataset/8543'], ['ASEAN Food Composition Database', 'https://inmu.mahidol.ac.th/aseanfoods/composition_data.html']];
   // Units of an estimated energy that is not counted by the portion.
   const KCAL_UNITS = {cái: 'piece', miếng: 'piece', viên: 'piece', con: 'piece', trái: 'piece', quả: 'piece', múi: 'piece', ly: 'glass', cốc: 'glass', chén: 'cup', tách: 'cup',
-    cuốn: 'roll', cuộn: 'roll', đòn: 'roll', hũ: 'jar', xiên: 'skewer', que: 'stick', cây: 'stick', thanh: 'bar', ổ: 'loaf', bánh: 'cake', lát: 'slice', cặp: 'pair', nắm: 'ball', tô: 'bowl', bát: 'bowl', đĩa: 'plate'};
+    cuốn: 'roll', cuộn: 'roll', đòn: 'roll', hũ: 'jar', xiên: 'skewer', que: 'stick', cây: 'stick', thanh: 'bar', ổ: 'loaf', bánh: 'cake', lát: 'slice', cặp: 'pair', nắm: 'ball', bịch: 'bag', hộp: 'box', trứng: 'egg', tô: 'bowl', bát: 'bowl', đĩa: 'plate'};
   const kcalUnit = per => typeof per !== 'string' ? (lang === 'vi' ? 'phần' : 'serving') : lang === 'vi' ? per : KCAL_UNITS[per] || per;
   function cardMeta(d) {
     const [methodKey, toolKey, kcal, maxKcal, estimated] = CARD_DATA[d.id] || [];
