@@ -6,9 +6,10 @@
   <meta name="theme-color" content="#080b19">
   <title>Nguồn, bebi nấu gì?</title>
   <link rel="icon" href="assets/bebi-chef-head.png">
-  <script>// The look of the page: nine themes (tools/themes.py), one that follows the season, and one switch for all
-// motion. It runs in the head, before anything is painted, so the page never flashes another theme. The choice
-// stays on this device only. ?theme=thu previews one.
+  <script>// The look of the page: nine themes (tools/themes.py), one that follows the season, the kitchen indoors or out in
+// the street, day or night by the sun where the visitor is, and one switch for all motion. It runs in the head,
+// before anything is painted, so the page never flashes another theme. The choices stay on this device only.
+// Previews: ?theme=thu, ?cho=ngoai (out), ?troi=ngay|chieu|dem, ?at=2026-11-21T22:00-05:00.
 window.NAU_THEME = (() => {
   'use strict';
   const LIST = [{"id":"dem","vi":"Quán đêm","en":"Night diner","scheme":"dark","bar":"#211715"},{"id":"nang","vi":"Nắng sớm","en":"Morning sun","scheme":"light","bar":"#fff7e6"},{"id":"dao","vi":"Anh đào","en":"Cherry blossom","scheme":"light","bar":"#fff3f4"},{"id":"tra","vi":"Vườn trà","en":"Tea garden","scheme":"dark","bar":"#13211a"},{"id":"bien","vi":"Đáy biển","en":"Under the sea","scheme":"dark","bar":"#0a2530"},{"id":"thu","vi":"Lá thu","en":"Autumn leaves","scheme":"dark","bar":"#2a1511"},{"id":"tuyet","vi":"Tuyết rơi","en":"Snowy cabin","scheme":"dark","bar":"#2a1a17"},{"id":"tet","vi":"Tết","en":"Lunar New Year","scheme":"dark","bar":"#3a0d10"},{"id":"pho","vi":"Phố neon","en":"Neon street","scheme":"dark","bar":"#150f2b"}];
@@ -26,13 +27,53 @@ window.NAU_THEME = (() => {
     return md >= 1201 || md <= 110 ? 'tuyet' : md >= 315 && md <= 420 ? 'dao' : md > 420 && md <= 531 ? 'nang' : md >= 601 && md <= 831 ? 'bien'
       : md >= 915 && md <= 1130 ? 'thu' : 'dem';
   }
-  let choice = by(new URLSearchParams(location.search).get('theme'))?.id || read('nau-theme') || 'auto';
+  const query = new URLSearchParams(location.search);
+  let choice = by(query.get('theme'))?.id || read('nau-theme') || 'auto';
   if (choice !== 'auto' && !by(choice)) choice = 'auto';
   let moving = read('nau-motion') !== 'off';
   const current = () => by(choice === 'auto' ? seasonal() : choice);
+  let place = (query.get('cho') || read('nau-place')) === 'ngoai' ? 'out' : 'in';
+
+  // ------------------------------------------------------------------ day or night
+  // How high the sun stands at the visitor's spot decides. The spot is worked out from the internet address by a
+  // lookup service (asked with nothing but the bare request, kept as whole degrees for six hours); before it answers,
+  // or when it cannot be reached, the device's own time zone gives a rough one.
+  const AT = Date.parse(query.get('at') || ''), START = Date.now(), ASKED = {ngay: 'day', chieu: 'dusk', dem: 'night'}[query.get('troi')];
+  const now = () => Number.isNaN(AT) ? Date.now() : AT + Date.now() - START;
+  const guess = () => {
+    let zone = '';
+    try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { /* very old browser */ }
+    const winter = Math.max(new Date(2026, 0, 1).getTimezoneOffset(), new Date(2026, 6, 1).getTimezoneOffset());
+    return /Ho_Chi_Minh|Saigon|Hanoi/.test(zone) ? [16, 107] : [/^(America|Europe)/.test(zone) ? 42 : 30, Math.round(-winter / 4)];
+  };
+  let known = null;
+  try { known = JSON.parse(read('nau-spot')); } catch { /* unreadable */ }
+  if (!Array.isArray(known?.spot) || !known.spot.every(Number.isFinite)) known = null;
+  let spot = known?.spot || guess();
+  function sunHeight(ms, [lat, lon]) {
+    const r = Math.PI / 180, d = ms / 864e5 - 10957.5, g = (357.529 + .98560028 * d) * r;
+    const l = (280.459 + .98564736 * d + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g)) * r, tilt = 23.439 * r;
+    const ra = Math.atan2(Math.cos(tilt) * Math.sin(l), Math.cos(l)), dec = Math.asin(Math.sin(tilt) * Math.sin(l));
+    const hour = (280.46062 + 360.98564737 * d + lon) * r - ra;
+    return Math.asin(Math.sin(lat * r) * Math.sin(dec) + Math.cos(lat * r) * Math.cos(dec) * Math.cos(hour)) / r;
+  }
+  const hourOf = () => { const up = sunHeight(now(), spot); return ASKED || (up > 5 ? 'day' : up > -7 ? 'dusk' : 'night'); };
+  let when = hourOf();
+  async function locate() {
+    for (const url of ['https://get.geojs.io/v1/ip/geo.json', 'https://ipwho.is/?fields=latitude,longitude']) {
+      try {
+        const answer = await fetch(url, {credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(6000)});
+        const {latitude, longitude} = await answer.json(), found = [latitude, longitude].map(v => Math.round(parseFloat(v)));
+        if (found.every(Number.isFinite)) return found;
+      } catch { /* the next one, or the time zone */ }
+    }
+    return null;
+  }
   const calm = () => still.matches || !moving;
   function paint() {
     const theme = current();
+    root.dataset.place = place;
+    root.dataset.when = when;
     root.dataset.theme = theme.id;
     root.dataset.motion = moving ? 'on' : 'off';
     document.querySelector('meta[name=theme-color]')?.setAttribute('content', theme.bar);
@@ -41,25 +82,56 @@ window.NAU_THEME = (() => {
   paint();
   still.addEventListener('change', tell);
   // The pictures of the next theme are fetched first, so the switch never shows an empty kitchen.
-  const ready = theme => Promise.all(theme.art.map(src => { const image = new Image(); image.src = src; return image.decode().catch(() => {}); }));
+  const url = (theme, name) => `assets/pixel/${theme.id}/${name}.png?v=${theme.art[name]}`;
+  const ready = theme => Promise.race([new Promise(done => setTimeout(done, 2500)), Promise.all(['front', 'fridge', 'bar', 'stool', `sky-${when}`, `land-${when}`, `life-${when}`,
+    ...(place === 'out' ? ['stall', 'hang-out'] : [when === 'day' ? 'back-day' : 'back-night', 'hang'])].map(name => { const image = new Image(); image.src = url(theme, name); return image.decode().catch(() => {}); }))]);
+  // The new look opens as a circle from the button that was pressed; going back in, the old one closes into it.
+  function turn(from, closing) {
+    const swap = () => { paint(); tell(); };
+    if (calm() || !document.startViewTransition || document.hidden) { swap(); return; }
+    const box = from?.getBoundingClientRect(), x = box ? box.left + box.width / 2 : innerWidth / 2, y = box ? box.top + box.height / 2 : 0;
+    const shut = `circle(0 at ${x}px ${y}px)`, open = `circle(${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))}px at ${x}px ${y}px)`;
+    root.classList.add('theme-turning'); root.classList.toggle('theme-closing', !!closing);
+    const step = document.startViewTransition(swap);
+    step.ready.then(() => root.animate({clipPath: closing ? [open, shut] : [shut, open]},
+      {duration: 560, easing: 'cubic-bezier(.3, .7, .3, 1)', fill: 'forwards', pseudoElement: `::view-transition-${closing ? 'old' : 'new'}(root)`})).catch(() => {});
+    step.finished.finally(() => root.classList.remove('theme-turning', 'theme-closing'));
+  }
   async function choose(next, from) {
     const before = current().id;
     choice = next; write('nau-theme', next);
     const theme = current();
     if (theme.id === before) { tell(); return; }
-    await Promise.race([ready(theme), new Promise(done => setTimeout(done, 2500))]);
-    if (current().id !== theme.id) return;
-    const swap = () => { paint(); tell(); };
-    if (calm() || !document.startViewTransition) { swap(); return; }
-    // The new look opens as a circle from the button that was pressed.
-    const box = from?.getBoundingClientRect(), x = box ? box.left + box.width / 2 : innerWidth / 2, y = box ? box.top + box.height / 2 : 0;
-    root.classList.add('theme-turning');
-    const turn = document.startViewTransition(swap);
-    turn.ready.then(() => root.animate({clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))}px at ${x}px ${y}px)`]},
-      {duration: 480, easing: 'cubic-bezier(.3, .7, .3, 1)', pseudoElement: '::view-transition-new(root)'})).catch(() => {});
-    turn.finished.finally(() => root.classList.remove('theme-turning'));
+    await ready(theme);
+    if (current().id === theme.id) turn(from);
   }
-  return {list: LIST, current, seasonal: () => by(seasonal()), choose, calm, get choice() { return choice; }, get moving() { return moving; }, systemStill: () => still.matches,
+  async function go(next, from) {
+    if (next === place) return;
+    place = next; write('nau-place', next === 'out' ? 'ngoai' : 'trong');
+    await ready(current());
+    if (place === next && root.dataset.place !== next) turn(from, next === 'in');
+  }
+  // The sun moves on: a new sky fades in.
+  async function look() {
+    const next = hourOf();
+    if (next === when) return;
+    when = next;
+    await ready(current());
+    if (root.dataset.when === when) return;
+    if (calm() || !document.startViewTransition || document.hidden) { paint(); tell(); return; }
+    root.classList.add('sky-turning');
+    document.startViewTransition(() => { paint(); tell(); }).finished.finally(() => root.classList.remove('sky-turning'));
+  }
+  if (LIST[0]?.art) {
+    if (!ASKED && !(known && Date.now() - known.at < 216e5)) locate().then(found => {
+      if (!found) return;
+      spot = found; write('nau-spot', JSON.stringify({at: Date.now(), spot})); look(); tell();
+    });
+    setInterval(look, 60000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) look(); });
+  }
+  return {list: LIST, current, url, go, now, get place() { return place; }, get when() { return when; }, get spot() { return spot; }, sky: () => current().sky[when],
+    seasonal: () => by(seasonal()), choose, calm, get choice() { return choice; }, get moving() { return moving; }, systemStill: () => still.matches,
     setMoving(on) { moving = on; write('nau-motion', on ? 'on' : 'off'); paint(); tell(); }};
 })();
 </script>
