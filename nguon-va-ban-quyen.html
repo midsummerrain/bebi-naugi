@@ -1,11 +1,68 @@
 <!doctype html>
-<html lang="vi">
+<html lang="vi" data-theme="dem">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#080b19">
   <title>Nguồn, bebi nấu gì?</title>
   <link rel="icon" href="assets/bebi-chef-head.png">
+  <script>// The look of the page: nine themes (tools/themes.py), one that follows the season, and one switch for all
+// motion. It runs in the head, before anything is painted, so the page never flashes another theme. The choice
+// stays on this device only. ?theme=thu previews one.
+window.NAU_THEME = (() => {
+  'use strict';
+  const LIST = [{"id":"dem","vi":"Quán đêm","en":"Night diner","scheme":"dark","bar":"#211715"},{"id":"nang","vi":"Nắng sớm","en":"Morning sun","scheme":"light","bar":"#fff7e6"},{"id":"dao","vi":"Anh đào","en":"Cherry blossom","scheme":"light","bar":"#fff3f4"},{"id":"tra","vi":"Vườn trà","en":"Tea garden","scheme":"dark","bar":"#13211a"},{"id":"bien","vi":"Đáy biển","en":"Under the sea","scheme":"dark","bar":"#0a2530"},{"id":"thu","vi":"Lá thu","en":"Autumn leaves","scheme":"dark","bar":"#2a1511"},{"id":"tuyet","vi":"Tuyết rơi","en":"Snowy cabin","scheme":"dark","bar":"#2a1a17"},{"id":"tet","vi":"Tết","en":"Lunar New Year","scheme":"dark","bar":"#3a0d10"},{"id":"pho","vi":"Phố neon","en":"Neon street","scheme":"dark","bar":"#150f2b"}];
+  const root = document.documentElement, still = matchMedia('(prefers-reduced-motion: reduce)');
+  const read = key => { try { return localStorage.getItem(key); } catch { return null; } };
+  const write = (key, value) => { try { localStorage.setItem(key, value); } catch { /* private mode */ } };
+  const by = id => LIST.find(theme => theme.id === id);
+  const LUNAR_NEW_YEAR = {2027: '02-06', 2028: '01-26', 2029: '02-13', 2030: '02-03', 2031: '01-23'};
+  function seasonal(now = new Date()) {
+    const year = now.getFullYear(), day = Date.UTC(year, now.getMonth(), now.getDate()) / 864e5, md = (now.getMonth() + 1) * 100 + now.getDate();
+    if (LUNAR_NEW_YEAR[year]) {
+      const [month, date] = LUNAR_NEW_YEAR[year].split('-').map(Number), since = day - Date.UTC(year, month - 1, date) / 864e5;
+      if (since >= -14 && since <= 10) return 'tet';
+    }
+    return md >= 1201 || md <= 110 ? 'tuyet' : md >= 315 && md <= 420 ? 'dao' : md > 420 && md <= 531 ? 'nang' : md >= 601 && md <= 831 ? 'bien'
+      : md >= 915 && md <= 1130 ? 'thu' : 'dem';
+  }
+  let choice = by(new URLSearchParams(location.search).get('theme'))?.id || read('nau-theme') || 'auto';
+  if (choice !== 'auto' && !by(choice)) choice = 'auto';
+  let moving = read('nau-motion') !== 'off';
+  const current = () => by(choice === 'auto' ? seasonal() : choice);
+  const calm = () => still.matches || !moving;
+  function paint() {
+    const theme = current();
+    root.dataset.theme = theme.id;
+    root.dataset.motion = moving ? 'on' : 'off';
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', theme.bar);
+  }
+  const tell = () => document.dispatchEvent(new CustomEvent('nau-theme'));
+  paint();
+  still.addEventListener('change', tell);
+  // The pictures of the next theme are fetched first, so the switch never shows an empty kitchen.
+  const ready = theme => Promise.all(theme.art.map(src => { const image = new Image(); image.src = src; return image.decode().catch(() => {}); }));
+  async function choose(next, from) {
+    const before = current().id;
+    choice = next; write('nau-theme', next);
+    const theme = current();
+    if (theme.id === before) { tell(); return; }
+    await Promise.race([ready(theme), new Promise(done => setTimeout(done, 2500))]);
+    if (current().id !== theme.id) return;
+    const swap = () => { paint(); tell(); };
+    if (calm() || !document.startViewTransition) { swap(); return; }
+    // The new look opens as a circle from the button that was pressed.
+    const box = from?.getBoundingClientRect(), x = box ? box.left + box.width / 2 : innerWidth / 2, y = box ? box.top + box.height / 2 : 0;
+    root.classList.add('theme-turning');
+    const turn = document.startViewTransition(swap);
+    turn.ready.then(() => root.animate({clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))}px at ${x}px ${y}px)`]},
+      {duration: 480, easing: 'cubic-bezier(.3, .7, .3, 1)', pseudoElement: '::view-transition-new(root)'})).catch(() => {});
+    turn.finished.finally(() => root.classList.remove('theme-turning'));
+  }
+  return {list: LIST, current, seasonal: () => by(seasonal()), choose, calm, get choice() { return choice; }, get moving() { return moving; }, systemStill: () => still.matches,
+    setMoving(on) { moving = on; write('nau-motion', on ? 'on' : 'off'); paint(); tell(); }};
+})();
+</script>
   <style>/* Be Vietnam Pro 400/600/800 and Silkscreen (both SIL OFL 1.1, see licenses/). */
 /* vietnamese */
 @font-face {
@@ -125,8 +182,18 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 </style>
+  <style>[data-theme=dem]{color-scheme:dark;--page:#05070f;--panel:#181e41;--ink:#fffaf2;--soft:#cfd3f2;--line:#333c70;--edge:#98a3e0;--frame:#46518f;--accent:#ffd23f;--accent-ink:#1b1305}
+[data-theme=nang]{color-scheme:light;--page:#f3ead6;--panel:#fefbf7;--ink:#33230a;--soft:#5c4a31;--line:#e1ceb5;--edge:#7b5d33;--frame:#ad8c5d;--accent:#a63c17;--accent-ink:#fff9ec}
+[data-theme=dao]{color-scheme:light;--page:#fbe3e8;--panel:#fffafc;--ink:#3a1b28;--soft:#64414e;--line:#ebc5d2;--edge:#874f65;--frame:#bd7c95;--accent:#b3265f;--accent-ink:#fff6f8}
+[data-theme=tra]{color-scheme:dark;--page:#020805;--panel:#05291b;--ink:#fffaf2;--soft:#c8dbd1;--line:#214937;--edge:#8ebca4;--frame:#2c634a;--accent:#dbe66a;--accent-ink:#1a2008}
+[data-theme=bien]{color-scheme:dark;--page:#01080b;--panel:#00272f;--ink:#fffaf2;--soft:#c3dbe1;--line:#0d4753;--edge:#80bac9;--frame:#0d6171;--accent:#ffa384;--accent-ink:#2a0f07}
+[data-theme=thu]{color-scheme:dark;--page:#0c0504;--panel:#351914;--ink:#fffaf2;--soft:#e5d1cc;--line:#57362f;--edge:#d0a49a;--frame:#764940;--accent:#ffb04f;--accent-ink:#261103}
+[data-theme=tuyet]{color-scheme:dark;--page:#03070c;--panel:#0d2436;--ink:#fffaf2;--soft:#cad8e4;--line:#284359;--edge:#93b4d0;--frame:#365a78;--accent:#a9e4ff;--accent-ink:#06202e}
+[data-theme=tet]{color-scheme:dark;--page:#0e0404;--panel:#3d1213;--ink:#fffaf2;--soft:#eccdcb;--line:#622d2d;--edge:#df9b98;--frame:#853d3d;--accent:#ffcf4d;--accent-ink:#2a1002}
+[data-theme=pho]{color-scheme:dark;--page:#08050d;--panel:#271a39;--ink:#fffaf2;--soft:#d9d2e7;--line:#46375d;--edge:#8fdcf0;--frame:#5b52a8;--accent:#ff9be0;--accent-ink:#2c0720}</style>
   <style>
-    :root { color-scheme: dark; --page: #05070f; --panel: #171d42; --ink: #fffaf2; --soft: #d9d8ee; --line: #3a4380; --accent: #ffd23f; }
+    html { accent-color: var(--accent); scrollbar-color: var(--frame) var(--page); }
+    ::selection { background: var(--accent); color: var(--accent-ink); }
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--page); color: var(--ink); font: 400 1rem/1.6 'Be Vietnam Pro', system-ui, sans-serif; }
     main { width: min(720px, 100% - 32px); margin: 0 auto; padding: 28px 0 64px; }
@@ -143,18 +210,18 @@
     .lang { display: flex; gap: 6px; }
     .lang button { min-width: 44px; min-height: 44px; border: 1px solid var(--line); background: none; color: var(--ink); font: inherit; cursor: pointer; }
     .lang button[aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
-    #find { width: 100%; min-height: 48px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 0; background: var(--panel); color: var(--ink); font: inherit; }
+    #find { width: 100%; min-height: 48px; padding: 8px 14px; border: 1px solid var(--edge); border-radius: 0; background: var(--panel); color: var(--ink); font: inherit; }
     #find:focus-visible, a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
     #found { display: grid; gap: 10px; margin-top: 12px; }
     #found article { padding: 12px 14px; background: var(--panel); }
     #found h3 { margin: 0 0 4px; font-size: 1rem; }
     #found dl { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 2px 10px; margin: 0; font-size: .875rem; }
-    #found dt { color: #b9bfe0; }
+    #found dt { color: var(--soft); }
     #found dd { margin: 0; }
     #found p { margin: 0; font-size: .875rem; }
     summary { width: fit-content; min-height: 44px; padding: 10px 0; font-weight: 600; cursor: pointer; }
     .credits { font-size: .86rem; line-height: 1.5; padding-left: 1.1em; }
-    .credits .for { color: #b9bfe0; }
+    .credits .for { color: var(--soft); }
     .count { display: none; }
   </style>
 </head>
