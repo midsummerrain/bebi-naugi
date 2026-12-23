@@ -1054,10 +1054,15 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     liveFar.unobserve(pic);
     if (frame) { clearTimeout(frame.waitTimer); frame.remove(); }
     pic.classList.remove('live-on');
+    if (!pic.isConnected) { pumpLive(); return; }
     liveWatch.observe(pic);
     pumpLive();
   }), {rootMargin: `${NEAR}px 0px`}) : null;
+  let scrolledAt = 0, pumpLater = 0;
+  addEventListener('scroll', () => { scrolledAt = performance.now(); }, {passive: true});
   function pumpLive() {
+    // Not while the cook is scrolling: a player is a whole page of its own.
+    if (liveQueue.length && scrolledAt && performance.now() - scrolledAt < 400) { clearTimeout(pumpLater); pumpLater = setTimeout(pumpLive, 420); return; }
     while (liveQueue.length && document.querySelectorAll('iframe.live[data-busy]').length < LIVE_AT_ONCE) {
       const pic = liveQueue.shift(), d = DISH_BY_ID.get(pic.dataset.live), v = d && liveCover(d);
       if (!v || !pic.isConnected || pic.dataset.liveFailed || pic.querySelector('iframe.live')) continue;
@@ -1093,7 +1098,8 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     steam: ['Hấp', 'Steam', 'pot'], 'steam-simmer': ['Hấp, rim', 'Steam, simmer', 'pot'],
     braise: ['Kho, om', 'Braise', 'pot'], toast: ['Rang', 'Toast', 'pan'],
     boil: ['Luộc', 'Boil', 'pot'], simmer: ['Nấu', 'Simmer', 'pot'], poach: ['Om trong xốt', 'Poach in sauce', 'pan'],
-    roll: ['Cuốn', 'Roll', 'prep'], dry: ['Sấy', 'Dehydrate', 'oven'],
+    roll: ['Cuốn', 'Roll', 'prep'], dry: ['Sấy, phơi', 'Dry', 'oven'],
+    pickle: ['Ngâm', 'Pickle', 'prep'], shape: ['Nắm', 'Shape', 'prep'], fill: ['Kẹp', 'Fill', 'prep'], slice: ['Thái', 'Slice', 'prep'], serve: ['Ăn liền', 'Ready to eat', 'prep'],
     toss: ['Trộn', 'Toss', 'prep'], juice: ['Ép', 'Juice', 'cup'], blend: ['Xay', 'Blend', 'cup'],
     whisk: ['Đánh', 'Whisk', 'cup'], brew: ['Hãm', 'Steep', 'cup'], freeze: ['Làm đông', 'Freeze', 'cold'],
     mix: ['Pha', 'Mix', 'cup'],
@@ -1106,14 +1112,22 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     blender: ['Máy xay', 'Blender'], juicer: ['Máy ép', 'Juicer'], whisk: ['Chổi đánh matcha', 'Matcha whisk'],
     freezer: ['Ngăn đá', 'Freezer'],
   };
+  // The small icons of a card are written out instead of <use>, which makes a copy of its own for every card.
+  const drawnIcons = new Map();
+  const drawnIcon = (name, cls = 'ico') => {
+    if (!drawnIcons.has(name)) {
+      const s = document.getElementById(`px-${name}`);
+      drawnIcons.set(name, `aria-hidden="true" viewBox="${s.getAttribute('viewBox')}">${s.innerHTML}</svg>`);
+    }
+    return `<svg class="${cls}" ${drawnIcons.get(name)}`;
+  };
   function cardIcon(name, level) {
-    if (name === 'time') return pxIcon('clock', 'card-meta-icon');
-    if (name !== 'difficulty') return pxIcon(`card-${name}`, 'card-meta-icon');
+    if (name === 'time') return drawnIcon('clock', 'card-meta-icon');
+    if (name !== 'difficulty') return drawnIcon(`card-${name}`, 'card-meta-icon');
     const bars = [4, 7, 10].map((height, i) => `<rect x="${1 + i * 4}" y="${12 - height}" width="3" height="${height}" opacity="${i < level ? 1 : .5}"/>`).join('');
     return `<svg viewBox="0 0 14 14" class="card-meta-icon" aria-hidden="true" fill="currentColor">${bars}</svg>`;
   }
   const swapKind = swap => `<span class="swap-kind kind-${swap.kind}">${esc(t(swap.kind === 'same' ? 'swapSame' : 'swapClose'))}</span>`;
-  const cardBadge = (iconName, value, style = '', level) => `<span class="card-meta-badge${style}"><span class="card-meta-stamp">${cardIcon(iconName, level)}</span>${value}</span>`;
   // Units of an estimated energy that is not counted by the portion.
   const KCAL_UNITS = {cái: 'piece', miếng: 'piece', viên: 'piece', con: 'piece', trái: 'piece', quả: 'piece', múi: 'piece', ly: 'glass', cốc: 'glass', chén: 'cup', tách: 'cup',
     cuốn: 'roll', cuộn: 'roll', đòn: 'roll', hũ: 'jar', xiên: 'skewer', que: 'stick', cây: 'stick', thanh: 'bar', ổ: 'loaf', bánh: 'cake', lát: 'slice', cặp: 'pair', nắm: 'ball', bịch: 'bag', hộp: 'box', trứng: 'egg', tô: 'bowl', bát: 'bowl', đĩa: 'plate'};
@@ -1128,7 +1142,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     const unit = kcalUnit(estimated);
     const energyLabel = validEnergy ? `${estimated ? (en ? 'About ' : 'Khoảng ') : ''}${energy.replace('~', '')} ${en ? 'per' : 'mỗi'} ${unit}`
       : en ? 'Calories unavailable per serving' : 'Chưa có kcal cho một phần';
-    const item = (kind, iconName, content, label, style = '') => `<li class="card-meta-item${style}" data-meta="${kind}" aria-label="${esc(label)}" title="${esc(label)}">${cardBadge(iconName, `<span class="card-meta-value">${content}</span>`, '', d.level)}</li>`;
+    const item = (kind, iconName, content, label, style = '') => `<li class="card-meta-item${style}" data-meta="${kind}" aria-label="${esc(label)}" title="${esc(label)}">${cardIcon(iconName, d.level)}<span class="card-meta-value">${content}</span></li>`;
     const time = recipeTime(d.time), difficulty = t('level')[d.level] || '';
     // A short form for narrow cards (two columns on a phone): 30p, 1h30, 4 ngày.
     const m = d.time, short = m >= 1440 ? `${Math.round(m / 1440)}${en ? 'd' : ' ngày'}`
@@ -1149,7 +1163,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     // difficulty, then the way of cooking as a small icon (its name and the tool are
     // in the tooltip and read out), so a card is not three or four rows of labels.
     const cookLabel = esc([method && cook, tool].filter(Boolean).join(', '));
-    const cookItem = method || tool ? `<li class="card-meta-item card-meta-cook" data-meta="cook" data-vessel="${method ? cookingIcon : 'tool'}" title="${cookLabel}">${cardBadge(method ? cookingIcon : 'tool', `<span class="sr-only">${cookLabel}</span>`, ' card-meta-icon-only')}</li>` : '';
+    const cookItem = method || tool ? `<li class="card-meta-item card-meta-cook" data-meta="cook" data-vessel="${method ? cookingIcon : 'tool'}" title="${cookLabel}">${cardIcon(method ? cookingIcon : 'tool')}<span class="sr-only">${cookLabel}</span></li>` : '';
     return `<ul class="card-meta" aria-label="${en ? 'Recipe details' : 'Thông tin nấu món'}">
       ${item('time', 'time', timeContent, time)}
       ${validEnergy ? item('kcal', 'kcal', energyContent, energyLabel) : ''}
@@ -1170,18 +1184,35 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
       return `<span class="${cls}"><img src="assets/dishes/${d.photo.file}.webp" alt="" loading="lazy" decoding="async" width="360" height="240"></span>`;
     }
     const live = cls === 'pic' && liveCover(d) ? ` data-live="${d.id}"` : '';
-    // The clip's cover lies over the pixel picture, which shows again if YouTube no longer has it.
+    // The clip's cover; the pixel picture takes its place if YouTube no longer has it (coverGone).
     const clip = clipCover(d);
     const cover = clip ? `<span class="clip-wrap"><img class="clip-cover" src="https://i.ytimg.com/vi/${encodeURIComponent(clip.id.slice(3))}/${clip.still}.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="320" height="180"></span>` : '';
-    // The main ingredient drawn large (egg, pork, fish...) with the kind of dish in the corner, so
-    // neighbouring cards look different; starches and seasonings let the dish kind take the lead.
-    const main = d.main.map(j => ING[j]).find(g => !['tinh-bot', 'gia-vi', 'kho-dong-a'].includes(g.group));
-    const role = d.role in ROLES ? d.role : 'man';
-    return main
-      ? `<span class="${cls} ${cls}-art role-${d.role}"${live}>${icon(ingIco(main.i), 'art')}${icon(role, 'art-mini')}${cover}</span>`
-      : `<span class="${cls} ${cls}-art role-${d.role}"${live}>${icon(role, 'art')}${cover}</span>`;
+    return `<span class="${cls} ${cls}-art role-${d.role}"${live}${cover ? ` data-art="${d.id}"` : ''}>${cover || dishArt(d)}</span>`;
   }
-  function card(s) {
+  // The main ingredient drawn large (egg, pork, fish...) with the kind of dish in the corner, so
+  // neighbouring cards look different; starches and seasonings let the dish kind take the lead.
+  function dishArt(d) {
+    const main = d.main.map(j => ING[j]).find(g => !['tinh-bot', 'gia-vi', 'kho-dong-a'].includes(g.group));
+    const role = icon(d.role in ROLES ? d.role : 'man', main ? 'art-mini' : 'art');
+    return main ? icon(ingIco(main.i), 'art') + role : role;
+  }
+  function coverGone(img) {
+    const wrap = img.parentElement, pic = wrap.parentElement, d = DISH_BY_ID.get(pic.dataset.art);
+    wrap.remove();
+    if (d) { delete pic.dataset.art; pic.insertAdjacentHTML('afterbegin', dishArt(d)); }
+  }
+  const marksOf = (fav, saved) => fav || saved ? `<span class="marks">${fav ? `<i class="fav">${drawnIcon('heart')}</i>` : ''}${saved ? `<i class="keep">${drawnIcon('bookmark-on')}</i>` : ''}</span>` : '';
+  // A dish loved or kept: its cards say so where they are. The list is put in order again (favourites first) the next
+  // time it is drawn, not under the cook's finger.
+  function remark(id) {
+    if (state.view === 'saved') { renderResults(); return; }
+    results.querySelectorAll(`[data-dish="${CSS.escape(id)}"]`).forEach(el => {
+      el.classList.toggle('is-fav', state.fav.has(id));
+      $('.marks', el)?.remove();
+      $('.pic-btn', el).insertAdjacentHTML('afterend', marksOf(state.fav.has(id), state.saved.has(id)));
+    });
+  }
+  function card(s, at = '') {
     const d = s.d, saved = state.saved.has(d.id), fav = state.fav.has(d.id);
     // At most one short line, and only once the cook has chosen something: what is missing, else what
     // can stand in, else what can be left out. The dish view lists all three.
@@ -1196,15 +1227,14 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
       const [need, swap] = s.substitutes.entries().next().value;
       const one = s.substitutes.size === 1;
       const label = one ? t('useInstead')(ingName(swap.from), ingName(need)) : t('substituteCount')(s.substitutes.size);
-      fit = `<p class="fit swap">${pxIcon('swap')}${esc(label)}</p>`;
+      fit = `<p class="fit swap">${drawnIcon('swap')}${esc(label)}</p>`;
     } else if (skip.length) {
       const names = skip.slice(0, 2).map(ingName).join(', ') + (skip.length > 2 ? ` +${skip.length - 2}` : '');
       fit = `<p class="fit omit">${esc(t('omitLabel'))}: ${esc(names)}</p>`;
     }
-    const marks = fav || saved ? `<span class="marks">${fav ? `<i class="fav">${pxIcon('heart')}</i>` : ''}${saved ? `<i class="keep">${pxIcon('bookmark-on')}</i>` : ''}</span>` : '';
-    return `<li><article class="card${fav ? ' is-fav' : ''}" data-dish="${d.id}">
+    return `<li${at}><article class="card${fav ? ' is-fav' : ''}" data-dish="${d.id}">
       <button type="button" class="pic-btn" data-open="${d.id}" tabindex="-1" aria-hidden="true">${picture(d)}</button>
-      ${marks}<button type="button" class="opts" data-menu="${d.id}" aria-haspopup="menu" aria-label="${esc(t('options')(dishName(d)))}">${pxIcon('dots')}</button>
+      ${marksOf(fav, saved)}<button type="button" class="opts" data-menu="${d.id}" aria-haspopup="menu" aria-label="${esc(t('options')(dishName(d)))}">${drawnIcon('dots')}</button>
       <div class="card-body">
         <h3><button type="button" data-open="${d.id}" title="${esc(dishName(d))}">${esc(dishName(d))}</button></h3>
         ${cardMeta(d)}
@@ -1213,39 +1243,100 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     </article></li>`;
   }
   const PAGE = 12;
-  // A long list (up to all 3,000 dishes) is drawn in batches as it scrolls near: building every card
-  // at once made about 140,000 elements and froze the page for seconds on "Xem tất cả món".
-  const BATCH = 48;
-  let gridTail = null;   // the cards of the current grid not drawn yet: {list, from}
-  const gridGrower = 'IntersectionObserver' in window
-    ? new IntersectionObserver(entries => { if (entries.some(en => en.isIntersecting)) growGrid(); }, {rootMargin: '1600px 0px'})
-    : null;
-  function growGrid() {
-    const tail = results.querySelector('.grid-tail');
-    if (!gridTail || !tail) { gridTail = null; gridGrower?.disconnect(); return; }
-    const next = gridTail.list.slice(gridTail.from, gridTail.from + BATCH);
-    gridTail.from += next.length;
-    tail.insertAdjacentHTML('beforebegin', next.map(card).join(''));
-    gridGrower.unobserve(tail);
-    if (gridTail.from >= gridTail.list.length) { tail.remove(); gridTail = null; return; }
-    tail.querySelector('span').textContent = t('viewing')(nf(gridTail.from), nf(gridTail.total));
-    gridGrower.observe(tail);   // a fresh look: grows again at once if the end is still near
+  // A long list (up to all 3,000 dishes) keeps only the rows near the screen on the page. Every card of it has the
+  // same height and a place of its own, so the scroll bar is right from the start, no row moves when others come and
+  // go, and the page weighs the same at the end of the list as at its beginning.
+  const LONG = 60;
+  let long = null, longNext = null, longFrame = 0;   // long: {el, list, cols, w, h, gap, rows: Map(row, [li...])}
+  const hasFit = s => s.missing.length || s.substitutes.size || s.omitted.some(j => !STAPLES.includes(j));
+  function measureLong() {
+    const g = long, style = getComputedStyle(g.el);
+    g.cols = style.gridTemplateColumns.split(' ').length;
+    g.gap = parseFloat(style.columnGap);
+    g.width = g.el.clientWidth;
+    g.w = (g.width - 4 - (g.cols - 1) * g.gap) / g.cols;
+    // The tallest a card can be: a name of two lines, every fact, and a line on what is missing.
+    const probe = document.createElement('li');
+    probe.innerHTML = card(g.list[0]).replace(/^<li>|<\/li>$/g, '');
+    probe.className = 'long-probe'; probe.inert = true; probe.style.width = g.w + 'px';
+    const words = 'bebi '.repeat(60), body = $('.card-body', probe), meta = $('.card-meta', probe);
+    $('h3 button', probe).textContent = words;
+    meta.innerHTML = meta.innerHTML.repeat(4);
+    $('.fit', probe)?.remove();
+    if (state.have.size && g.list.some(hasFit)) body.insertAdjacentHTML('beforeend', `<p class="fit">${words}</p>`);
+    probe.querySelectorAll('img').forEach(img => img.removeAttribute('src'));
+    g.el.append(probe);
+    g.h = Math.ceil(probe.firstElementChild.getBoundingClientRect().height);
+    probe.remove();
+    g.last = Math.ceil(g.list.length / g.cols) - 1;
+    g.el.style.setProperty('--card-h', g.h + 'px');
+    g.el.style.height = (g.last + 1) * (g.h + g.gap) - g.gap + 4 + 'px';
+  }
+  function drawRow(r) {
+    const g = long, from = r * g.cols, box = document.createElement('template');
+    if (g.rows.has(r)) return;
+    box.innerHTML = g.list.slice(from, from + g.cols).map((s, c) => card(s, ` style="left:${(2 + c * (g.w + g.gap)).toFixed(2)}px;top:${2 + r * (g.h + g.gap)}px;width:${g.w.toFixed(2)}px" aria-posinset="${from + c + 1}" aria-setsize="${g.list.length}"`)).join('');
+    const cards = [...box.content.children];
+    // In reading order, so Tab goes from card to card.
+    const next = Math.min(...[...g.rows.keys()].filter(k => k > r));
+    g.el.insertBefore(box.content, Number.isFinite(next) ? g.rows.get(next)[0] : null);
+    g.rows.set(r, cards);
+  }
+  function placeLong() {
+    const g = long;
+    if (!g) return;
+    if (!g.el.isConnected) { stopLong(); return; }
+    const top = g.el.getBoundingClientRect().top, step = g.h + g.gap, row = y => Math.max(0, Math.min(g.last, Math.floor((y - top) / step)));
+    if (g.top === undefined) g.top = top;
+    if (top !== g.top) { g.down = top < g.top; g.top = top; }
+    const a = row(0), b = row(innerHeight), spare = Math.max(2, Math.ceil(innerHeight / step));
+    const first = Math.max(0, a - (g.down === false ? spare * 2 : spare)), last = Math.min(g.last, b + (g.down === false ? spare : spare * 2));
+    for (let r = a; r <= b; r++) drawRow(r);
+    // The rows further on come one at a time, the nearest first, so no frame has much to do.
+    let left = 1;
+    for (let i = 1; left && (b + i <= last || a - i >= first); i++) for (const r of g.down === false ? [a - i, b + i] : [b + i, a - i])
+      if (left && r >= first && r <= last && !g.rows.has(r)) { drawRow(r); left--; }
+    for (const [r, cards] of g.rows) {
+      if (r >= first - spare && r <= last + spare) continue;
+      if (cards.some(li => li.contains(document.activeElement) || dishDialog.open && li.contains(openedFrom))) continue;
+      cards.forEach(li => li.remove());
+      g.rows.delete(r);
+    }
+    cancelAnimationFrame(longFrame);
+    if (!left) longFrame = requestAnimationFrame(placeLong);
+  }
+  const longSize = 'ResizeObserver' in window ? new ResizeObserver(() => {
+    const g = long;
+    if (!g || !g.el.isConnected || g.el.clientWidth === g.width) return;
+    // Another width: the card at the top of the screen stays there.
+    const was = -g.el.getBoundingClientRect().top / (g.h + g.gap), at = Math.max(0, Math.floor(was)) * g.cols;
+    for (const cards of g.rows.values()) cards.forEach(li => li.remove());
+    g.rows.clear();
+    measureLong();
+    if (was > 0) scrollBy({top: (Math.floor(at / g.cols) + was % 1) * (g.h + g.gap) + g.el.getBoundingClientRect().top, behavior: 'instant'});
+    placeLong();
+  }) : null;
+  function stopLong() { long = null; longSize?.disconnect(); cancelAnimationFrame(longFrame); }
+  // After the results are on the page: a long list gets its first rows.
+  function startLong() {
+    stopLong();
+    const el = longNext && results.querySelector('.grid.is-long');
+    if (!el) return;
+    long = {el, list: longNext, rows: new Map()};
+    measureLong(); placeLong();
+    longSize?.observe(el);
+  }
+  addEventListener('scroll', placeLong, {passive: true});
+  // The card at a place in the list, drawn now if it was too far away.
+  function cardAt(i) {
+    if (long && i < long.list.length) { const r = Math.floor(i / long.cols); drawRow(r); return long.rows.get(r)[i % long.cols]; }
+    return $(`#results .grid > li:nth-child(${i + 1})`);
   }
   function grid(list) {
     const shown = list.slice(0, state.shown), rest = list.length - shown.length;
-    const more = rest <= 0 ? '' : `<div class="more-row">${shown.length > BATCH * 2 && gridGrower ? '' : `<p class="more-count">${esc(t('viewing')(nf(shown.length), nf(list.length)))}</p>`}${[20].filter(n => n < rest).map(n => `<button type="button" class="btn btn-small more" data-more="${n}">${esc(t('showMore')(n))}</button>`).join('')}<button type="button" class="btn btn-small more" data-more="all">${esc(t('showAll')(nf(list.length)))}</button></div>`;
-    gridGrower?.disconnect();
-    gridTail = null;
-    let first = shown;
-    if (gridGrower && shown.length > BATCH * 2) {
-      first = shown.slice(0, BATCH * 2);
-      gridTail = {list: shown, from: first.length, total: list.length};
-      // Watch the end of the grid once renderResults has put it on the page.
-      queueMicrotask(() => { const tail = results.querySelector('.grid-tail'); if (tail && gridTail) gridGrower.observe(tail); });
-    }
-    // The end of a list still being drawn says how far along it is, with a small pixel loader.
-    const tail = gridTail ? `<li class="grid-tail" aria-hidden="true"><i class="px-loader"></i><span>${esc(t('viewing')(nf(first.length), nf(list.length)))}</span></li>` : '';
-    return `<ul class="grid">${first.map(card).join('')}${tail}</ul>${more}`;
+    const more = rest <= 0 ? '' : `<div class="more-row"><p class="more-count">${esc(t('viewing')(nf(shown.length), nf(list.length)))}</p>${[20].filter(n => n < rest).map(n => `<button type="button" class="btn btn-small more" data-more="${n}">${esc(t('showMore')(n))}</button>`).join('')}<button type="button" class="btn btn-small more" data-more="all">${esc(t('showAll')(nf(list.length)))}</button></div>`;
+    longNext = shown.length > LONG ? shown : null;
+    return longNext ? `<ul class="grid is-long"></ul>${more}` : `<ul class="grid">${shown.map(s => card(s)).join('')}</ul>${more}`;
   }
   // Difficulty is independent of browsing the full catalog.
   const levelRow = () => `<span class="label">${esc(t('levelLabel'))}</span>
@@ -1295,11 +1386,19 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   const pantryNote = () => `<div class="pantry-note" role="note"><p><strong>${esc(t('noPantryTitle'))}</strong> ${esc(t('noPantryNote'))}</p>
     <div class="pantry-note-actions"><button type="button" class="btn btn-small" data-add-staples>${esc(t('tuStaples'))}</button></div></div>`;
   function renderResults() {
+    longNext = null;
+    // Drawn again far down a long list: the page keeps its height meanwhile, or it would jump to the top.
+    if (long) results.style.minHeight = results.offsetHeight + 'px';
+    drawResults();
+    startLong();
+    results.style.minHeight = '';
+  }
+  function drawResults() {
     lastLists = null;
     if (state.view === 'saved') {
       const have = haveSet(), of = set => [...set].map(id => DISH_BY_ID.get(id)).filter(Boolean).map(d => score(d, have));
       const favs = sortBy(of(state.fav).sort(byTitle)), keeps = sortBy(of(state.saved).filter(s => !state.fav.has(s.d.id)).sort(byTitle));
-      const group = (title, list) => list.length ? `<section class="tier"><div class="section-head"><h2>${esc(title)}<span class="badge">${list.length}</span></h2></div><ul class="grid">${list.map(card).join('')}</ul></section>` : '';
+      const group = (title, list) => list.length ? `<section class="tier"><div class="section-head"><h2>${esc(title)}<span class="badge">${list.length}</span></h2></div><ul class="grid">${list.map(s => card(s)).join('')}</ul></section>` : '';
       const noEat = [...state.noEat].map(j => `<li><button type="button" class="chip no-eat" data-noeat="${ING[j].id}" aria-label="${esc(t('mEat'))}: ${esc(ingName(j))}">${esc(ingName(j))}</button></li>`).join('');
       catalogHeading(t('savedTitle'), favs.length + keeps.length, false);
       results.innerHTML = `<div class="saved-groups">${group(t('favTitle'), favs)}${group(t('keepTitle'), keeps)}${favs.length || keeps.length ? '' : `<p class="empty">${esc(t('savedEmpty'))}</p>`}</div>
@@ -1924,7 +2023,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   // bebi's own recipe for each dish (tools/build_recipes.py), in 32 small files fetched only when a
   // dish is opened. Each amount says whether it is at home (today's choice or the tủ bếp) or to buy;
   // a tapped step is ticked off.
-  const RECIPE_SHARDS = 32, RECIPE_REVISION = '05e7c20a882a', recipeFiles = new Map();
+  const RECIPE_SHARDS = 32, RECIPE_REVISION = '74033b338a1a', recipeFiles = new Map();
   const djb2 = s => { let h = 5381; for (const ch of s) h = (Math.imul(h, 33) ^ ch.codePointAt(0)) >>> 0; return h; };
   function loadRecipe(id) {
     const n = djb2(id) % RECIPE_SHARDS;
@@ -2450,9 +2549,9 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   // ------------------------------------------------------------------ events
   // A clip cover YouTube no longer has (an error, or its 120 px grey stand-in) gives way to the
   // pixel picture under it.
-  document.addEventListener('error', e => { if (e.target.classList?.contains('clip-cover')) e.target.parentElement.remove(); }, true);
+  document.addEventListener('error', e => { if (e.target.classList?.contains('clip-cover')) coverGone(e.target); }, true);
   document.addEventListener('load', e => {
-    if (e.target.classList?.contains('clip-cover') && e.target.naturalWidth <= 120) e.target.parentElement.remove();
+    if (e.target.classList?.contains('clip-cover') && e.target.naturalWidth <= 120) coverGone(e.target);
   }, true);
   document.addEventListener('click', e => {
     const el = e.target.closest('button, a');
@@ -2524,13 +2623,11 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     }
     if (ds.flag) { state[ds.flag] = !state[ds.flag]; updateFilter(el, 'flag'); return; }
     if ('more' in ds) {
-      const firstNew = state.shown + 1;
+      const firstNew = state.shown;
       state.shown = ds.more === 'all' ? Infinity : state.shown + (+ds.more || PAGE);
       renderResults();
-      // The first new card may be past the batch drawn at once: draw on until it is there.
-      const firstNewCard = () => $(`#results .grid > li:nth-child(${firstNew}) h3 button`);
-      while (!firstNewCard() && gridTail) growGrid();
-      firstNewCard()?.focus();
+      const button = $('h3 button', cardAt(firstNew) || document.createElement('i'));
+      button?.focus();
       return;
     }
     if (ds.level !== undefined) {
@@ -2564,7 +2661,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
         el.setAttribute('aria-pressed', String(on));
         el.innerHTML = ds.save ? pxIcon(on ? 'bookmark-on' : 'bookmark') + esc(t(on ? 'mUnkeep' : 'mKeep')) : pxIcon(on ? 'heart' : 'heart-o') + esc(t(on ? 'mUnfav' : 'mFav'));
       }
-      renderResults(); if (state.mamOpen) renderMam();
+      remark(id); if (state.mamOpen) renderMam();
       return;
     }
     if (ds.vidPick !== undefined) { showVideo(el.closest('.vid'), +ds.vidPick); return; }
@@ -2766,13 +2863,13 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
       if (act === 'fav') {
         const on = !state.fav.has(id);
         on ? state.fav.add(id) : state.fav.delete(id);
-        refresh(); toast(t(on ? 'tFav' : 'tUnfav')(name));
+        persist(); renderCounts(); remark(id); if (state.mamOpen) renderMam(); toast(t(on ? 'tFav' : 'tUnfav')(name));
         const mark = on && $(`[data-dish="${CSS.escape(id)}"] .marks .fav`);
         if (mark) { once(mark, 'is-new', 600); hearts(mark); cheer(); }
       } else if (act === 'keep') {
         const on = !state.saved.has(id);
         on ? state.saved.add(id) : state.saved.delete(id);
-        refresh(); if (on) toast(t('tKeep')(name));
+        persist(); renderCounts(); remark(id); if (state.mamOpen) renderMam(); if (on) toast(t('tKeep')(name));
       } else if (act === 'mam') {
         state.mamFix[d.role] = id; persist();
         state.mamOpen = true; $('#mam').hidden = false; renderMam();
@@ -2936,8 +3033,9 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     }
   }
   kChef.addEventListener('click', () => { cheer(); hearts(kChef, 3, innerWidth > 700 ? 3 : 2); });
-  // Nothing in the kitchen moves while it is out of sight.
-  new IntersectionObserver(([entry]) => hero.classList.toggle('is-away', !entry.isIntersecting)).observe(hero);
+  // What is out of sight does not move and is not drawn.
+  const outOfSight = new IntersectionObserver(entries => entries.forEach(en => en.target.classList.toggle('is-away', !en.isIntersecting)), {rootMargin: '200px 0px'});
+  [hero, $('.picker-layout'), $('#catalogControls')].forEach(el => outOfSight.observe(el));
 
   // ------------------------------------------------------------------ takedown link
   $('#takedownLink').href = `${REPO}/issues/new?` + new URLSearchParams({title: 'Yêu cầu gỡ hoặc sửa', body: 'Video hoặc món cần gỡ hay sửa (dán link gốc):\n\n'});

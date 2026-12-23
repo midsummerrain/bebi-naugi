@@ -767,8 +767,8 @@ html:has(dialog[open]) { overflow: hidden; }
 .k-fridge { position: absolute; right: calc(24 * var(--px)); bottom: calc(54 * var(--px)); width: calc(54 * var(--px)); height: calc(92 * var(--px)); padding: 0; border: 0;
   background: var(--art-fridge) 0 0 / 200% 100%; image-rendering: pixelated; pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .k-fridge:is(:hover, :focus-visible) { background-position: 100% 0; }
-.k-fridge-count { position: absolute; left: calc(-4 * var(--px)); top: calc(2 * var(--px)); min-width: calc(9 * var(--px)); height: calc(9 * var(--px)); padding: 0 calc(2 * var(--px));
-  display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: calc(6 * var(--px)); line-height: 1; clip-path: var(--px-small); }
+.k-fridge-count { position: absolute; left: calc(-4 * var(--px)); top: calc(2 * var(--px)); min-width: max(9 * var(--px), 18px); height: max(9 * var(--px), 18px); padding: 0 calc(2 * var(--px));
+  display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: max(6 * var(--px), 12px); line-height: 1; clip-path: var(--px-small); }
 @media (prefers-reduced-motion: no-preference) {
   .k-chef { animation: chef-bob 2.4s steps(1) infinite; }
   .k-chef-blink { animation: chef-blink 5.2s steps(1, end) infinite; }
@@ -1198,17 +1198,16 @@ summary small { font-weight: 400; color: var(--soft); }
 .tier.near .badge { background: var(--lavender); }
 .tier.new .badge { background: var(--edge); }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 20px; margin: 0; padding: 2px; list-style: none; }
-/* The end of a long grid that is still being drawn (app.js grows it as it scrolls near). */
 .grid > li { content-visibility: auto; contain-intrinsic-size: auto 320px; overflow-clip-margin: 8px; }   /* cards out of sight cost nothing */
-.grid-tail { content-visibility: auto; contain-intrinsic-size: auto 40px; grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 0 2px; color: var(--soft); font-size: var(--fs-xs); }
-/* Three pixels lighting up in turn while the rest of a long list is drawn. */
-.px-loader { --px-dim: var(--raised); flex: none; width: 6px; height: 6px; margin-right: 20px; background: var(--accent); box-shadow: 10px 0 var(--px-dim), 20px 0 var(--px-dim); animation: px-load 1.2s steps(1, end) infinite; }
-@keyframes px-load {
-  0% { background: var(--accent); box-shadow: 10px 0 var(--px-dim), 20px 0 var(--px-dim); }
-  33% { background: var(--px-dim); box-shadow: 10px 0 var(--accent), 20px 0 var(--px-dim); }
-  66% { background: var(--px-dim); box-shadow: 10px 0 var(--px-dim), 20px 0 var(--accent); }
-}
-@media (prefers-reduced-motion: reduce) { .px-loader { animation: none; } }
+/* The kitchen and the ingredients are left out of the drawing while they are far above the list. */
+.hero, .picker-layout { contain-intrinsic-size: auto 600px; }
+:is(.hero, .picker-layout).is-away { content-visibility: auto; }
+/* A long list: app.js puts the cards near the screen in their places, all of one height. */
+.grid.is-long { position: relative; box-sizing: border-box; align-content: start; }
+.grid.is-long > li { position: absolute; height: var(--card-h); content-visibility: visible; contain: layout size style; }
+.grid.is-long > .long-probe { height: auto; contain: none; visibility: hidden; }
+.long-probe > .card { height: auto; }
+.is-long .fit { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 /* A dish card: the picture on top, then the name, one line of facts, one line on what is missing
    and the cook who made the video. */
 .card {
@@ -1254,21 +1253,19 @@ summary small { font-weight: 400; color: var(--soft); }
    leave the facts of a row of cards on one level. */
 .card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; margin: auto 0 0; padding: 4px 0 0; list-style: none; max-height: calc(1.5em + 4px); overflow: hidden;
   color: var(--soft); font-size: var(--fs-xs); font-weight: 600; line-height: 1.5; }
-.card-meta-item { display: flex; align-items: center; min-width: 0; max-width: 100%; }
-.card-meta-badge { display: inline-flex; align-items: center; gap: 5px; }
-.card-meta-stamp { display: inline-grid; place-items: center; width: 14px; height: 14px; flex: none; color: var(--edge); }
-.card-meta-icon { width: 100%; height: 100%; fill: currentColor; shape-rendering: crispEdges; }
+.card-meta-item { display: flex; align-items: center; gap: 5px; min-width: 0; max-width: 100%; }
+.card-meta-icon { width: 14px; height: 14px; flex: none; color: var(--edge); fill: currentColor; shape-rendering: crispEdges; }
 .card-meta-value { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .card-meta-portion { font-size: inherit; }
 .card-meta-chay { color: var(--have); }
-.card { container-type: inline-size; }
 .time-short { display: none; }
-@container (max-width: 200px) {
-  .card-meta { column-gap: 9px; max-height: calc(3em + 6px); }
-  .card-meta-item[data-meta=kcal], .card-meta-chay { order: 1; } .card-meta-item[data-meta=cuisine] { order: 2; }
-  .card-meta-item[data-meta="difficulty"] .card-meta-value,
-  .time-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .time-short { display: inline; }
+/* Two cards across on a phone, about 200px each or less (the family meal has one across). */
+@media (max-width: 460px) {
+  .results .card-meta { column-gap: 9px; max-height: calc(3em + 6px); }
+  .results :is([data-meta=kcal], [data-meta=chay]) { order: 1; } .results [data-meta=cuisine] { order: 2; }
+  .results [data-meta=difficulty] .card-meta-value,
+  .results .time-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .results .time-short { display: inline; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .card:is(:hover, :focus-within) .card-meta-icon { animation: card-emoji-hop .5s steps(1, end); }
@@ -1449,6 +1446,7 @@ summary small { font-weight: 400; color: var(--soft); }
   .filter-box > summary small:empty { display: none; }
   .filter-box > summary { position: relative; }
   .catalog-tools { gap: 12px; width: calc(100% - 58px); }
+  .filter-box[hidden] + .catalog-tools { width: 100%; }
   .filters { grid-template-columns: minmax(0, 1fr); }
   .catalog-tools { grid-area: 1 / 1; }
   .filter-box { grid-area: 1 / 1; }
@@ -1469,7 +1467,7 @@ summary small { font-weight: 400; color: var(--soft); }
   #pantryDishTypeValue { overflow-wrap: normal; }
   .catalog-sort select { padding-inline: 10px 22px; background-position: right 9px center; }
 }
-@container (max-width: 150px) { .card-meta-item[data-meta=kcal] .card-meta-stamp { display: none; } }
+@media (max-width: 345px) { .results [data-meta=kcal] .card-meta-icon { display: none; } }
 /* A clip that would not load leaves only its note, not an empty screen. */
 .vid .player:has(.vid-fail) { aspect-ratio: auto; height: 64px; min-height: 0; }
 @media (pointer: coarse) { .seg, .chip, .vid-tab, .btn-small { min-height: 44px; } }
@@ -1850,7 +1848,7 @@ html[data-motion=off] *, html[data-motion=off] *::before, html[data-motion=off] 
   .tier.is-new > .grid > li:nth-child(-n + 12) { animation: card-in .26s cubic-bezier(.2, .8, .3, 1) both; }
   .tier.is-new > .grid > li:nth-child(4n + 2) { animation-delay: 25ms; } .tier.is-new > .grid > li:nth-child(4n + 3) { animation-delay: 50ms; } .tier.is-new > .grid > li:nth-child(4n) { animation-delay: 75ms; }
   .k-fridge:active { translate: 0 var(--px); }
-  .hero.is-away *, .hero.is-away *::before, .hero.is-away *::after { animation-play-state: paused !important; }
+  .is-away *, .is-away *::before, .is-away *::after { animation-play-state: paused !important; }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .theme-pick:hover i { translate: 0 -2px; }
@@ -1874,8 +1872,8 @@ html[data-motion=off] *, html[data-motion=off] *::before, html[data-motion=off] 
 [data-scheme=light] .opts { background: var(--over); --bd: var(--line); }
 </style>
   <script defer src="js/sky.js?v=3b225dc3"></script>
-  <script defer src="js/data.js?v=9039241d"></script>
-  <script defer src="js/app.js?v=feb20b5a"></script>
+  <script defer src="js/data.js?v=8e781111"></script>
+  <script defer src="js/app.js?v=dce072a7"></script>
 </head>
 <body>
   <svg id="pixelSymbols" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
