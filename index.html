@@ -418,7 +418,8 @@ h1, h2, h3, h4 { margin: 0; line-height: 1.2; font-weight: 800; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 /* Over the painting the ring is dark, light, dark, so it shows on yellow rice as on a night sky. */
 .hero :is(.k-sign, .drinks-counter, .dish-stool, .k-window, .link-btn):focus-visible { outline: 3px solid #fff3c4; outline-offset: 2px; box-shadow: 0 0 0 2px #2a1d32, 0 0 0 7px #2a1d32; }
-::selection { background: var(--accent); color: var(--accent-ink); }
+/* On body, not everywhere: a rule that also fits html restyles every element at each change of theme. */
+body::selection { background: var(--accent); color: var(--accent-ink); }
 html { accent-color: var(--accent); scrollbar-color: var(--frame) var(--page); scrollbar-gutter: stable; }
 /* The page behind an open panel stays where it is. */
 html:has(dialog[open]) { overflow: hidden; }
@@ -1872,9 +1873,9 @@ html[data-motion=off] *, html[data-motion=off] *::before, html[data-motion=off] 
 [data-scheme=light] .pantry-art-moon { display: none; }
 [data-scheme=light] .opts { background: var(--over); --bd: var(--line); }
 </style>
-  <script defer src="js/sky.js?v=2cc313cc"></script>
+  <script defer src="js/sky.js?v=3b225dc3"></script>
   <script defer src="js/data.js?v=9039241d"></script>
-  <script defer src="js/app.js?v=13ce6276"></script>
+  <script defer src="js/app.js?v=feb20b5a"></script>
 </head>
 <body>
   <svg id="pixelSymbols" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">

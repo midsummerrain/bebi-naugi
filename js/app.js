@@ -1677,7 +1677,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   // ------------------------------------------------------------------ search
   const search = $('#ingSearch'), sugBox = $('#suggestions');
   const searchButton = $('#searchForm button[type="submit"]');
-  let sugItems = [], sugActive = -1;
+  let sugItems = [], sugActive = -1, typing = 0;
   function dishQuery(value) {
     const label = value.trim(), text = fold(label);
     if (text.length < 2) return null;
@@ -1729,6 +1729,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     searchButton.textContent = searchAsIngredient(q, dishQuery(search.value)) !== undefined ? t('findBtn') : t('searchDishes');
   }
   function clearDishSearch() {
+    clearTimeout(typing); typing = 0;
     state.dishSearch = null;
     search.value = '';
     closeSuggestions();
@@ -1796,16 +1797,23 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     if (s.type === 'ing') { clearDishSearch(); toggleIng(s.j, true); search.focus(); }
     else { closeSuggestions(); openDish(s.d.id); }
   }
+  // The list and the cards follow a moment after the last letter, so typing never waits for them.
   function searchChanged(e) {
     if (e.isComposing) return;
-    updateDishSearch();
     updateSearchButton();
-    renderSuggestions();
+    clearTimeout(typing);
+    typing = setTimeout(searchNow, search.value ? 110 : 0);
+  }
+  function searchNow() {
+    clearTimeout(typing); typing = 0;
+    updateDishSearch();
+    if (document.activeElement === search) renderSuggestions();
   }
   search.addEventListener('input', searchChanged);
   search.addEventListener('compositionend', searchChanged);
   $('#searchForm').addEventListener('submit', e => {
     e.preventDefault();
+    clearTimeout(typing); typing = 0;
     if (!search.value.trim()) { search.focus(); return; }
     const ingredient = searchAsIngredient(fold(search.value), dishQuery(search.value));
     if (ingredient !== undefined) {
@@ -1818,6 +1826,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   search.addEventListener('keydown', e => {
     if (e.isComposing) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (typing) searchNow();
       if (!sugItems.length) return;
       e.preventDefault();
       const next = e.key === 'ArrowDown' ? 1 : -1;
@@ -1827,7 +1836,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
       sugBox.children[sugActive]?.scrollIntoView({block: 'nearest'});
     } else if (e.key === 'Enter') {
       if (sugActive >= 0) { e.preventDefault(); chooseSuggestion(sugActive); }
-    } else if (e.key === 'Escape') closeSuggestions();
+    } else if (e.key === 'Escape') { if (typing) searchNow(); closeSuggestions(); }
   });
   sugBox.addEventListener('pointerdown', e => { const li = e.target.closest('li[data-n]'); if (li) { e.preventDefault(); chooseSuggestion(+li.dataset.n); } });
   search.addEventListener('blur', closeSuggestions);

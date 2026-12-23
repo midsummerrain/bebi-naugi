@@ -724,7 +724,11 @@ window.BEBI_FIGURES = [{"vi":"Tiên Nữ","en":"Andromeda","lines":[[189,104,48,
     ctx.fillStyle = ink; ctx.globalAlpha = (far ? .3 : .55) * (air.kind === 'drizzle' ? .8 : 1);
     for (let i = 0; i < n; i++) {
       const y = 186 + mod(rnd(i, 1 + far) * 250 + t * fast * (.8 + rnd(i, 4) * .4), 250), x = rnd(i, 2 + far) * W + (y - 186) * slope, long = far ? 3 : 5 + i % 3;
-      for (let j = 0; j < long; j++) each(x + j * slope, 1, u => ctx.fillRect(u, Math.round(y) + j - TOP, 1, 1));
+      for (let j = 0, k; j < long; j = k) {               // pixels right under each other are one stroke
+        const col = Math.round(x + j * slope);
+        for (k = j + 1; k < long && Math.round(x + k * slope) === col; k++);
+        each(col, 1, u => ctx.fillRect(u, Math.round(y) + j - TOP, 1, k - j));
+      }
     }
     if (!far && place.glints) for (let i = 0; i < 26; i++) { // rings on the water
       const turn = t * 1.7 + rnd(i, 1), k = mod(turn, 1), round = Math.floor(turn), y = place.glints[0] + rnd(i, round) * (place.glints[1] - place.glints[0]), x = rnd(i, round + 3) * W, w = 1 + Math.floor(k * 3) * 2;
