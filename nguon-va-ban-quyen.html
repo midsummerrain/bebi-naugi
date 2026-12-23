@@ -6,48 +6,60 @@
   <meta name="theme-color" content="#080b19">
   <title>Nguồn, bebi nấu gì?</title>
   <link rel="icon" href="assets/bebi-chef-head.png">
-  <script>// The look of the page: nine themes (tools/themes.py), one that follows the season, the kitchen indoors or out in
-// the street, day or night by the sun where the visitor is, and one switch for all motion. It runs in the head,
-// before anything is painted, so the page never flashes another theme. The choices stay on this device only.
-// Previews: ?theme=thu, ?cho=ngoai (out), ?troi=ngay|chieu|dem, ?at=2026-11-21T22:00-05:00.
+  <script>// The look of the page: the themes (tools/themes.py and tools/worlds), one choice that follows the season and its
+// festivals, the kitchen indoors or out in the street, day or night by the sun and rain or shine by the weather where
+// the visitor is, and one switch for all motion. It runs in the head, before anything is painted, so the page never
+// flashes another theme. The choices stay on this device only.
+// Previews: ?theme=thu, ?mua=noel, ?cho=ngoai (out), ?troi=ngay|chieu|dem, ?thoitiet=nang|may|am|mua|bao|tuyet|suong|gio,
+// ?at=2026-11-21T22:00-05:00.
 window.NAU_THEME = (() => {
   'use strict';
-  const LIST = [{"id":"dem","vi":"Quán đêm","en":"Night diner","scheme":"dark","bar":"#211715"},{"id":"nang","vi":"Nắng sớm","en":"Morning sun","scheme":"light","bar":"#fff7e6"},{"id":"dao","vi":"Anh đào","en":"Cherry blossom","scheme":"light","bar":"#fff3f4"},{"id":"tra","vi":"Vườn trà","en":"Tea garden","scheme":"dark","bar":"#13211a"},{"id":"bien","vi":"Đáy biển","en":"Under the sea","scheme":"dark","bar":"#0a2530"},{"id":"thu","vi":"Lá thu","en":"Autumn leaves","scheme":"dark","bar":"#2a1511"},{"id":"tuyet","vi":"Tuyết rơi","en":"Snowy cabin","scheme":"dark","bar":"#2a1a17"},{"id":"tet","vi":"Tết","en":"Lunar New Year","scheme":"dark","bar":"#3a0d10"},{"id":"pho","vi":"Phố neon","en":"Neon street","scheme":"dark","bar":"#150f2b"}];
+  const LIST = [{"id":"dem","vi":"Quán đêm","en":"Night diner","group":"vn","scheme":"dark","bar":"#211715","css":{"page":"#05070f","panel":"#181e41","ink":"#fffaf2","soft":"#cfd3f2","line":"#333c70","edge":"#98a3e0","frame":"#46518f","accent":"#ffd23f","accent-ink":"#1b1305"}},{"id":"nang","vi":"Nắng sớm","en":"Morning sun","group":"world","scheme":"light","bar":"#fff7e6","css":{"page":"#f3ead6","panel":"#fefbf7","ink":"#33230a","soft":"#5c4a31","line":"#e1ceb5","edge":"#7b5d33","frame":"#ad8c5d","accent":"#a63c17","accent-ink":"#fff9ec"}},{"id":"dao","vi":"Anh đào","en":"Cherry blossom","group":"season","scheme":"light","bar":"#fff3f4","css":{"page":"#fbe3e8","panel":"#fffafc","ink":"#3a1b28","soft":"#64414e","line":"#ebc5d2","edge":"#874f65","frame":"#bd7c95","accent":"#b3265f","accent-ink":"#fff6f8"}},{"id":"tra","vi":"Vườn trà","en":"Tea garden","group":"world","scheme":"dark","bar":"#13211a","css":{"page":"#020805","panel":"#05291b","ink":"#fffaf2","soft":"#c8dbd1","line":"#214937","edge":"#8ebca4","frame":"#2c634a","accent":"#dbe66a","accent-ink":"#1a2008"}},{"id":"bien","vi":"Đáy biển","en":"Under the sea","group":"dream","scheme":"dark","bar":"#0a2530","css":{"page":"#01080b","panel":"#00272f","ink":"#fffaf2","soft":"#c3dbe1","line":"#0d4753","edge":"#80bac9","frame":"#0d6171","accent":"#ffa384","accent-ink":"#2a0f07"}},{"id":"thu","vi":"Lá thu","en":"Autumn leaves","group":"season","scheme":"dark","bar":"#2a1511","css":{"page":"#0c0504","panel":"#351914","ink":"#fffaf2","soft":"#e5d1cc","line":"#57362f","edge":"#d0a49a","frame":"#764940","accent":"#ffb04f","accent-ink":"#261103"}},{"id":"tuyet","vi":"Tuyết rơi","en":"Snowy cabin","group":"season","scheme":"dark","bar":"#2a1a17","css":{"page":"#03070c","panel":"#0d2436","ink":"#fffaf2","soft":"#cad8e4","line":"#284359","edge":"#93b4d0","frame":"#365a78","accent":"#a9e4ff","accent-ink":"#06202e"}},{"id":"tet","vi":"Tết","en":"Lunar New Year","group":"season","scheme":"dark","bar":"#3a0d10","css":{"page":"#0e0404","panel":"#3d1213","ink":"#fffaf2","soft":"#eccdcb","line":"#622d2d","edge":"#df9b98","frame":"#853d3d","accent":"#ffcf4d","accent-ink":"#2a1002"}},{"id":"pho","vi":"Phố neon","en":"Neon street","group":"world","scheme":"dark","bar":"#150f2b","css":{"page":"#08050d","panel":"#271a39","ink":"#fffaf2","soft":"#d9d2e7","line":"#46375d","edge":"#8fdcf0","frame":"#5b52a8","accent":"#ff9be0","accent-ink":"#2c0720"}},{"id":"sapa","vi":"Sa Pa","en":"Sa Pa","group":"vn","scheme":"dark","bar":"#1c1a34","css":{"page":"#03060e","panel":"#12213e","ink":"#fffaf2","soft":"#cbd6eb","line":"#2c3f63","edge":"#9fc0e2","frame":"#3c5686","accent":"#f7c948","accent-ink":"#241a04"}},{"id":"mientay","vi":"Miền Tây","en":"Mekong market","group":"vn","scheme":"dark","bar":"#241d12","css":{"page":"#060702","panel":"#202507","ink":"#fffaf2","soft":"#d4d8c6","line":"#3d4421","edge":"#b9c98a","frame":"#535c2c","accent":"#ffb056","accent-ink":"#281402"}},{"id":"hanoi","vi":"Hà Nội","en":"Hanoi","group":"vn","scheme":"dark","bar":"#16271f","css":{"page":"#080602","panel":"#2a2105","ink":"#fffaf2","soft":"#dbd6c5","line":"#493f1f","edge":"#bcaf89","frame":"#645629","accent":"#f4bf4c","accent-ink":"#231703"}},{"id":"dalat","vi":"Đà Lạt","en":"Da Lat","group":"vn","scheme":"light","bar":"#f6fafb","css":{"page":"#e3edf6","panel":"#fafcff","ink":"#17273d","soft":"#3d4e67","line":"#c0d2ed","edge":"#49648d","frame":"#7494c3","accent":"#b0243f","accent-ink":"#fff7f7"}},{"id":"halong","vi":"Hạ Long","en":"Hạ Long Bay","group":"vn","scheme":"dark","bar":"#0f2521","css":{"page":"#020807","panel":"#002924","ink":"#fffaf2","soft":"#c6dbd7","line":"#1c4842","edge":"#89bbb3","frame":"#24625a","accent":"#8ff0cd","accent-ink":"#06231b"}},{"id":"thai","vi":"Chợ đêm Thái","en":"Thai night market","group":"world","scheme":"dark","bar":"#0b2a2f","css":{"page":"#0d0408","panel":"#371329","ink":"#fffaf2","soft":"#e7cdda","line":"#5b2f48","edge":"#7fdcd2","frame":"#7b3f62","accent":"#ffb930","accent-ink":"#2a1002"}},{"id":"hawaii","vi":"Đảo dừa","en":"Coconut island","group":"world","scheme":"light","bar":"#fffaf0","css":{"page":"#e2f4f1","panel":"#f7fdfd","ink":"#002d2f","soft":"#285558","line":"#b0dadc","edge":"#1b7074","frame":"#4ca2a6","accent":"#a8223a","accent-ink":"#fff8f0"}},{"id":"hylap","vi":"Đảo Hy Lạp","en":"Greek island","group":"world","scheme":"light","bar":"#f7fbff","css":{"page":"#e6f0fa","panel":"#fafcff","ink":"#16273d","soft":"#3c4e67","line":"#bfd3ed","edge":"#46658d","frame":"#7195c2","accent":"#1f52ac","accent-ink":"#f7fbff"}},{"id":"paris","vi":"Paris","en":"Paris","group":"world","scheme":"light","bar":"#fbf8f7","css":{"page":"#edeaee","panel":"#fdfbfc","ink":"#2f2229","soft":"#574850","line":"#dbccd4","edge":"#725b68","frame":"#a48997","accent":"#1f5a49","accent-ink":"#f6fff9"}},{"id":"maroc","vi":"Chợ Maroc","en":"Moroccan souk","group":"world","scheme":"dark","bar":"#3a1a1c","css":{"page":"#010808","panel":"#002829","ink":"#fffaf2","soft":"#c4dbdb","line":"#134949","edge":"#83bcbc","frame":"#176363","accent":"#ffc04a","accent-ink":"#241403"}},{"id":"aicap","vi":"Ai Cập","en":"Egypt","group":"world","scheme":"dark","bar":"#33241a","css":{"page":"#030612","panel":"#0c1f4a","ink":"#fffaf2","soft":"#c8d6f3","line":"#253d71","edge":"#8faff0","frame":"#33539a","accent":"#f6c65a","accent-ink":"#211403"}},{"id":"mexico","vi":"Mexico","en":"Mexico","group":"world","scheme":"light","bar":"#fff4dc","css":{"page":"#fdeed3","panel":"#fffbf8","ink":"#38200b","soft":"#624632","line":"#e8cbb5","edge":"#845835","frame":"#b9865f","accent":"#ab124a","accent-ink":"#fff7ee"}},{"id":"caoboi","vi":"Viễn Tây","en":"Far West","group":"world","scheme":"dark","bar":"#2a1912","css":{"page":"#04070b","panel":"#152334","ink":"#fffaf2","soft":"#cdd7e3","line":"#304156","edge":"#9cb2cd","frame":"#415875","accent":"#ffb27a","accent-ink":"#2a1206"}},{"id":"canhcut","vi":"Nam Cực","en":"Antarctica","group":"world","scheme":"light","bar":"#f4fafd","css":{"page":"#e2f1f9","panel":"#f8fdff","ink":"#082a39","soft":"#315263","line":"#b6d7e8","edge":"#326a86","frame":"#5e9bba","accent":"#963808","accent-ink":"#fff8f2"}},{"id":"vutru","vi":"Trạm vũ trụ","en":"Space station","group":"dream","scheme":"dark","bar":"#111a34","css":{"page":"#04060e","panel":"#14213b","ink":"#fffaf2","soft":"#ccd6e8","line":"#2e405f","edge":"#9ab0d9","frame":"#3f5681","accent":"#8ff2d0","accent-ink":"#04231a"}},{"id":"arcade","vi":"Phòng game","en":"Arcade","group":"dream","scheme":"dark","bar":"#0b1310","css":{"page":"#040805","panel":"#15271a","ink":"#fffaf2","soft":"#ced9d0","line":"#304636","edge":"#9db7a3","frame":"#425f49","accent":"#7dff8e","accent-ink":"#04200c"}},{"id":"nam","vi":"Rừng nấm","en":"Mushroom forest","group":"dream","scheme":"dark","bar":"#231634","css":{"page":"#09050b","panel":"#2c1932","ink":"#fffaf2","soft":"#ded1e2","line":"#4d3554","edge":"#c9a4dc","frame":"#684972","accent":"#8ff2cc","accent-ink":"#06251b"}},{"id":"keo","vi":"Xứ kẹo ngọt","en":"Land of sweets","group":"dream","scheme":"light","bar":"#f3fbf3","css":{"page":"#e6f5ea","panel":"#f8fdfb","ink":"#43231c","soft":"#5c3f38","line":"#b9dacc","edge":"#36705c","frame":"#62a189","accent":"#b01f48","accent-ink":"#fff7f4"}},{"id":"may","vi":"Đảo trên mây","en":"Isles in the clouds","group":"dream","scheme":"light","bar":"#f7fbff","css":{"page":"#e6f0fb","panel":"#f9fcff","ink":"#12283b","soft":"#385064","line":"#bcd4ea","edge":"#3f6789","frame":"#6b97bd","accent":"#1a5499","accent-ink":"#f6fbff"}},{"id":"khunglong","vi":"Thung lũng khủng long","en":"Dinosaur valley","group":"dream","scheme":"dark","bar":"#2a1b14","css":{"page":"#060703","panel":"#1e250b","ink":"#fffaf2","soft":"#d3d9c8","line":"#3b4425","edge":"#a9b590","frame":"#505c32","accent":"#ffab52","accent-ink":"#2a1204"}},{"id":"laudai","vi":"Lâu đài","en":"Castle","group":"dream","scheme":"dark","bar":"#231a34","css":{"page":"#09050c","panel":"#2b1936","ink":"#fffaf2","soft":"#ddd1e5","line":"#4b3559","edge":"#bfa3d1","frame":"#674879","accent":"#ffcf6a","accent-ink":"#2a1604"}},{"id":"cuopbien","vi":"Tàu cướp biển","en":"Pirate ship","group":"dream","scheme":"dark","bar":"#141c38","css":{"page":"#03070d","panel":"#11223a","ink":"#fffaf2","soft":"#cbd7e7","line":"#2b415e","edge":"#96b2d7","frame":"#3a587f","accent":"#f3d9a0","accent-ink":"#2a1a08"}}];
   const root = document.documentElement, still = matchMedia('(prefers-reduced-motion: reduce)');
   const read = key => { try { return localStorage.getItem(key); } catch { return null; } };
   const write = (key, value) => { try { localStorage.setItem(key, value); } catch { /* private mode */ } };
+  const kept = key => { try { return JSON.parse(read(key)); } catch { return null; } };
   const by = id => LIST.find(theme => theme.id === id);
-  const LUNAR_NEW_YEAR = {2027: '02-06', 2028: '01-26', 2029: '02-13', 2030: '02-03', 2031: '01-23'};
-  function seasonal(now = new Date()) {
-    const year = now.getFullYear(), day = Date.UTC(year, now.getMonth(), now.getDate()) / 864e5, md = (now.getMonth() + 1) * 100 + now.getDate();
-    if (LUNAR_NEW_YEAR[year]) {
-      const [month, date] = LUNAR_NEW_YEAR[year].split('-').map(Number), since = day - Date.UTC(year, month - 1, date) / 864e5;
-      if (since >= -14 && since <= 10) return 'tet';
-    }
-    return md >= 1201 || md <= 110 ? 'tuyet' : md >= 315 && md <= 420 ? 'dao' : md > 420 && md <= 531 ? 'nang' : md >= 601 && md <= 831 ? 'bien'
-      : md >= 915 && md <= 1130 ? 'thu' : 'dem';
-  }
   const query = new URLSearchParams(location.search);
-  let choice = by(query.get('theme'))?.id || read('nau-theme') || 'auto';
-  if (choice !== 'auto' && !by(choice)) choice = 'auto';
+  const AT = Date.parse(query.get('at') || ''), START = Date.now();
+  const now = () => Number.isNaN(AT) ? Date.now() : AT + Date.now() - START;
+
+  // ------------------------------------------------------------------ the season and its festivals
+  // Each is a theme and, on some days, what that festival puts up in it (tools/theme_scenes.py draws those pictures).
+  const SEASONS = [['xuan', 'Xuân', 'Spring', 'dao'], ['ha', 'Hạ', 'Summer', 'hawaii'], ['thu', 'Thu', 'Autumn', 'thu'], ['dong', 'Đông', 'Winter', 'tuyet'],
+    ['noel', 'Noel', 'Christmas', 'tuyet', 1], ['nammoi', 'Năm mới', 'New Year', 'tuyet', 1], ['tet', 'Tết', 'Lunar New Year', 'tet'], ['valentine', 'Valentine', 'Valentine', 'dao', 1],
+    ['trungthu', 'Trung thu', 'Mid-Autumn', 'dem', 1], ['halloween', 'Halloween', 'Halloween', 'thu', 1]]
+    .map(([id, vi, en, theme, event]) => ({id, vi, en, theme: by(theme) ? theme : 'nang', event: event ? id : ''}));
+  const NEW_YEAR = {2027: '02-06', 2028: '01-26', 2029: '02-13', 2030: '02-02', 2031: '01-23', 2032: '02-11', 2033: '01-31', 2034: '02-19', 2035: '02-08', 2036: '01-28', 2037: '02-15', 2038: '02-04', 2039: '01-24', 2040: '02-12'};
+  const MID_AUTUMN = {2026: '09-25', 2027: '09-15', 2028: '10-03', 2029: '09-22', 2030: '09-12', 2031: '10-01', 2032: '09-19', 2033: '09-08', 2034: '09-27', 2035: '09-16', 2036: '10-04', 2037: '09-24', 2038: '09-13', 2039: '10-02', 2040: '09-20'};
+  function today() {
+    const date = new Date(now()), year = date.getFullYear(), md = (date.getMonth() + 1) * 100 + date.getDate(), day = Date.UTC(year, date.getMonth(), date.getDate()) / 864e5;
+    const near = (table, before, after) => { const [m, d] = (table[year] || '').split('-').map(Number), since = day - Date.UTC(year, m - 1, d) / 864e5; return since >= -before && since <= after; };
+    return md >= 213 && md <= 214 && !near(NEW_YEAR, 1, 3) ? 'valentine' : near(NEW_YEAR, 14, 10) ? 'tet' : near(MID_AUTUMN, 10, 1) ? 'trungthu' : md >= 1227 || md <= 103 ? 'nammoi' : md >= 1201 ? 'noel' : md >= 210 && md <= 214 ? 'valentine'
+      : md >= 1025 && md <= 1031 ? 'halloween' : md < 301 ? 'dong' : md <= 420 ? 'xuan' : md <= 831 ? 'ha' : 'thu';
+  }
+  const seasonOf = id => SEASONS.find(s => s.id === id);
+  let choice = by(query.get('theme'))?.id || read('nau-theme') || 'auto', season = query.get('mua') || read('nau-season') || '';
+  if (query.get('mua') || choice !== 'auto' && (!by(choice) || by(choice).group === 'season' && !query.get('theme'))) choice = 'auto';
+  if (!seasonOf(season)) season = '';                        // empty: whatever today is
+  const mood = () => seasonOf(season || today());
+  const current = () => by(choice === 'auto' ? mood().theme : choice);
+  const eventOf = theme => choice === 'auto' && mood().theme === theme.id ? mood().event : '';
   let moving = read('nau-motion') !== 'off';
-  const current = () => by(choice === 'auto' ? seasonal() : choice);
   let place = (query.get('cho') || read('nau-place')) === 'ngoai' ? 'out' : 'in';
 
   // ------------------------------------------------------------------ day or night
   // How high the sun stands at the visitor's spot decides. The spot is worked out from the internet address by a
   // lookup service (asked with nothing but the bare request, kept as whole degrees for six hours); before it answers,
   // or when it cannot be reached, the device's own time zone gives a rough one.
-  const AT = Date.parse(query.get('at') || ''), START = Date.now(), ASKED = {ngay: 'day', chieu: 'dusk', dem: 'night'}[query.get('troi')];
-  const now = () => Number.isNaN(AT) ? Date.now() : AT + Date.now() - START;
+  const ASKED = {ngay: 'day', chieu: 'dusk', dem: 'night'}[query.get('troi')];
   const guess = () => {
     let zone = '';
     try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { /* very old browser */ }
     const winter = Math.max(new Date(2026, 0, 1).getTimezoneOffset(), new Date(2026, 6, 1).getTimezoneOffset());
     return /Ho_Chi_Minh|Saigon|Hanoi/.test(zone) ? [16, 107] : [/^(America|Europe)/.test(zone) ? 42 : 30, Math.round(-winter / 4)];
   };
-  let known = null;
-  try { known = JSON.parse(read('nau-spot')); } catch { /* unreadable */ }
+  let known = kept('nau-spot');
   if (!Array.isArray(known?.spot) || !known.spot.every(Number.isFinite)) known = null;
   let spot = known?.spot || guess();
   function sunHeight(ms, [lat, lon]) {
@@ -59,51 +71,138 @@ window.NAU_THEME = (() => {
   }
   const hourOf = () => { const up = sunHeight(now(), spot); return ASKED || (up > 5 ? 'day' : up > -7 ? 'dusk' : 'night'); };
   let when = hourOf();
+  const ask = async (url, ms = 6000) => (await fetch(url, {credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(ms)})).json();
   async function locate() {
     for (const url of ['https://get.geojs.io/v1/ip/geo.json', 'https://ipwho.is/?fields=latitude,longitude']) {
       try {
-        const answer = await fetch(url, {credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(6000)});
-        const {latitude, longitude} = await answer.json(), found = [latitude, longitude].map(v => Math.round(parseFloat(v)));
+        const {latitude, longitude} = await ask(url), found = [latitude, longitude].map(v => Math.round(parseFloat(v)));
         if (found.every(Number.isFinite)) return found;
       } catch { /* the next one, or the time zone */ }
     }
     return null;
   }
-  const calm = () => still.matches || !moving;
+
+  // ------------------------------------------------------------------ rain or shine
+  // The weather now at that spot (Open-Meteo, asked with the whole degrees only, once in half an hour). Without an
+  // answer the sky stays fair.
+  const FAIR = {kind: 'clear', wind: 8, east: 1}, SAID = {nang: {...FAIR, temp: 31}, may: {kind: 'clouds', wind: 14, east: 1, temp: 26}, am: {kind: 'overcast', wind: 12, east: 1, temp: 22}, mua: {kind: 'rain', wind: 18, east: -1, temp: 24},
+    bao: {kind: 'storm', wind: 62, east: -1, temp: 25}, tuyet: {kind: 'snow', wind: 14, east: 1, temp: -4}, suong: {kind: 'fog', wind: 4, east: 1, temp: 17}, gio: {kind: 'clouds', wind: 52, east: 1, temp: 23}}[query.get('thoitiet')];
+  const read_sky = ({weather_code: code, cloud_cover: cover, wind_speed_10m: speed, wind_gusts_10m: gusts, wind_direction_10m: from, temperature_2m: temp}) => ({
+    kind: code >= 95 ? 'storm' : code >= 85 || code >= 71 && code <= 77 ? 'snow' : code >= 61 ? 'rain' : code >= 51 ? 'drizzle' : code >= 45 ? 'fog' : code === 3 || cover > 85 ? 'overcast' : code === 2 || cover > 40 ? 'clouds' : 'clear',
+    heavy: [65, 67, 75, 82, 86, 96, 99].includes(code), wind: Math.round(Math.max(speed, gusts * .7) || 0), east: from > 180 ? 1 : -1, temp: Math.round(temp)});      // a wind from the west blows to the east
+  let air = SAID || (known && String(kept('nau-weather')?.spot) === String(spot) && Date.now() - kept('nau-weather').at < 72e5 ? kept('nau-weather').air : FAIR);
+  async function feel() {
+    const last = kept('nau-weather');
+    if (SAID || !known || last && String(last.spot) === String(spot) && Date.now() - last.at < 18e5) return;
+    try {
+      const {current: c} = await ask(`https://api.open-meteo.com/v1/forecast?latitude=${spot[0]}&longitude=${spot[1]}&current=temperature_2m,weather_code,cloud_cover,wind_speed_10m,wind_gusts_10m,wind_direction_10m`, 9000);
+      if (!Number.isFinite(c?.weather_code)) return;
+      const next = read_sky(c), same = ['kind', 'heavy', 'wind', 'east', 'temp'].every(k => next[k] === air[k]);
+      air = next; write('nau-weather', JSON.stringify({at: Date.now(), spot, air}));
+      if (!same) { paint(); tell(); }
+    } catch { /* fair weather it is */ }
+  }
+  // What of it this theme shows: none under water, in space or in a game; in the snow, rain falls as snow.
+  function weather(theme = current()) {
+    if (theme.place?.weather === 0) return {...FAIR, none: 1};
+    return theme.place?.snowy && ['rain', 'drizzle'].includes(air.kind) ? {...air, kind: 'snow'} : air;
+  }
+  const lit = theme => when !== 'day' || !['clear', 'clouds'].includes(weather(theme).kind);     // the lamps are on
+  // The page's own sky joins in.
+  const CLOUDED = {clouds: .6, overcast: .12, fog: .1, drizzle: .1, rain: 0, snow: .15, storm: 0};
+  function sky() {
+    const theme = current(), out = {...theme.sky[when]}, {kind, none} = weather(theme), event = eventOf(theme), dim = CLOUDED[kind] ?? 1, night = theme.scheme === 'dark' ? '' : '-day', neon = out.fall === 'rain';
+    if (neon) out.fall = '';                                  // the neon street gets its rain only when it rains
+    if (event === 'nammoi') Object.assign(out, {fireworks: when === 'day' ? 0 : 1, fall: 'confetti'});
+    if (event === 'halloween') out.rise = 'bat';
+    if (event === 'trungthu') out.rise = 'starlantern';
+    if (none) return out;
+    out.stars *= dim;
+    if (dim < .5) out.meteors = 0;
+    if (['rain', 'storm', 'drizzle'].includes(kind)) { out.fall = neon ? 'rain' : `shower${night}`; out.fireworks = 0; out.rise = ''; } else if (kind === 'snow') Object.assign(out, {fall: `snow${night}`, rise: '', fireworks: 0});
+    return out;
+  }
+
+  // ------------------------------------------------------------------ the theme's colours and pictures
+  const calm = () => still.matches || !moving, WHEN = ['day', 'dusk', 'night'];
+  const ART = ['back-day', 'back-night', 'hang', 'stall', 'hang-out', 'front', 'cook', 'fridge', 'bar', 'stool', ...WHEN.flatMap(w => [`sky-${w}`, `land-${w}`])];
+  const url = (theme, name, event = eventOf(theme)) => {
+    const extra = theme.events?.[event];
+    return extra?.art.includes(name) ? `assets/pixel/${theme.id}-${event}/${name}.png?v=${extra.v}` : `assets/pixel/${theme.id}/${name}.png?v=${theme.v}`;
+  };
+  // The page's sky under grey weather: some of the cloud's own colour in it.
+  const GREY = {overcast: .22, drizzle: .25, fog: .28, snow: .25, rain: .34, storm: .44};
+  function greyer(hex, kind) {
+    const k = GREY[kind];
+    if (!k) return hex;
+    const part = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), own = part(hex), veil = part(own[0] * .3 + own[1] * .59 + own[2] * .11 > 128 ? '#93a1b0' : '#12141f');
+    return `#${own.map((v, i) => Math.round(v + (veil[i] - v) * k).toString(16).padStart(2, '0')).join('')}`;
+  }
+  const skin = document.createElement('style');
+  document.head.append(skin);
+  let worn = '';
   function paint() {
-    const theme = current();
-    root.dataset.place = place;
-    root.dataset.when = when;
-    root.dataset.theme = theme.id;
-    root.dataset.motion = moving ? 'on' : 'off';
+    const theme = current(), event = eventOf(theme), {kind, wind} = weather(theme), look = theme.id + event;
+    if (look !== worn && theme.css) {
+      worn = look;
+      const caret = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 5' shape-rendering='crispEdges'%3E%3Cpath fill='%23${theme.css.accent.slice(1)}' d='M0 0h7v1H6v1H5v1H4v2H3V3H2V2H1V1H0z'/%3E%3C/svg%3E")`;
+      const vars = {...theme.css, 'pot-line': theme.scheme === 'dark' ? theme.css.lavender : '#29283d', caret, ...(theme.v ? Object.fromEntries(ART.map(name => [`art-${name}`, `url(${url(theme, name)})`])) : {})};
+      skin.textContent = `:root{color-scheme:${theme.scheme};${Object.entries(vars).map(([key, value]) => `--${key}:${value}`).join(';')}}`;
+    }
+    if (theme.place?.steam) { root.style.setProperty('--steam-x', theme.place.steam[0]); root.style.setProperty('--steam-y', theme.place.steam[1]); }
+    if (theme.sky) for (const end of ['top', 'bottom']) root.style.setProperty(`--sky-${end}`, greyer(theme.sky[when][end], kind));
+    Object.assign(root.dataset, {place, when, look, lit: lit(theme) ? 'yes' : 'no', moon: theme.place?.moon === 0 || ['overcast', 'fog', 'drizzle', 'rain', 'snow', 'storm'].includes(kind) ? 'no' : 'yes', steam: theme.place?.steam ? 'yes' : 'no', hang: event === 'noel' ? 'chase' : theme.place?.hang || 'sway', theme: theme.id, scheme: theme.scheme, event, weather: kind, wind: wind > 45 ? 'strong' : wind > 26 ? 'fresh' : 'light', motion: moving ? 'on' : 'off'});
     document.querySelector('meta[name=theme-color]')?.setAttribute('content', theme.bar);
   }
   const tell = () => document.dispatchEvent(new CustomEvent('nau-theme'));
   paint();
   still.addEventListener('change', tell);
+  // One clock for everything drawn by script: about eleven steps a second, all in the same frame, none while the page
+  // is hidden or still.
+  const jobs = new Set();
+  let ticking = 0;
+  const step = () => { ticking = 0; const t = performance.now(); if (!document.hidden && !calm()) for (const job of jobs) job(t); wind(); };
+  const wind = () => { if (!ticking && jobs.size && !document.hidden && !calm()) ticking = setTimeout(() => requestAnimationFrame(step), 74); };
+  const tick = job => { jobs.add(job); wind(); };
+  document.addEventListener('visibilitychange', wind);
+  document.addEventListener('nau-theme', wind);
+
   // The pictures of the next theme are fetched first, so the switch never shows an empty kitchen.
-  const url = (theme, name) => `assets/pixel/${theme.id}/${name}.png?v=${theme.art[name]}`;
-  const ready = theme => Promise.race([new Promise(done => setTimeout(done, 2500)), Promise.all(['front', 'fridge', 'bar', 'stool', `sky-${when}`, `land-${when}`, `life-${when}`,
-    ...(place === 'out' ? ['stall', 'hang-out'] : [when === 'day' ? 'back-day' : 'back-night', 'hang'])].map(name => { const image = new Image(); image.src = url(theme, name); return image.decode().catch(() => {}); }))]);
-  // The new look opens as a circle from the button that was pressed; going back in, the old one closes into it.
+  const ready = theme => Promise.race([new Promise(done => setTimeout(done, 2500)), Promise.all(['front', 'cook', 'fridge', 'bar', 'stool', `sky-${when}`, `land-${when}`, `life-${when}`,
+    ...(place === 'out' ? ['stall', 'hang-out'] : [lit(theme) ? 'back-night' : 'back-day', 'hang'])].map(name => { const image = new Image(); image.src = url(theme, name); return image.decode().catch(() => {}); })
+    .concat(fetch(url(theme, `land-${when}`).replace('.png', '.json')).then(r => r.text()).catch(() => {})))]);
+  // A new look is put on in one go: one picture of the old page, one of the new, and only that picture moves. The
+  // stylesheet keeps both still; no class is set on the page for it, which would restyle everything twice more.
+  function swap(frames, timing, which = 'new') {
+    const put = () => { paint(); tell(); };
+    if (calm() || !document.startViewTransition || document.hidden) { put(); return; }
+    const own = change = document.startViewTransition(put);
+    own.finished.catch(() => {}).then(() => { if (change === own) change = null; });
+    own.ready.then(() => root.animate({...frames, zIndex: [2, 2]}, {fill: 'forwards', ...timing, pseudoElement: `::view-transition-${which}(root)`})).catch(() => {});
+  }
+  // While it moves, the browser gives every press to the page as a whole: the change then ends at once and the press
+  // reaches what lies under the finger.
+  let change = null, pressed = false;
+  addEventListener('pointerdown', e => { pressed = !!change && e.target === root; if (pressed) change.skipTransition(); }, true);
+  addEventListener('click', e => {
+    if (!pressed || e.target !== root) return;
+    pressed = false;
+    requestAnimationFrame(() => document.elementFromPoint(e.clientX, e.clientY)?.closest('button, a[href], input, summary, label')?.click());
+  }, true);
+  // It opens as a circle from the button that was pressed; going back in, the old one closes into it.
   function turn(from, closing) {
-    const swap = () => { paint(); tell(); };
-    if (calm() || !document.startViewTransition || document.hidden) { swap(); return; }
     const box = from?.getBoundingClientRect(), x = box ? box.left + box.width / 2 : innerWidth / 2, y = box ? box.top + box.height / 2 : 0;
     const shut = `circle(0 at ${x}px ${y}px)`, open = `circle(${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))}px at ${x}px ${y}px)`;
-    root.classList.add('theme-turning'); root.classList.toggle('theme-closing', !!closing);
-    const step = document.startViewTransition(swap);
-    step.ready.then(() => root.animate({clipPath: closing ? [open, shut] : [shut, open]},
-      {duration: 560, easing: 'cubic-bezier(.3, .7, .3, 1)', fill: 'forwards', pseudoElement: `::view-transition-${closing ? 'old' : 'new'}(root)`})).catch(() => {});
-    step.finished.finally(() => root.classList.remove('theme-turning', 'theme-closing'));
+    swap({clipPath: closing ? [open, shut] : [shut, open]}, {duration: 520, easing: 'steps(13, jump-both)'}, closing ? 'old' : 'new');
   }
-  async function choose(next, from) {
-    const before = current().id;
-    choice = next; write('nau-theme', next);
-    const theme = current();
-    if (theme.id === before) { tell(); return; }
+  async function choose(next, from, moodId = '') {
+    const before = worn;
+    choice = next; season = next === 'auto' && seasonOf(moodId) ? moodId : ''; write('nau-theme', next); write('nau-season', season);
+    const theme = current(), look = theme.id + eventOf(theme);
+    tell();                                                  // the choice shows at once, the kitchen when its pictures are here
+    if (look === before) return;
     await ready(theme);
-    if (current().id === theme.id) turn(from);
+    if (current().id + eventOf(current()) === look) turn(from);
   }
   async function go(next, from) {
     if (next === place) return;
@@ -111,27 +210,26 @@ window.NAU_THEME = (() => {
     await ready(current());
     if (place === next && root.dataset.place !== next) turn(from, next === 'in');
   }
-  // The sun moves on: a new sky fades in.
+  // The sun moves on, or the season does: a new sky fades in.
   async function look() {
-    const next = hourOf();
-    if (next === when) return;
+    const next = hourOf(), theme = current();
+    if (next === when && theme.id + eventOf(theme) === worn) return;
     when = next;
-    await ready(current());
-    if (root.dataset.when === when) return;
-    if (calm() || !document.startViewTransition || document.hidden) { paint(); tell(); return; }
-    root.classList.add('sky-turning');
-    document.startViewTransition(() => { paint(); tell(); }).finished.finally(() => root.classList.remove('sky-turning'));
+    await ready(theme);
+    if (root.dataset.when === when && theme.id + eventOf(theme) === worn) return;
+    swap({opacity: [0, 1]}, {duration: 900, easing: 'steps(9)'});
   }
-  if (LIST[0]?.art) {
-    if (!ASKED && !(known && Date.now() - known.at < 216e5)) locate().then(found => {
+  if (LIST[0]?.v) {
+    ready(current());      // asked for now, while the rest of the page is still being read
+    if (!known || Date.now() - known.at > 216e5) locate().then(found => {
       if (!found) return;
-      spot = found; write('nau-spot', JSON.stringify({at: Date.now(), spot})); look(); tell();
-    });
-    setInterval(look, 60000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) look(); });
+      spot = found; known = {at: Date.now(), spot}; write('nau-spot', JSON.stringify(known)); look(); feel();
+    }); else feel();
+    setInterval(() => { if (!document.hidden) { look(); feel(); } }, 60000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { look(); feel(); } });
   }
-  return {list: LIST, current, url, go, now, get place() { return place; }, get when() { return when; }, get spot() { return spot; }, sky: () => current().sky[when],
-    seasonal: () => by(seasonal()), choose, calm, get choice() { return choice; }, get moving() { return moving; }, systemStill: () => still.matches,
+  return {list: LIST, seasons: SEASONS, current, url, go, now, tick, weather, sky, calm, choose, get place() { return place; }, get when() { return when; }, get spot() { return spot; },
+    get air() { return air; }, get event() { return eventOf(current()); }, mood, today: () => seasonOf(today()), get season() { return season; }, get choice() { return choice; }, get moving() { return moving; }, systemStill: () => still.matches,
     setMoving(on) { moving = on; write('nau-motion', on ? 'on' : 'off'); paint(); tell(); }};
 })();
 </script>
@@ -254,15 +352,6 @@ window.NAU_THEME = (() => {
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 </style>
-  <style>[data-theme=dem]{color-scheme:dark;--page:#05070f;--panel:#181e41;--ink:#fffaf2;--soft:#cfd3f2;--line:#333c70;--edge:#98a3e0;--frame:#46518f;--accent:#ffd23f;--accent-ink:#1b1305}
-[data-theme=nang]{color-scheme:light;--page:#f3ead6;--panel:#fefbf7;--ink:#33230a;--soft:#5c4a31;--line:#e1ceb5;--edge:#7b5d33;--frame:#ad8c5d;--accent:#a63c17;--accent-ink:#fff9ec}
-[data-theme=dao]{color-scheme:light;--page:#fbe3e8;--panel:#fffafc;--ink:#3a1b28;--soft:#64414e;--line:#ebc5d2;--edge:#874f65;--frame:#bd7c95;--accent:#b3265f;--accent-ink:#fff6f8}
-[data-theme=tra]{color-scheme:dark;--page:#020805;--panel:#05291b;--ink:#fffaf2;--soft:#c8dbd1;--line:#214937;--edge:#8ebca4;--frame:#2c634a;--accent:#dbe66a;--accent-ink:#1a2008}
-[data-theme=bien]{color-scheme:dark;--page:#01080b;--panel:#00272f;--ink:#fffaf2;--soft:#c3dbe1;--line:#0d4753;--edge:#80bac9;--frame:#0d6171;--accent:#ffa384;--accent-ink:#2a0f07}
-[data-theme=thu]{color-scheme:dark;--page:#0c0504;--panel:#351914;--ink:#fffaf2;--soft:#e5d1cc;--line:#57362f;--edge:#d0a49a;--frame:#764940;--accent:#ffb04f;--accent-ink:#261103}
-[data-theme=tuyet]{color-scheme:dark;--page:#03070c;--panel:#0d2436;--ink:#fffaf2;--soft:#cad8e4;--line:#284359;--edge:#93b4d0;--frame:#365a78;--accent:#a9e4ff;--accent-ink:#06202e}
-[data-theme=tet]{color-scheme:dark;--page:#0e0404;--panel:#3d1213;--ink:#fffaf2;--soft:#eccdcb;--line:#622d2d;--edge:#df9b98;--frame:#853d3d;--accent:#ffcf4d;--accent-ink:#2a1002}
-[data-theme=pho]{color-scheme:dark;--page:#08050d;--panel:#271a39;--ink:#fffaf2;--soft:#d9d2e7;--line:#46375d;--edge:#8fdcf0;--frame:#5b52a8;--accent:#ff9be0;--accent-ink:#2c0720}</style>
   <style>
     html { accent-color: var(--accent); scrollbar-color: var(--frame) var(--page); }
     ::selection { background: var(--accent); color: var(--accent-ink); }
