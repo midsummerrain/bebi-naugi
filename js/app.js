@@ -315,6 +315,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   const CARD_DATA = window.NAU_CARD_DATA || {};
   // The YouTube clip whose cover stands in for a missing dish photo, checked by eye (data/clip-covers.json).
   const CLIP_COVERS = window.NAU_CLIP_COVERS || {};
+  const SIMILAR = window.NAU_SIMILAR || {};
   // "Có cơm": dishes eaten with a bowl of rice (món mặn, canh, rau, gỏi) and rice plates (cơm tấm,
   // cơm chiên...). "Không cơm": noodles, bánh, hotpot, porridge, snacks and sweets.
   const RICE_ROLES = new Set(['man', 'canh', 'xao-rau', 'goi']);
@@ -484,7 +485,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
       swapAvoid: n => `vì bạn không ăn ${n}`, rcBuySwap: n => `Mua ${n} để thay`, rcOmit: 'Có thể bỏ',
       save: 'Lưu món', unsave: 'Bỏ lưu', main: 'Chính', other: 'Phụ', spice: 'Gia vị riêng', ingredients: 'Nguyên liệu',
       addMissing: n => `Thêm ${n} thứ vào đi chợ`, added: 'Đã thêm vào danh sách đi chợ', allHave: 'Bạn có đủ nguyên liệu rồi',
-      videoTitle: 'Video công thức', play: 'Xem video này', previewOf: h => `Xem trước video của @${h}`, videoN: n => `Video ${n}`, vidFail: 'Video chưa tải được ở đây.',
+      videoTitle: 'Video công thức', vidNear: 'Món gần giống', play: 'Xem video này', previewOf: h => `Xem trước video của @${h}`, videoN: n => `Video ${n}`, vidFail: 'Video chưa tải được ở đây.',
       rcTitle: 'Công thức', rcTime: 'Thời gian', rcLongStep: n => `Bước ${n} kéo dài`, rcServings: 'Khẩu phần', rcYield: 'Thành phẩm', rcEnough: 'Vừa đủ', rcPeople: n => `${n} người`,
       rcEnergy: unit => `Mỗi ${unit}`,
       rcLess: 'Bớt một người', rcMore: 'Thêm một người', rcAmounts: 'Nguyên liệu', rcAmount: 'Lượng dùng', rcSteps: 'Cách làm',
@@ -560,7 +561,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
       swapAvoid: n => `as you don't eat ${n}`, rcBuySwap: n => `Buy ${n} instead`, rcOmit: 'Can skip',
       save: 'Save dish', unsave: 'Unsave', main: 'Main', other: 'Also', spice: 'Special seasoning', ingredients: 'Ingredients',
       addMissing: n => `Add ${n} to shopping`, added: 'Added to the shopping list', allHave: 'You have everything',
-      videoTitle: 'Recipe videos', play: 'Watch this video', previewOf: h => `Preview of the video by @${h}`, videoN: n => `Video ${n}`, vidFail: 'The video did not load here.',
+      videoTitle: 'Recipe videos', vidNear: 'Similar dish', play: 'Watch this video', previewOf: h => `Preview of the video by @${h}`, videoN: n => `Video ${n}`, vidFail: 'The video did not load here.',
       rcTitle: 'Recipe', rcTime: 'Time', rcLongStep: n => `Time for step ${n}`, rcServings: 'Servings', rcYield: 'Yield', rcEnough: 'As needed', rcPeople: n => `Serves ${n}`,
       rcEnergy: unit => `Per ${unit}`,
       rcLess: 'One fewer serving', rcMore: 'One more serving', rcAmounts: 'Ingredients', rcAmount: 'Amount', rcSteps: 'Method',
@@ -925,6 +926,11 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     } catch { return new Map(); }
   })();
   const liveVideos = d => d.videos.filter(v => !DEAD.has(v.id));
+  // What the sheet plays: the dish's own clips, or the clip of a similar dish when it never had one.
+  const sheetVideos = d => {
+    const [id, who] = !d.videos.length && SIMILAR[d.id] || [];
+    return id && !DEAD.has(id) ? [{id, who, near: true}] : liveVideos(d);
+  };
   // A dish with no photo can show a reviewed cover from its own clip.
   // The pick is the clip id (its cover) or [id, n]: the still YouTube makes at about n quarters of it
   // (a name such as 'oar2' for the upright stills of a Short).
@@ -1970,14 +1976,15 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
         ${s.omitted.length ? `<li><span class="swap-kind kind-omit">${esc(t('omitLabel'))}</span><strong>${esc(s.omitted.map(ingName).join(', '))}</strong></li>` : ''}</ul></section>` : '';
     // The video, nothing around it but small "Video 1, 2, 3" switches when there are several. No credit line:
     // the player names the cook, and every source sits in one place, the "Nguồn" corner of the footer.
-    const alive = liveVideos(d);
+    const alive = sheetVideos(d), near = alive[0]?.near;
     const videos = alive.length ? `<div class="vid" data-vdish="${d.id}" data-at="0">
         ${alive.length > 1 ? `<div class="vid-pick" role="group">${alive.map((v, n) => `<button type="button" class="vid-tab" data-vid-pick="${n}" aria-pressed="${n === 0}">${esc(t('videoN')(n + 1))}</button>`).join('')}</div>` : ''}
+        ${near ? `<p class="vid-near">${esc(t('vidNear'))}</p>` : ''}
         <div class="player loading"></div>
       </div>` : '';
-    // With no video the picture leads; with one, the video already shows the dish.
+    // With no video of its own the dish's picture leads; with one, the video already shows the dish.
     let photo = '';
-    if (!videos && d.photo) {
+    if ((!videos || near) && d.photo) {
       const original = isUnmodifiedPhoto(d.photo);
       const size = original ? originalPhotoSize(d.photo) : 'width="360" height="240"';
       photo = `<figure class="sheet-photo${original ? ' sheet-photo-original' : ''}"><img src="assets/dishes/${d.photo.file}.webp" alt="${esc(dishName(d))}" ${size}></figure>`;
@@ -2186,7 +2193,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   });
   // Open the selected clip in its official player. Skip clips reported as removed.
   function showVideo(box, n) {
-    const d = DISH_BY_ID.get(box.dataset.vdish), alive = liveVideos(d);
+    const d = DISH_BY_ID.get(box.dataset.vdish), alive = sheetVideos(d);
     if (n === undefined) {
       n = Math.min(+box.dataset.at || 0, alive.length - 1);
       const pick = $('.vid-pick', box);

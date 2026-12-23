@@ -393,8 +393,8 @@ window.NAU_THEME = (() => {
     <div class="lang" role="group" aria-label="Ngôn ngữ / Language"><button type="button" id="vi" aria-pressed="true">VI</button><button type="button" id="en" aria-pressed="false">EN</button></div>
   </header>
   <h1><span lang="vi">Nguồn</span><span lang="en">Sources</span></h1>
-  <p lang="vi">3.113 món, 2.973 món có video của 2.388 người nấu. Video thuộc về người đăng.</p>
-  <p lang="en">3,113 dishes, 2,973 with videos by 2,388 cooks. Videos belong to their creators.</p>
+  <p lang="vi">3.113 món, 3.005 món có video của 2.411 người nấu. Video thuộc về người đăng.</p>
+  <p lang="en">3,113 dishes, 3,005 with videos by 2,411 cooks. Videos belong to their creators.</p>
 
   <h2 id="mon"><label for="find"><span lang="vi">Theo món</span><span lang="en">By dish</span></label></h2>
   <input type="search" id="find" autocomplete="off" spellcheck="false">
@@ -438,10 +438,10 @@ window.NAU_THEME = (() => {
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     const fold = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
     const link = (url, text) => /^https?:/.test(url) ? `<a href="${esc(url)}" rel="noopener noreferrer">${esc(text)}</a>` : esc(text);
-    const video = ([id, who]) => id.startsWith('yt:') ? link(`https://www.youtube.com/watch?v=${encodeURIComponent(id.slice(3))}`, `@${who} (YouTube)`)
-      : link(`https://www.tiktok.com/@${encodeURIComponent(who)}/video/${id}`, `@${who} (TikTok)`);
+    const video = ([id, who, near]) => (id.startsWith('yt:') ? link(`https://www.youtube.com/watch?v=${encodeURIComponent(id.slice(3))}`, `@${who} (YouTube)`)
+      : link(`https://www.tiktok.com/@${encodeURIComponent(who)}/video/${id}`, `@${who} (TikTok)`)) + (near ? `, ${TEXT[lang].near}` : '');
     let lang = 'vi', rows;
-    const load = () => rows ||= fetch('nguon.json?v=2a94f67c0766').then(r => r.ok ? r.json() : Promise.reject()).then(all => all.map(r => [` ${fold(`${r[0]} ${r[1]}`)}`, r])).catch(() => { rows = undefined; return []; });
+    const load = () => rows ||= fetch('nguon.json?v=82909f515afa').then(r => r.ok ? r.json() : Promise.reject()).then(all => all.map(r => [` ${fold(`${r[0]} ${r[1]}`)}`, r])).catch(() => { rows = undefined; return []; });
     async function show() {
       const words = fold(find.value).split(/\s+/).filter(Boolean), t = TEXT[lang];
       if (!words.length) { found.innerHTML = ''; return; }
