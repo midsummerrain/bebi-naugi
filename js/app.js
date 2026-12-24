@@ -338,14 +338,18 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   // The names nobody sees at first (English names, other names, who cooked in the clips) arrive once the page is up, or as
   // soon as someone searches or reads in English; a search on screen is then run again.
   let namesFile, namesHere = false;
-  const loadNames = () => namesFile ||= fetch('js/names.json?v=fafd8774').then(r => r.ok ? r.json() : Promise.reject())
+  const loadNames = () => namesFile ||= fetch('js/names.json?v=6937316d').then(r => r.ok ? r.json() : Promise.reject())
     .then(names => {
       WHO = names.who; namesHere = true;
       const learn = (of, more) => {
         const known = 'value' in Object.getOwnPropertyDescriptor(of, 'keys') && of.keys;
         if (known) keep(of, [known[0], fold(of.en), ...known.slice(2), ...more.split('|').filter(Boolean)]);
       };
-      DISH.forEach((d, i) => { d.en = names.en[i]; d.late = names.alias[i]; learn(d, d.late); });
+      DISH.forEach((d, i) => {
+        const aka = names.alias[i].split('|').filter(Boolean);
+        d.en = names.en[i]; d.aka = new Map(aka.map(name => [fold(name), name])); d.late = [...d.aka.keys()].join('|');
+        learn(d, d.late);
+      });
       ING.forEach((g, i) => { g.alias = names.ing[i]; learn(g, g.alias); });
     }).catch(() => { namesFile = undefined; });
   const DRINK_KINDS = new Set(DISH.map(d => d.drinkKind).filter(Boolean));
@@ -412,7 +416,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     drinks: {includes: d => d.role === 'do-uong'},
   };
   const DISH_SEARCH_GROUPS = [
-    {names: ['rice porridge', 'congee', 'porridge', 'chao', 'juk'], includes: d => d.role === 'chao'},
+    {names: ['rice porridge', 'congee', 'porridge', 'chao', 'juk'], not: /^chạo/u, includes: d => d.role === 'chao'},
     {names: ['com chien', 'com rang', 'fried rice'], includes: isFriedRice},
     {names: ['mi y', 'pasta'], includes: isPasta},
     {names: ['banh mi chao', 'banh mi skillet'], includes: isBreadSkillet},
@@ -1813,6 +1817,8 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     ['goinom', 'nộm|gỏi', 'nom'],
     ['chagio', 'chả giò|nem rán|chả nem|chả ram', 'cha gio|nem ran|cha nem|cha ram'],
     ['gochujang', 'gochujang|tương ớt hàn(?: quốc)?', 'gochujang|tuong ot han(?: quoc)?'], ['gochugaru', 'gochugaru|ớt bột hàn(?: quốc)?', 'gochugaru|ot bot han(?: quoc)?'], ['doenjang', 'doenjang|tương đậu hàn(?: quốc)?', 'doenjang|tuong dau han(?: quoc)?'],
+    ['bacon', '(?:thịt |ba (?:chỉ|rọi) )xông khói|bacon', '(?:thit |ba (?:chi|roi) )xong khoi|bacon'], ['kemtuoi', 'kem tươi|(?:whipping|heavy) cream|kem whipping', 'kem tuoi|(?:whipping|heavy) cream|kem whipping'], ['cunen', 'củ n[ée][nm]', 'cu nen'], ['matcha', 'matcha|bột trà xanh', 'matcha|bot tra xanh'],
+    ['bidao', 'bí (?:đao|xanh)', 'bi (?:dao|xanh)|winter melon'],
     ['lamehan', 'lá (?:mè|vừng|tía tô) hàn(?: quốc)?|kkaennip', 'la (?:me|vung|tia to) han(?: quoc)?|kkaennip'], ['cumin', 'thì là ai cập|cumin', 'thi la ai cap|cumin'], ['saffron', '(?:nhụy )?(?:hoa )?nghệ tây|saffron', '(?:nhuy )?(?:hoa )?nghe tay|saffron'], ['mien', 'miến|bún tàu', 'bun tau|glass noodles?'],
     ['daudo', '(?:đậu|đỗ) đỏ', '(?:dau|do) do|red beans?|azuki'],
     ['dongco', 'nấm (?:hương|đông cô)|đông cô', 'nam (?:huong|dong co)|shiitake'], ['dauden', '(?:đậu|đỗ) đen', '(?:dau|do) den|black beans?'], ['dauxanh', '(?:đậu|đỗ) xanh', '(?:dau|do) xanh|mung beans?'],
@@ -1821,7 +1827,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     ['ngheu', 'nghêu|ngao', 'ngheu|ngao'], ['bachi', 'ba (?:chỉ|rọi)', 'ba (?:chi|roi)|pork belly'], ['bam', 'bằm|băm', 'bam'],
     ['sot', 'sốt|xốt', 'sot|xot'], ['suplo', 'súp lơ|bông cải', 'sup lo|bong cai'], ['khoqua', 'khổ qua|mướp đắng', 'kho qua|muop dang|bitter melon'],
     ['caloc', 'cá (?:lóc|quả)(?! hồi)', 'ca loc'], ['cudau', 'củ (?:sắn|đậu)', 'cu (?:san|dau)|jicama'], ['khoaimi', 'khoai mì|củ mì', 'khoai mi|cassava'],
-    ['hotvit', '(?:hột|trứng) vịt', '(?:hot|trung) vit'], ['phomai', 'ph[ôo] ?mai|pho ?mát|pho ?mat', 'pho ?mai|pho ?mat|cheese'],
+    ['hotvit', '(?:hột|trứng) vịt', '(?:hot|trung) vit'], ['phomai', 'ph[ôo] ?mai|pho ?mát|pho ?mat|cheese', 'pho ?mai|pho ?mat|cheese'],
     ['suachua', 'sữa chua|da ua|yaourt|yogurt', 'sua chua|da ua|yaourt|yogurt'], ['socola', 'sô ?cô ?la|sôcôla|socola|chocolate', 'so co la|socola|chocolate'],
     ['bittet', '(?:bò )?bít ?tết|beef ?steak|steak', '(?:bo )?bit ?tet|beef ?steak|steak'], ['mocktail', 'cocktail|mocktail', 'cocktail|mocktail'],
     ['flan', '(?:bánh )?flan|(?:kem )?caramen', '(?:banh )?flan|(?:kem )?caramen'], ['changio', '(?:chân|móng) giò|giò heo|chân heo', '(?:chan|mong) gio|gio heo|chan heo'],
@@ -1860,7 +1866,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     [/^(?:(?:mon|do)(?: an)? )?nhau$|^moi (?:nhau|bia)$/, d => ['man', 'an-vat', 'goi'].includes(d.role) && WITH_BEER.test(d.vi)],
     [/^(?:mon )?(?:an|bua) sang$|^breakfast$/, d => d.role !== 'do-uong' && d.role !== 'trang-mieng' && nameHas(d, BREAKFAST)],
     [/^(?:do|thuc|nuoc) uong$|^(?:nuoc )?giai khat$|^drinks?$/, anyRole('do-uong')],
-    [/^(?:mon |do )?(?:trang mieng|ngot)$|^desserts?$/, isDessert],
+    [/^(?:mon |do )?(?:trang mieng|ngot)$|^desserts?$/, isDessert, /ngót/],
     [/^(?:(?:mon|do|ngay|mam|co|an|com) )*tet$/, d => d.cuisine === 'viet' && FOR_TET.test(d.vi), /tét/],
     [/^(?:mon |tiec )?(?:noel|giang sinh|christmas)$/, d => nameHas(d, FOR_XMAS)],
     [/^(?:mon )?(?:it calo(?:ries)?|it kcal|giam can|an kieng|it beo|healthy|eat clean|diet)$/, mealUnder(350)],
@@ -1884,7 +1890,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     if (dishQuery.last?.label === label && dishQuery.last.names === namesHere) return dishQuery.last;
     const query = {label, raw, text, names: namesHere, words: text.split(' ')};
     dishQuery.last = query;
-    if (/^cốm(?:\s|$)/iu.test(raw)) return {...query, group: {includes: d => /\bcốm\b/iu.test(d.vi)}};
+    if (/^cốm(?:\s|$)/iu.test(raw)) return Object.assign(query, {words: [], group: {includes: d => /(?<!\p{L})cốm(?!\p{L})/iu.test(d.vi.normalize('NFC'))}});
     const minutes = text.match(/^(?:mon )?(?:nau )?(\d{1,3}) (?:phut|minutes?|min)$/);
     const [, includes, , first] = minutes ? [, d => d.time <= +minutes[1] && d.role !== 'do-uong'] : SEARCH_KINDS.find(([ask, , not]) => ask.test(text) && !not?.test(raw)) || [];
     if (includes) return Object.assign(query, {words: [], group: {includes, first}});
@@ -1925,7 +1931,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   const otherAccents = (name, accents) => {
     const words = name.split(' '), last = accents.length - 1;
     return accents.some((term, n) => !words.some(word => word === term || (n === last && word.startsWith(term)))
-      && words.some(word => fold(word) === fold(term)));
+      && words.some(word => fold(word) === fold(term) || (n === last && hasAccent(term) && fold(word).startsWith(fold(term)))));
   };
   function rateDish(d, query) {
     if (query.meatless) {
@@ -1943,6 +1949,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     d.keys.forEach((key, index) => {
       if (!key || index && query.accents && query.same) return;
       const rated = rateText(key, query.text, query.words, index === 0 || !query.accents);
+      if (rated && index && query.accents && otherAccents(accented(index === 1 ? d.en : d.aka?.get(key) || key), query.accents)) return;
       if (rated) score = Math.max(score, rated + (query.accents ? index ? -1.5 : 1 : index < 2 ? 1 : 0));
     });
     if (score && query.accents && otherAccents(dishWords(d), query.accents)) score = 0;
@@ -2186,7 +2193,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   // bebi's own recipe for each dish (tools/build_recipes.py), in 128 small files fetched only when a
   // dish is opened. Each amount says whether it is at home (today's choice or the tủ bếp) or to buy;
   // a tapped step is ticked off.
-  const RECIPE_SHARDS = 128, RECIPE_REVISION = 'da42fa69d802', recipeFiles = new Map();
+  const RECIPE_SHARDS = 128, RECIPE_REVISION = '34e0c0b3c432', recipeFiles = new Map();
   const djb2 = s => { let h = 5381; for (const ch of s) h = (Math.imul(h, 33) ^ ch.codePointAt(0)) >>> 0; return h; };
   function loadRecipe(id) {
     const n = djb2(id) % RECIPE_SHARDS;
