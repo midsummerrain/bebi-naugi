@@ -338,7 +338,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   // The names nobody sees at first (English names, other names, who cooked in the clips) arrive once the page is up, or as
   // soon as someone searches or reads in English; a search on screen is then run again.
   let namesFile, namesHere = false;
-  const loadNames = () => namesFile ||= fetch('js/names.json?v=81ea4943').then(r => r.ok ? r.json() : Promise.reject())
+  const loadNames = () => namesFile ||= fetch('js/names.json?v=0d8fe2fd').then(r => r.ok ? r.json() : Promise.reject())
     .then(names => {
       WHO = names.who; namesHere = true;
       const learn = (of, more) => {
@@ -2055,7 +2055,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   // bebi's own recipe for each dish (tools/build_recipes.py), in 128 small files fetched only when a
   // dish is opened. Each amount says whether it is at home (today's choice or the tủ bếp) or to buy;
   // a tapped step is ticked off.
-  const RECIPE_SHARDS = 128, RECIPE_REVISION = 'e99da0043fe6', recipeFiles = new Map();
+  const RECIPE_SHARDS = 128, RECIPE_REVISION = 'dc8cd5ad4c2e', recipeFiles = new Map();
   const djb2 = s => { let h = 5381; for (const ch of s) h = (Math.imul(h, 33) ^ ch.codePointAt(0)) >>> 0; return h; };
   function loadRecipe(id) {
     const n = djb2(id) % RECIPE_SHARDS;
@@ -2116,23 +2116,75 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     }
   }
   function recipeServingCount(r) {
-    const match = r.y.trim().match(/^(\d+)\s+người(?:\s+ăn)?$/i)
+    const match = r.y.trim().match(/^(\d+)\s+(?:người(?:\s+ăn)?|(?:phần|ly|tô|tách|đĩa|dĩa|chén|bát|cốc)(?: ăn| cơm| nhỏ| lớn| cao)?)$/i)
       || (!r.y.trim() && r.ye.trim().match(/^serves\s+(\d+)$/i));
     const count = match ? +match[1] : 0;
     return count > 0 && count <= 12 ? count : 0;
   }
+  // Amounts: a whole number with its fraction or decimals ("1 1/2", "1½", "0,5", "1.200").
+  const AMOUNT = '(?:\\d+ \\d+/\\d+|\\d+(?:[.,]\\d+)?(?:/\\d+|[¼½¾⅓⅔])?|[¼½¾⅓⅔])';
+  const AMOUNTS = new RegExp(AMOUNT, 'g'), RANGE_END = new RegExp(`^\\s*(?:đến|to|[–-])\\s*${AMOUNT}`, 'i'), RANGE_START = new RegExp(`${AMOUNT}\\s*(?:đến|to|[–-])\\s*$`, 'i'),
+    SAME_RANGE = new RegExp(`(?<![\\d/.,]|\\d )(${AMOUNT})\\s*(?:đến|to|[–-])\\s*\\1(?![\\d/,.]| \\d+/)`, 'g');
   const amountFractions = {'¼': .25, '½': .5, '¾': .75, '⅓': 1 / 3, '⅔': 2 / 3};
+  const kitchenFractions = [[0, ''], [1 / 4, '1/4'], [1 / 3, '1/3'], [1 / 2, '1/2'], [2 / 3, '2/3'], [3 / 4, '3/4'], [1, '']];
+  const METRIC = /^(?:g|gr|grams?|ml|cc)(?![\p{L}])/iu, BIG_METRIC = /^(?:kg|lít|l|litres?|liters?)(?![\p{L}])/iu;
+  const MEASURE = /^(?:(?:small|heaping|level|scant|Japanese|rice-cooker|rice|bát|chén|cốc) )*(?:muỗng|thìa|mcf?|cốc|chén|bát|tô|ly|tách|cups?|tbsp|tsp|tablespoons?|teaspoons?|bowls?|glass(?:es)?|gō|dl)(?![\p{L}])/iu;
+  function readAmount(text) {
+    const fraction = amountFractions[text.at(-1)] || 0, body = fraction ? text.slice(0, -1) : text;
+    return fraction + body.split(' ').reduce((sum, part) => {
+      const thousands = lang === 'vi' ? /^\d{1,3}\.\d{3}$/ : /^\d{1,3},\d{3}$/;
+      const [number, divisor = 1] = (thousands.test(part) ? part.replace(/[.,]/, '') : part.replace(',', '.')).split('/');
+      return sum + Number(number) / Number(divisor);
+    }, 0);
+  }
+  function kitchenAmount(value, unit) {
+    const plain = digits => value.toLocaleString(lang === 'vi' ? 'vi-VN' : 'en-US', {maximumFractionDigits: digits, useGrouping: false});
+    if (BIG_METRIC.test(unit)) return plain(2);
+    if (METRIC.test(unit)) return value >= 50 ? String(Math.round(value / 5) * 5) : value >= 10 ? String(Math.round(value)) : plain(1);
+    if (value >= 10) return String(Math.round(value));
+    // Eggs, cloves and roots go to the nearest half, then to whole ones. Spoons and cups keep finer parts.
+    if (value > 7 / 8 && !MEASURE.test(unit)) value = value >= 4 ? Math.round(value) : Math.round(value * 2) / 2;
+    if (value < 3 / 16) return value < 3 / 32 && MEASURE.test(unit) ? '1/16' : '1/8';
+    const whole = Math.floor(value + 1 / 24), rest = value - whole;
+    const [part, text] = kitchenFractions.reduce((best, f) => Math.abs(f[0] - rest) < Math.abs(best[0] - rest) ? f : best);
+    return [whole + (part === 1 ? 1 : 0) || '', text].filter(Boolean).join(' ');
+  }
+  // "1 1/2" reads as "11/2" in a tight font: fractions are drawn small, all in one style.
+  const FRACTION_SIGNS = {'¼': '1/4', '½': '1/2', '¾': '3/4', '⅓': '1/3', '⅔': '2/3', '⅛': '1/8', '⅜': '3/8', '⅝': '5/8', '⅞': '7/8'};
+  const neat = text => esc(text).replace(/(\d)?([¼½¾⅓⅔⅛⅜⅝⅞])/g, (all, whole, sign) => (whole ? whole + ' ' : '') + FRACTION_SIGNS[sign])
+    .replace(/(?:(\d) )?(?<![\d/.,])(\d{1,2}\/(?:16|[234568]))(?![\d/])/g, (all, whole, part) => (whole ? whole + '\u00a0' : '') + `<span class="frac${/[24]$/.test(part) ? '' : ' built'}">${part}</span>`);
   function scaleAmount(text, k) {
     if (k === 1) return text;
-    return text.replace(/^nửa\b/i, '0,5').replace(/^half\b/i, '0.5').replace(/\d+(?:[.,]\d+)?(?:\/\d+|[¼½¾⅓⅔])?|[¼½¾⅓⅔]/g, (amount, start, source) => {
-      // A unit applies to its own number and, in a range, the preceding number.
-      const unit = source.slice(start + amount.length).replace(/^\s*(?:đến|to|[–-])\s*(?:\d+(?:[.,]\d+)?(?:\/\d+|[¼½¾⅓⅔])?|[¼½¾⅓⅔])/i, '').trimStart();
-      if (/^(?:cm|mm|inch(?:es)?|in|phút|minutes?|chút|nhúm|pinch(?:es)?|dash(?:es)?)\b/i.test(unit)) return amount;
-      const fraction = amountFractions[amount.at(-1)];
-      const [number, divisor = 1] = (fraction ? amount.slice(0, -1) : amount).replace(',', '.').split('/');
-      const scaled = (Number(number) / Number(divisor) + (fraction || 0)) * k;
-      return scaled.toLocaleString(lang === 'vi' ? 'vi-VN' : 'en-US', {maximumFractionDigits: 3, useGrouping: false});
-    });
+    const source = text.replace(/^nửa(?=\s)/i, '1/2').replace(/^half(?: an?)?(?=\s)/i, '1/2');
+    const scaled = source.replace(AMOUNTS, (amount, start) => {
+      const before = source.slice(0, start).replace(RANGE_START, ''), unit = source.slice(start + amount.length).replace(RANGE_END, '').trimStart(), value = readAmount(amount);
+      // A length, a time and a pinch stay as they are. So does the size of one piece: "2 miếng, mỗi miếng 170 g", "2 lon 425 g", "2 cans, 425 g each".
+      if (/^(?:cm|mm|ly dày|inch(?:es)?|in|phút|minutes?|chút|nhúm|pinch(?:es)?|dash(?:es)?|lượt|lần|times)(?![\p{L}])|^[×x]\s*\d|^con\/lb/iu.test(unit) || +amount === 180 && /cốc|rice/i.test(source)) return amount;
+      if (/\d|[¼½¾⅓⅔]/.test(before)) {
+        const sized = METRIC.test(unit) || BIG_METRIC.test(unit);
+        if (sized && !/(?:và|and|plus) $/i.test(before) && (/mỗi (?!lượt|lần)[^,(]*$/i.test(before) || /^[\p{L}]+(?:\/| mỗi| each| per )/iu.test(unit))) return amount;
+        // Only the part since the last bracket or plus sign says whether a count stands right before the size.
+        const near = before.split(/[(+]/).pop();
+        const plainSize = /\d|[¼½¾⅓⅔]/.test(near) && !/(?<![\p{L}])(?:và|and|plus|tổng|total|hoặc|or|chia|divided|đến|to|vào|với|in|with|cho|để|for)(?![\p{L}])/iu.test(near) && !/^[\p{L}]+ (?:total|tổng)/iu.test(unit);
+        const total = /khoảng|about|approx/i.test(near), comma = near.includes(',');
+        if (sized && plainSize && (lang === 'vi' ? !comma && !total : comma && !total && /\b(?:can|packet|pack|package|jar|bottle|carton|box)s?,\s*$/i.test(near))) return amount;
+      }
+      return kitchenAmount(value * k, unit);
+    }).replace(SAME_RANGE, '$1');
+    return lang === 'en' ? plural(scaled) : scaled;
+  }
+  // "2 clove" and "1 glasses" read badly after a change of servings.
+  const PLURALS = 'clove stalk sprig slice piece sheet can packet pack package cup head ear stick handful knob block bowl litre liter bulb fillet egg glass mug plate serving portion sandwich bunch leaf loaf ramekin steak wheel set spear cap rib shot strip cube round root wing thigh breast tablespoon teaspoon'.split(' ').map(one => [one, one === 'leaf' ? 'leaves' : one === 'loaf' ? 'loaves' : one + (/(?:s|ch)$/.test(one) ? 'es' : 's')]);
+  function plural(text) {
+    const [, lead, amount, rest] = text.match(new RegExp(`^(\\D*?)(${AMOUNT})(.*)$`)) || [];
+    if (!amount) return text;
+    let done = false;
+    return lead + amount + rest.replace(/^(?: [a-z-]+){1,3}/i, words => words.replace(/[a-z]+/gi, word => {
+      const pair = !done && PLURALS.find(p => p.includes(word));
+      if (!pair) { done ||= /^(?:and|or|to|plus|of|for)$/.test(word); return word; }
+      done = true;
+      return pair[readAmount(amount) > 1 ? 1 : 0];
+    }));
   }
   function renderRecipe(d, r) {
     const box = $('#recipeBox', dishBody);
@@ -2164,15 +2216,15 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
       const j = match(name), swap = fit.substitutes.get(j), skip = fit.omitted.includes(j);
       const mark = j === undefined ? '' : swap?.buy ? 'miss' : (have.all.has(j) && !isAvoidedIngredient(j)) || swap || skip ? 'have' : 'miss';
       const label = swap ? t(swap.buy ? 'rcBuySwap' : 'rcSwap')(ingName(swap.from)) : skip ? t('rcOmit') : mark === 'have' ? t('rcHave') : t('rcMiss');
-      return `<tr><th scope="row">${esc(name)}${mark && (stocked || swap || skip) ? `<span class="rc-mark ${mark}">${esc(label)}</span>` : ''}</th>
-        <td>${esc(amount ? scaleAmount(amount, ratio) : t('rcEnough'))}</td></tr>`;
+      return `<tr><th scope="row">${neat(name)}${mark && (stocked || swap || skip) ? `<span class="rc-mark ${mark}">${esc(label)}</span>` : ''}</th>
+        <td>${neat(amount ? scaleAmount(amount, ratio) : t('rcEnough'))}</td></tr>`;
     };
     const servingButton = (delta, label, symbol, disabled) => `<button type="button" data-rc-people="${delta}" aria-label="${esc(t(label))}"${disabled ? ' disabled' : ''}>${symbol}</button>`;
     const serving = $('[data-rc-yield]', dishBody);
     serving.hidden = !yieldText;
     if (yieldText) serving.innerHTML = `<dt>${esc(t(base ? 'rcServings' : 'rcYield'))}</dt><dd>${base ? `<div class="rc-scale">
-      <output aria-live="polite">${esc(t('rcPeople')(people))}</output>
-      <span>${servingButton(-1, 'rcLess', '−', people <= 1)}${servingButton(1, 'rcMore', '+', people >= 12)}</span></div>` : esc(yieldText)}</dd>`;
+      <output aria-live="polite">${esc(/người/i.test(r.y) ? t('rcPeople')(people) : en ? plural(yieldText.replace(/\d+/, people)) : yieldText.replace(/\d+/, people))}</output>
+      <span>${servingButton(-1, 'rcLess', '−', people <= 1)}${servingButton(1, 'rcMore', '+', people >= 12)}</span></div>` : neat(yieldText)}</dd>`;
     const energy = $('[data-rc-energy]', dishBody);
     if (r.nutrition && energy.hidden) {
       const {kcal, kcal_max: maxKcal, est, per} = r.nutrition;
@@ -2193,11 +2245,11 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
         <div class="rc-step-head"><h4 id="rcSteps">${esc(t('rcSteps'))}</h4>
           <p class="rc-progress" role="status">${esc(t('rcProgress')(done.size, steps.length))}</p></div>
         <ol class="rc-steps" role="list">${steps.map((step, n) => `<li><button type="button" class="rc-step" data-n="${n}" aria-pressed="${done.has(String(n))}">
-          <span class="rc-order" aria-hidden="true">${n + 1}</span><span class="rc-step-text">${esc(step)}</span>
+          <span class="rc-order" aria-hidden="true">${n + 1}</span><span class="rc-step-text">${neat(step)}</span>
           ${timed ? `<span class="rc-step-time">${esc(stepDuration(r.st[n]))}</span>` : ''}<span class="rc-check" aria-hidden="true"></span>
         </button></li>`).join('')}</ol>
       </section>
-      ${tip ? `<aside class="rc-tip" aria-labelledby="rcTip"><h4 id="rcTip">${esc(t('rcTip'))}</h4><p>${esc(tip)}</p></aside>` : ''}`;
+      ${tip ? `<aside class="rc-tip" aria-labelledby="rcTip"><h4 id="rcTip">${esc(t('rcTip'))}</h4><p>${neat(tip)}</p></aside>` : ''}`;
   }
   dishBody.addEventListener('click', e => {
     const step = e.target.closest('.rc-step');

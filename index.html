@@ -1324,7 +1324,7 @@ summary small { font-weight: 400; color: var(--soft); }
 .sheet-head .close { position: absolute; top: 18px; right: var(--side); --bd: var(--line); }
 .sheet-head .sub { grid-column: 2; margin: 0; color: var(--soft); font-size: var(--fs-sm); }
 .plain-head { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
-.sheet-head h2 { font: 700 clamp(1.5rem, 3vw, 2rem)/1.15 var(--display-font); letter-spacing: -.03em; }
+.sheet-head h2 { font: 700 clamp(1.4rem, 3vw, 2rem)/1.15 var(--display-font); letter-spacing: -.03em; overflow-wrap: break-word; }
 .close { display: grid; place-items: center; width: 44px; height: 44px; background: var(--panel); --bd: var(--panel); }
 @media (hover:hover) { .close:hover { background: var(--raised); --bd: var(--raised); } }
 .close .ico { width: 12px; height: 12px; }
@@ -1663,6 +1663,8 @@ summary small { font-weight: 400; color: var(--soft); }
 .rc-amounts th, .rc-amounts td { padding: 8px 12px; vertical-align: top; overflow-wrap: anywhere; }
 .rc-amounts tbody th { width: 62%; font-weight: 500; }
 .rc-amounts td { text-align: right; font-weight: 600; }
+.frac { font-variant-numeric: diagonal-fractions; white-space: nowrap; }
+.frac.built { margin-right: .16em; }
 .rc-amounts td, .rc-step-time { color: var(--accent); font-variant-numeric: tabular-nums; }
 .rc-amounts tbody tr + tr > * { border-top: 1px solid var(--line); }
 .rc-mark { margin-left: 8px; font-size: .75rem; white-space: nowrap; }
@@ -1851,8 +1853,8 @@ html[data-motion=off] *, html[data-motion=off] *::before, html[data-motion=off] 
 [data-scheme=light] .opts { background: var(--over); --bd: var(--line); }
 </style>
   <script defer src="js/sky.js?v=3b225dc3"></script>
-  <script defer src="js/data.js?v=b6899de3"></script>
-  <script defer src="js/app.js?v=edd4ff2d"></script>
+  <script defer src="js/data.js?v=fd181fb8"></script>
+  <script defer src="js/app.js?v=5683c9cb"></script>
 </head>
 <body>
   <svg id="pixelSymbols" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
