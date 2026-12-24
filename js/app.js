@@ -338,7 +338,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   // The names nobody sees at first (English names, other names, who cooked in the clips) arrive once the page is up, or as
   // soon as someone searches or reads in English; a search on screen is then run again.
   let namesFile, namesHere = false;
-  const loadNames = () => namesFile ||= fetch('js/names.json?v=bebff4a2').then(r => r.ok ? r.json() : Promise.reject())
+  const loadNames = () => namesFile ||= fetch('js/names.json?v=518a254a').then(r => r.ok ? r.json() : Promise.reject())
     .then(names => {
       WHO = names.who; namesHere = true;
       const learn = (of, more) => {
@@ -750,7 +750,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   ];
   // Things that only finish a dish (garnish herbs, MSG, fried shallots, toasted sesame, chilli,
   // pepper, colour): when they are not the main thing, the dish can be cooked without them.
-  const OPTIONAL = new Set(['bot-ngot', 'hanh-phi', 'me-vung', 'me-den', 'ngo-ri', 'ngo-gai', 'ngo-tay', 'hanh-la', 'rau-ram', 'rau-om',
+  const OPTIONAL = new Set(['bot-ngot', 'hanh-phi', 'me-vung', 'me-den', 'ngo-ri', 'ngo-gai', 'ngo-tay', 'hanh-la', 'he', 'rau-ram', 'rau-om',
     'hung-que', 'hung-lui', 'thi-la', 'tia-to', 'rau-song', 'la-chanh', 'ot', 'ot-bot', 'ot-kho', 'ot-xanh', 'sa-te', 'tuong-ot', 'tieu',
     'tieu-trang', 'dau-dieu', 'nuoc-mau', 'mau-thuc-pham-do', 'la-nguyet-que', 'dau-phong'].map(id => ING_BY_ID.get(id)?.i).filter(j => j !== undefined));
   const isOptional = j => OPTIONAL.has(j) || (ING[j].parent >= 0 && OPTIONAL.has(ING[j].parent) && !isPrepared(j));
@@ -876,7 +876,9 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
       for (const h of state.have) if (j === h || ING[h].parent === j || ING[j].parent === h || substitutes.get(j)?.from === h) of.set(h, worth);
     }
     const swapped = [...substitutes.keys()].reduce((n, j) => n + (main.has(j) ? 1.2 : .5), 0);
-    return .6 * (d.tier - 1) + .5 * (3 - d.pop) + swapped + .35 * omitted.length
+    // Something to eat with rice or as a meal comes before a snack, a cake, a sweet or a drink.
+    const aside = {'do-uong': 1.2, 'trang-mieng': .9, banh: .9, 'an-vat': .4}[d.role] || 0;
+    return aside + .6 * (d.tier - 1) + .5 * (3 - d.pop) + swapped + .35 * omitted.length
       + missing.reduce((n, j) => n + (main.has(j) ? 1.9 : 1.3), 0) - 1.6 * [...of.values()].reduce((n, w) => n + w, 0);
   }
   const byTonight = (a, b) => favoriteFirst(a, b) || (a.d.time > 180) - (b.d.time > 180)
@@ -2209,7 +2211,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   // bebi's own recipe for each dish (tools/build_recipes.py), in 128 small files fetched only when a
   // dish is opened. Each amount says whether it is at home (today's choice or the tủ bếp) or to buy;
   // a tapped step is ticked off.
-  const RECIPE_SHARDS = 128, RECIPE_REVISION = '7a67d5610a6b', recipeFiles = new Map();
+  const RECIPE_SHARDS = 128, RECIPE_REVISION = 'f5253e7aed2b', recipeFiles = new Map();
   const djb2 = s => { let h = 5381; for (const ch of s) h = (Math.imul(h, 33) ^ ch.codePointAt(0)) >>> 0; return h; };
   function loadRecipe(id) {
     const n = djb2(id) % RECIPE_SHARDS;
