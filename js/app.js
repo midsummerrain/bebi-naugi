@@ -745,6 +745,12 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     ['thit-xong-khoi', 'ba-chi-muoi-pancetta', 'close', 'Pancetta có vị mặn và ít mùi khói hơn. Áp chảo cho mỡ trong rồi mới nêm thêm.', 'Pancetta is salty and generally less smoky. Render the fat and taste before adding salt.'],
     ['ba-chi-muoi-pancetta', 'thit-xong-khoi', 'close', 'Dùng bacon lát dày, cắt theo cỡ trong công thức. Bacon xông khói sẽ làm món thơm mùi khói hơn.', 'Use thick-cut bacon and cut it to the size specified. Smoked bacon will give the dish a smokier flavor.'],
     ['hat-nem', 'muoi', 'close', 'Nêm muối và một chút đường thay hạt nêm.', 'Season with salt and a pinch of sugar in place of stock powder.'],
+    ['hat-nem-chay', 'muoi', 'close', 'Nêm muối và một chút đường thay hạt nêm chay.', 'Season with salt and a pinch of sugar in place of vegan stock powder.'],
+    ['bot-canh', 'muoi', 'close', 'Nêm muối và một chút đường, bớt lượng một chút vì muối mặn hơn.', 'Season with salt and a pinch of sugar; use a little less because plain salt is saltier.'],
+    ['dau-hao-chay-nam', 'nuoc-tuong', 'close', 'Nước tương thêm chút đường, nêm từ từ vì nước tương mặn hơn.', 'Soy sauce with a little sugar; add it gradually because it is saltier.'],
+    ['nuoc-mam-chay', 'nuoc-tuong', 'close', 'Nước tương pha loãng với chút nước, thêm muối cho vừa.', 'Soy sauce thinned with a little water, with salt to taste.'],
+    ['hanh-boa-ro', 'hanh-tim', 'close', 'Hành tím phi thơm như boa rô, dùng khoảng 2 củ thay 1 cây.', 'Shallots fry up just as fragrant; use about 2 for 1 leek.'],
+    ['hanh-boa-ro', 'hanh-tay', 'close', 'Hành tây ngọt hơn boa rô, thái mỏng và dùng ít hơn một chút.', 'Onion is sweeter than leek; slice it thinly and use a little less.'],
     ['ot', 'tuong-ot', 'close', 'Tương ớt cho vị cay và hơi ngọt, bớt đường trong món.', 'Chilli sauce adds heat and a little sweetness; use less sugar.'],
     ['ot', 'sa-te', 'close', 'Sa tế cay và có mùi sả, tỏi phi, cho ít một.', 'Sa tế is hot with lemongrass and fried garlic; add a little at a time.'],
   ];
@@ -839,8 +845,11 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     for (const need of needs) {
       const avoided = isAvoidedIngredient(need);
       if (!avoided && have.all.has(need)) continue;
-      const options = swapOptions(need, main.has(need)).filter(x => !used.has(x.from) && !isAvoidedIngredient(x.from)
-        && !needs.some(j => j !== need && have.all.has(j) && ingredientMatches(j, x.from)));
+      // A stand-in the dish already uses can't be used twice, except a pantry basic for a seasoning
+      // (a little more salt for the stock powder).
+      const seasoning = !main.has(need) && ING[need].group === 'gia-vi';
+      const options = swapOptions(need, main.has(need)).filter(x => !isAvoidedIngredient(x.from) && (seasoning && ING[x.from].staple
+        || !used.has(x.from) && !needs.some(j => j !== need && have.all.has(j) && ingredientMatches(j, x.from))));
       // Name what the cook picked (tôm thẻ) before the generic item it implies (tôm).
       const owned = options.find(x => have.selected.has(x.from)) || options.find(x => have.all.has(x.from));
       if (owned) { substitutes.set(need, owned); used.add(owned.from); continue; }
@@ -2214,7 +2223,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   // bebi's own recipe for each dish (tools/build_recipes.py), in 128 small files fetched only when a
   // dish is opened. Each amount says whether it is at home (today's choice or the tủ bếp) or to buy;
   // a tapped step is ticked off.
-  const RECIPE_SHARDS = 128, RECIPE_REVISION = '4d29314bfd21', recipeFiles = new Map();
+  const RECIPE_SHARDS = 128, RECIPE_REVISION = '15cd989962e0', recipeFiles = new Map();
   const djb2 = s => { let h = 5381; for (const ch of s) h = (Math.imul(h, 33) ^ ch.codePointAt(0)) >>> 0; return h; };
   function loadRecipe(id) {
     const n = djb2(id) % RECIPE_SHARDS;
