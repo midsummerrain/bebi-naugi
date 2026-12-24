@@ -338,7 +338,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   // The names nobody sees at first (English names, other names, who cooked in the clips) arrive once the page is up, or as
   // soon as someone searches or reads in English; a search on screen is then run again.
   let namesFile, namesHere = false;
-  const loadNames = () => namesFile ||= fetch('js/names.json?v=0d8fe2fd').then(r => r.ok ? r.json() : Promise.reject())
+  const loadNames = () => namesFile ||= fetch('js/names.json?v=08ddf9a0').then(r => r.ok ? r.json() : Promise.reject())
     .then(names => {
       WHO = names.who; namesHere = true;
       const learn = (of, more) => {
@@ -1799,51 +1799,176 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   const search = $('#ingSearch'), sugBox = $('#suggestions');
   const searchButton = $('#searchForm button[type="submit"]');
   let sugItems = [], sugActive = -1, typing = 0;
+  // Words that name one thing: a search in any of them finds dishes named in the others. The second list is for typing
+  // without accents and for the unaccented other names, so it leaves out words that could mean something else there.
+  const SAME_WORDS = [
+    ['heo', 'lợn(?! cợn)|heo', 'heo|(?<=(?:thit|suon|long|tai|chan|gan|cha|gio|luoi) )lon|lon(?= quay)'],
+    ['chien', 'chiên|rán', 'chien|(?<=(?:ca|ga|nem|trung|dau|thit|com|banh|chung|muc|tom|khoai) )ran'],
+    ['dauhu', '(?:đậu|tàu) (?:hũ|hủ|phụ|khuôn)(?! ky| ki)', '(?:dau|tau) (?:hu|phu|khuon)(?! ky| ki)|tofu'],
+    ['quakhom', 'khóm|(?<!lá )dứa|(?<=(?:trái|quả|mứt|nhân|kho|với|xào|nấu|nước ép|sinh tố|ép|chiên) )thơm(?! lừng| ngon| phức| gừng)|thơm(?= xào| lắc| kho| chua| cà)|^thơm$', 'khom|pineapple|trai thom|mut thom'],
+    ['hatbap', 'ngô|bắp(?! cải| bò| chuối| heo| giò| hoa| trâu| bê| lợn)', 'bap(?! cai| bo| chuoi| heo| gio| hoa| trau| be)|corn'],
+    ['daulac', 'lạc|đậu ph[ộụ]ng', 'dau phong|peanuts?'],
+    ['hatme', 'vừng|mè(?! xửng)', 'muoi vung|muoi me|sesame'],
+    ['goinom', 'nộm|gỏi', 'nom'],
+    ['chagio', 'chả giò|nem rán|chả nem|chả ram', 'cha gio|nem ran|cha nem|cha ram'],
+    ['nammeo', 'mộc nhĩ|nấm (?:mèo|tai mèo)', 'moc nhi|nam meo'],
+    ['xidau', 'xì dầu|nước tương', 'xi dau|nuoc tuong|soy sauce'],
+    ['ngheu', 'nghêu|ngao', 'ngheu|ngao'], ['bachi', 'ba (?:chỉ|rọi)', 'ba (?:chi|roi)|pork belly'], ['bam', 'bằm|băm', 'bam'],
+    ['sot', 'sốt|xốt', 'sot|xot'], ['suplo', 'súp lơ|bông cải', 'sup lo|bong cai'], ['khoqua', 'khổ qua|mướp đắng', 'kho qua|muop dang|bitter melon'],
+    ['caloc', 'cá (?:lóc|quả)(?! hồi)', 'ca loc'], ['cudau', 'củ (?:sắn|đậu)', 'cu (?:san|dau)|jicama'], ['khoaimi', 'khoai mì|củ mì', 'khoai mi|cassava'],
+    ['hotvit', '(?:hột|trứng) vịt', '(?:hot|trung) vit'], ['phomai', 'ph[ôo] ?mai|pho ?mát|pho ?mat', 'pho ?mai|pho ?mat|cheese'],
+    ['suachua', 'sữa chua|da ua|yaourt|yogurt', 'sua chua|da ua|yaourt|yogurt'], ['socola', 'sô ?cô ?la|sôcôla|socola|chocolate', 'so co la|socola|chocolate'],
+    ['bittet', '(?:bò )?bít ?tết|beef ?steak|steak', '(?:bo )?bit ?tet|beef ?steak|steak'], ['mocktail', 'cocktail|mocktail', 'cocktail|mocktail'],
+    ['flan', '(?:bánh )?flan|(?:kem )?caramen', '(?:banh )?flan|(?:kem )?caramen'], ['changio', '(?:chân|móng) giò|giò heo|chân heo', '(?:chan|mong) gio|gio heo|chan heo'],
+    ['kimchi', 'kim ?chi', 'kim ?chi'], ['kimbap', '[kg]imbap|cơm cuộn(?: rong biển)?', '[kg]imbap|com cuon(?: rong bien)?'],
+    ['tokbokki', 't?teokbokki|t[oô]p?o?k?bokki|bánh gạo cay', 't?teokbokki|top?o?k?bokki|topokki|banh gao cay'], ['trungcut', 'trứng (?:chim )?cút', 'trung (?:chim )?cut|quail eggs?'],
+    ['tauxi', '(?:tàu|đậu) x[ìị]', '(?:tau|dau) xi'], ['jambon', '(?:giăm|dăm) ?bông|jambon|thịt nguội', '(?:giam|dam) ?bong|jambon|thit nguoi'],
+    ['xaxiu', 'x[áa] x[íi]u|char ?siu', 'xa xiu|char ?siu'], ['dauque', 'đậu (?:que|cô ve|ve)', 'dau (?:que|co ve|ve)|green beans?'], ['tano', 'tần ô|cải cúc', 'tan o|cai cuc'],
+    ['burger', '(?:ham)?burger|hăm ?bơ ?gơ', '(?:ham)?burger'], ['cari', 'cà ?ri|cary|curry', 'ca ?ri|cary|curry'], ['hutieu', 'hủ t(?:iếu|íu|iu)', 'hu t(?:ieu|iu)'],
+    ['caphe', 'cà ?(?:phê|fê)|cafe|café|coffee', 'ca ?(?:phe|fe)|cafe|coffee'], ['sinhto', 'sinh tố|smoothie', 'sinh to|smoothie'], ['dimsum', 'dim ?sum|điểm (?:sấm|tâm)', 'dim ?sum'],
+    ['ngori', 'ngò rí|rau mùi', 'ngo ri|rau mui|cilantro'], ['ngotay', 'ngò tây|mùi tây', 'ngo tay|mui tay|parsley'], ['toitay', '(?:hành )?boa ?rô|tỏi tây', '(?:hanh )?boa ?ro|toi tay'],
+    ['mygoi', 'mì (?:gói|tôm|ăn liền)', 'mi (?:goi|tom|an lien)|instant noodles?'], ['khotrung', 'thịt kho (?:tàu|trứng|hột vịt|nước dừa)', 'thit kho (?:tau|trung|hot vit|nuoc dua)'],
+    ['susi', 'sushi|su ?shi', 'su ?shi'], ['pizza', 'pizza|pi ?da|bánh pi ?za', 'pi(?:zz?|d)a'], ['xucxich', 'xúc xích|sausage', 'xuc xich|sausages?'],
+    ['cahoi', 'cá hồi|salmon', 'ca hoi|salmon'], ['bido', 'bí (?:đỏ|ngô|rợ)', 'bi (?:do|ngo|ro)|pumpkin'], ['baotu', 'bao tử|dạ dày', 'bao tu|da day'], ['cailon', 'cật|bầu dục', 'cat heo|bau duc'],
+    ['chanvit', 'cải bó xôi|rau chân vịt|rau bina', 'cai bo xoi|rau chan vit|spinach'], ['traicay', 'trái cây|hoa quả', 'trai cay|hoa qua'], ['bongot', 'ớt chuông', 'ot chuong|bell peppers?'],
+  ];
+  const oneWord = which => {
+    const parts = SAME_WORDS.map(words => `(${words[which]})`), any = new RegExp(`(?<![\\p{L}\\p{N}])(?:${parts.join('|')})(?![\\p{L}\\p{N}])`, 'gu');
+    return text => text.replace(any, (all, ...groups) => SAME_WORDS[groups.findIndex(g => g !== undefined)]?.[0] ?? all);
+  };
+  let sameWords, sameWordsPlain;
+  // Lower case with its accents, the tone mark always on the same letter ("hoà", "hòa"), "mỳ" as "mì".
+  const TONE_PLACES = [['oà', 'òa'], ['oá', 'óa'], ['oả', 'ỏa'], ['oã', 'õa'], ['oạ', 'ọa'], ['oè', 'òe'], ['oé', 'óe'], ['oẻ', 'ỏe'], ['oẹ', 'ọe'], ['uỳ', 'ùy'], ['uý', 'úy'], ['uỷ', 'ủy'], ['uỵ', 'ụy']];
+  const accented = value => TONE_PLACES.reduce((text, [from, to]) => text.replaceAll(from, to), String(value || '').normalize('NFC').toLowerCase())
+    .replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/(?<!\p{L})mỳ(?!\p{L})/gu, 'mì');
+  const nameHas = (d, rx) => rx.test(d.vi.normalize('NFC')) || rx.test(d.en);
+  const anyRole = (...roles) => d => roles.includes(d.role);
+  const mealUnder = kcal => d => !['do-uong', 'trang-mieng', 'banh', 'an-vat'].includes(d.role) && CARD_DATA[d.i]?.[2] > 0 && CARD_DATA[d.i][2] <= kcal;
+  const BREAKFAST = /^(?:phở|bún|bánh mì|xôi|cháo|hủ tiếu|mì quảng|mì hoành thánh|bánh (?:cuốn|canh|ướt|bao|giò|pancake|waffle|bèo)|miến gà|cơm tấm|bò né|sandwich|pancake|granola|yến mạch|trứng (?:ốp|khuấy|chần|cuộn))|ăn sáng|bữa sáng|ốp la|omelet/i;
+  const WITH_BEER = /nướng|rang muối|rang me|sa tế|xào lăn|hấp (?:bia|sả|thái)|chân gà|cánh gà|khô (?:bò|mực|gà|cá|nai|heo)|nem (?:chua|lụi|nướng)|lòng|phá lấu|(?:^|\s)(?:ốc|sò|nghêu|ngao|mực|ếch|tai heo|sụn|gỏi|nộm)(?:\s|$)|xiên|cháy tỏi|tái chanh|bóp thấu|chiên (?:giòn|mắm|nước mắm|bơ)/i;
+  const FOR_TET = /^(?:bánh (?:chưng|tét|tổ|thuẫn|in|phồng|dày)|thịt (?:đông|kho trứng|ngâm)|canh (?:măng|bóng|khổ qua|miến)|măng|dưa (?:món|hành|giá|kiệu)|củ kiệu|kiệu|chả (?:lụa|quế|giò|bò)|giò|mứt|xôi gấc|nem (?:rán|chua)|gà luộc|tai heo ngâm|lạp xưởng|kẹo (?:đậu phộng|mè|thèo|dồi)|khổ qua (?:nhồi|dồn|hầm)|tôm khô|cá kho làng)|củ kiệu|ngày tết/i;
+  const FOR_XMAS = /noel|giáng sinh|gingerbread|bánh gừng|khúc cây|eggnog|gà tây nướng|roast turkey|stollen|panettone|fruitcake|christmas|yule/i;
+  // Searches that ask for a kind of meal, not a name.
+  const SEARCH_KINDS = [
+    [/^(?:(?:mon|do) )?(?:an )?chay$|^vegan$|^vegetarian$/, d => d.chay, /ch[ảáạ]y/, /(?<!\p{L})chay(?!\p{L})/iu],
+    [/^(?:mon |do )?an vat$|^snacks?$/, anyRole('an-vat')],
+    [/^(?:(?:mon|do)(?: an)? )?nhau$|^moi (?:nhau|bia)$/, d => ['man', 'an-vat', 'goi'].includes(d.role) && WITH_BEER.test(d.vi)],
+    [/^(?:mon )?(?:an|bua) sang$|^breakfast$/, d => d.role !== 'do-uong' && d.role !== 'trang-mieng' && nameHas(d, BREAKFAST)],
+    [/^(?:do|thuc|nuoc) uong$|^(?:nuoc )?giai khat$|^drinks?$/, anyRole('do-uong')],
+    [/^(?:mon |do )?(?:trang mieng|ngot)$|^desserts?$/, isDessert],
+    [/^(?:(?:mon|do|ngay|mam|co|an|com) )*tet$/, d => d.cuisine === 'viet' && FOR_TET.test(d.vi), /tét/],
+    [/^(?:mon |tiec )?(?:noel|giang sinh|christmas)$/, d => nameHas(d, FOR_XMAS)],
+    [/^(?:mon )?(?:it calo(?:ries)?|it kcal|giam can|an kieng|it beo|healthy|eat clean|diet)$/, mealUnder(350)],
+    [/^(?:mon )?(?:nau |an )?nhanh(?: gon)?$|^quick$/, d => d.time <= 20 && d.role !== 'do-uong'],
+    [/^(?:mon )?viet(?: nam)?$|^vietnamese$/, d => d.cuisine === 'viet'], [/^(?:mon|do) han(?: quoc)?$|^korean$/, d => d.cuisine === 'han'],
+    [/^(?:mon|do) nhat(?: ban)?$|^japanese$/, d => d.cuisine === 'nhat'], [/^(?:mon|do) (?:trung(?: quoc| hoa)?|hoa|tau)$|^chinese$/, d => d.cuisine === 'trung'],
+    [/^(?:mon|do) thai(?: lan)?$|^thai$/, d => d.cuisine === 'thai'], [/^(?:mon|do) an do$|^indian$/, d => d.cuisine === 'an-do'],
+    [/^(?:mon|do) (?:au|tay|au my)$/, d => d.cuisine === 'au-my'],
+    [/^(?:mon|do) y$|^italian$/, d => isPasta(d) || nameHas(d, /(?<!\p{L})Ý(?!\p{L})|italian|pizza|risotto|lasagna|gnocchi|tiramisu|minestrone|focaccia/iu)],
+    [/^(?:mon|do) phap$|^french$/, d => nameHas(d, /(?<!\p{L})Pháp(?!\p{L})|french(?! fries)|croissant|quiche|ratatouille|bourguignon|gratin|crème|crêpe/iu)],
+    [/^(?:mon|do) (?:mexico|me)$|^mexican$/, d => nameHas(d, /mexico|mexican|taco|burrito|quesadilla|enchilada|nachos|guacamole|fajita/iu)],
+  ];
+  const DISH_WORDS = [], DISH_SAME = [];  // the accented name; the name and other names in SAME_WORDS tokens
+  const asSame = text => (sameWords ||= oneWord(1))(text), asSamePlain = text => (sameWordsPlain ||= oneWord(2))(text);
+  const hasAccent = word => fold(word) !== word;
   function dishQuery(value) {
-    const label = value.trim(), text = fold(label);
+    const label = value.trim(), raw = accented(label);
+    let text = fold(raw);
     if (text.length < 2) return null;
-    const normalized = label.normalize('NFC');
-    if (/^cốm(?:\s|$)/iu.test(normalized)) {
-      return {label, text, words: text.split(' '), group: {includes: d => /\bcốm\b/iu.test(d.vi)}};
+    if (dishQuery.last?.label === label && dishQuery.last.names === namesHere) return dishQuery.last;
+    const query = {label, raw, text, names: namesHere, words: text.split(' ')};
+    dishQuery.last = query;
+    if (/^cốm(?:\s|$)/iu.test(raw)) return {...query, group: {includes: d => /\bcốm\b/iu.test(d.vi)}};
+    const minutes = text.match(/^(?:mon )?(?:nau )?(\d{1,3}) (?:phut|minutes?|min)$/);
+    const [, includes, , first] = minutes ? [, d => d.time <= +minutes[1] && d.role !== 'do-uong'] : SEARCH_KINDS.find(([ask, , not]) => ask.test(text) && !not?.test(raw)) || [];
+    if (includes) return Object.assign(query, {words: [], group: {includes, first}});
+    // "món kho", "đồ nướng": the first word says nothing.
+    if (/^(?:mon|do) \p{L}{3,}/u.test(text) && !/^đô|^đo|^đỗ|^độ/u.test(raw)) { query.raw = raw.replace(/^\S+ /, ''); text = query.text = text.replace(/^\S+ /, ''); query.words = text.split(' '); }
+    // "lẩu chay", "cơm chiên chay": meatless dishes of that kind, whether or not the name says so.
+    if (/(?:^| )chay$/.test(query.raw) && query.words.length > 1) {
+      const rest = dishQuery(query.raw.replace(/ chay$/, ''));
+      if (rest) query.meatless = rest;
+      dishQuery.last = query;
     }
-    const startsWithSkillet = /^chảo(?:\s|$)/iu.test(normalized);
-    for (const group of DISH_SEARCH_GROUPS) {
+    const startsWithSkillet = /^chảo(?:\s|$)/u.test(query.raw);
+    for (const group of query.meatless ? [] : DISH_SEARCH_GROUPS) {
       const name = group.names.find(name => text === name || text.startsWith(name + ' '));
       if (name) {
-        if (name === 'chao' && startsWithSkillet) continue;
+        if (name === 'chao' && startsWithSkillet || name === 'pho' && /^pho ?(?:mai|mat)|^pho(?=mai|mat)/.test(text) || group.not?.test(query.raw)) continue;
         const remainder = text.slice(name.length).trim();
-        const skilletPrefix = name === 'chao' && remainder !== '' && /^chao\s/i.test(label);
-        return {label, text, words: remainder ? remainder.split(' ') : [], group, skilletPrefix};
+        Object.assign(query, {words: remainder ? remainder.split(' ') : [], group, skilletPrefix: name === 'chao' && remainder !== '' && /^chao\s/i.test(label)});
+        break;
       }
     }
-    return {label, text, words: text.split(' ')};
+    const same = hasAccent(query.raw) ? asSame(query.raw) : asSamePlain(query.text);
+    if (same !== query.raw || SAME_WORDS.some(([token]) => ` ${same} `.includes(` ${token} `))) { query.same = fold(same); query.sameWords = query.same.split(' '); }
+    if (hasAccent(raw)) { query.accents = query.raw.split(' '); query.sameAccents = same.split(' '); }
+    // The accents typed must agree with the name, unless nothing at all is found that way.
+    if (query.accents && !DISH.some(d => rateDish(d, query))) query.accents = query.sameAccents = null;
+    return query;
   }
-  function dishSearchScore(d, query) {
+  const rateText = (key, text, words, open) => {
+    if (!words.every(term => key.includes(term))) return 0;
+    if (key === text) return 8;
+    if (key.startsWith(text + ' ')) return 6;
+    if (` ${key} `.includes(` ${text} `)) return 4;
+    const has = key.split(' ');
+    return words.every((term, n) => has.some(word => word === term || (open && n === words.length - 1 && term.length >= 3 && word.startsWith(term)))) ? 2 : 0;
+  };
+  // "dứa" is not "dưa": a name with the same letters under other accents does not count.
+  const otherAccents = (name, accents) => {
+    const words = name.split(' '), last = accents.length - 1;
+    return accents.some((term, n) => !words.some(word => word === term || (n === last && word.startsWith(term)))
+      && words.some(word => fold(word) === fold(term)));
+  };
+  function rateDish(d, query) {
+    if (query.meatless) {
+      const whole = rateDish(d, {...query, meatless: null, group: null}), part = d.chay ? rateDish(d, query.meatless) : 0;
+      return Math.max(whole > 3 ? whole : 0, part && part / 2);
+    }
     if (query.group && !query.group.includes(d, query)) {
       // Unaccented "chao" can be porridge (cháo) or a skillet (chảo).
       // An unaccented title prefix can find a skillet while the bare word still opens porridge.
       if (!query.skilletPrefix || !/^chảo\s/iu.test(d.vi) ||
         (d.keys[0] !== query.text && !d.keys[0].startsWith(query.text + ' '))) return 0;
     }
-    if (!query.words.length) return 1;
+    if (!query.words.length) return query.group?.first?.test(d.vi) ? 2 : 1;
     let score = 0;
     d.keys.forEach((key, index) => {
-      if (!key) return;
-      const title = index < 2 ? 1 : 0;
-      if (key === query.text) score = Math.max(score, 8 + title);
-      else if (key.startsWith(query.text + ' ')) score = Math.max(score, 6 + title);
-      else if ((' ' + key + ' ').includes(' ' + query.text + ' ')) score = Math.max(score, 4 + title);
-      else {
-        const words = key.split(' ');
-        if (query.words.every((term, n) => words.some(word => word === term ||
-          (n === query.words.length - 1 && term.length >= 3 && word.startsWith(term))))) score = Math.max(score, 2 + title);
-      }
+      if (!key || index && query.accents && query.same) return;
+      const rated = rateText(key, query.text, query.words, index === 0 || !query.accents);
+      if (rated) score = Math.max(score, rated + (query.accents ? index ? -1.5 : 1 : index < 2 ? 1 : 0));
+    });
+    if (score && query.accents && otherAccents(dishWords(d), query.accents)) score = 0;
+    if (query.same) sameKeys(d).forEach((key, index) => {
+      const rated = key && rateText(key, query.same, query.sameWords, false);
+      if (rated && !(index === 0 && query.sameAccents && otherAccents(asSame(dishWords(d)), query.sameAccents))) score = Math.max(score, rated + (index < 2 ? .5 : -1.5));
     });
     return score;
   }
+  const dishWords = d => DISH_WORDS[d.i] ??= accented(d.vi);
+  function sameKeys(d) {
+    const known = DISH_SAME[d.i];
+    if (known?.names === namesHere) return known.keys;
+    const [, ...others] = d.keys, keys = [known ? known.keys[0] : fold(asSame(dishWords(d))), ...(others.length ? asSamePlain(others.join('|')).split('|') : [])];
+    DISH_SAME[d.i] = {names: namesHere, keys};
+    return keys;
+  }
+  // Worked out ahead in quiet moments, a few hundred dishes at a time.
+  function warmSearch(from = 0) {
+    (window.requestIdleCallback || setTimeout)(() => {
+      DISH.slice(from, from + 200).forEach(sameKeys);
+      if (from + 200 < DISH.length) warmSearch(from + 200);
+    });
+  }
+  // Every dish is rated once for a search, and again when the other names have arrived.
+  function dishSearchScore(d, query) {
+    if (!query.rated || query.ratedNames !== namesHere) { query.rated = DISH.map(dish => rateDish(dish, query)); query.ratedNames = namesHere; }
+    return query.rated[d.i];
+  }
   function searchAsIngredient(q, dishSearch) {
     if (!q || dishSearch?.group) return;
-    return findIngredients(q).find(j => ING[j].keys.includes(q));
+    return findIngredients(q, false, 8, dishSearch?.raw).find(j => ING[j].keys.includes(q));
   }
   function updateSearchButton() {
     const q = fold(search.value);
@@ -1870,10 +1995,10 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     state.shown = PAGE;
     renderResults(); renderCounts();
   }
-  function findIngredients(q, withStaples = false, limit = 8) {
-    const out = [];
+  function findIngredients(q, withStaples = false, limit = 8, raw = '') {
+    const out = [], accents = raw && hasAccent(raw) && fold(raw) === q ? raw.split(' ') : null;
     for (const g of ING) {
-      if (g.staple && !withStaples) continue;
+      if (g.staple && !withStaples || accents && otherAccents(accented(g.vi), accents)) continue;
       let best = 0;
       g.keys.forEach((k, n) => {
         if (!k) return;
@@ -1901,7 +2026,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   function renderSuggestions() {
     const q = fold(search.value);
     if (!q) { closeSuggestions(); return; }
-    const dishes = findDishes(dishQuery(search.value)), ings = findIngredients(q, false, dishes.length ? 4 : 8);
+    const dishes = findDishes(dishQuery(search.value)), ings = findIngredients(q, false, dishes.length ? 4 : 8, accented(search.value));
     sugItems = [...ings.map(j => ({type: 'ing', j})), ...dishes.map(d => ({type: 'dish', d}))];
     sugActive = -1;
     sugBox.innerHTML = sugItems.map((s, n) => s.type === 'ing'
@@ -1937,7 +2062,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     if (document.activeElement === search && search.value) renderSuggestions();
     if (document.activeElement === tuSearch && tuSearch.value) renderTuSuggestions();
   });
-  search.addEventListener('focus', namesIn, {once: true});
+  search.addEventListener('focus', () => Promise.resolve(namesIn()).then(() => warmSearch()), {once: true});
   if (document.readyState === 'complete') setTimeout(namesIn, 1500); else addEventListener('load', () => setTimeout(namesIn, 1500), {once: true});
   search.addEventListener('input', searchChanged);
   search.addEventListener('compositionend', searchChanged);
@@ -2055,7 +2180,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   // bebi's own recipe for each dish (tools/build_recipes.py), in 128 small files fetched only when a
   // dish is opened. Each amount says whether it is at home (today's choice or the tủ bếp) or to buy;
   // a tapped step is ticked off.
-  const RECIPE_SHARDS = 128, RECIPE_REVISION = 'dc8cd5ad4c2e', recipeFiles = new Map();
+  const RECIPE_SHARDS = 128, RECIPE_REVISION = '06209595ac63', recipeFiles = new Map();
   const djb2 = s => { let h = 5381; for (const ch of s) h = (Math.imul(h, 33) ^ ch.codePointAt(0)) >>> 0; return h; };
   function loadRecipe(id) {
     const n = djb2(id) % RECIPE_SHARDS;
