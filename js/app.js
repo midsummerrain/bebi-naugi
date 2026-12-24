@@ -338,7 +338,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   // The names nobody sees at first (English names, other names, who cooked in the clips) arrive once the page is up, or as
   // soon as someone searches or reads in English; a search on screen is then run again.
   let namesFile, namesHere = false;
-  const loadNames = () => namesFile ||= fetch('js/names.json?v=e18ba8a5').then(r => r.ok ? r.json() : Promise.reject())
+  const loadNames = () => namesFile ||= fetch('js/names.json?v=fafd8774').then(r => r.ok ? r.json() : Promise.reject())
     .then(names => {
       WHO = names.who; namesHere = true;
       const learn = (of, more) => {
@@ -426,7 +426,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     {names: ['ramen', 'ramyeon'], includes: isRamen},
     {names: ['lau', 'hotpot'], includes: d => d.role === 'lau'},
     {names: ['pho'], includes: d => /(^|[\s(])phở(?=[\s),]|$)/iu.test(d.vi.normalize('NFC'))},
-    {names: ['bun'], includes: d => /(^|[\s(])bún(?=[\s),]|$)/iu.test(d.vi.normalize('NFC'))},
+    {names: ['bun'], not: /^b[uú]n t[aà]u(?!\p{L})/u, includes: d => /(^|[\s(])bún(?=[\s),]|$)/iu.test(d.vi.normalize('NFC'))},
   ];
   const CUISINES = {viet: ['Việt', 'Vietnamese'], han: ['Hàn', 'Korean'], nhat: ['Nhật', 'Japanese'], trung: ['Trung', 'Chinese'],
     thai: ['Thái', 'Thai'], 'dong-nam-a': ['Đông Nam Á', 'Southeast Asian'], 'an-do': ['Ấn Độ, Nam Á', 'South Asian'],
@@ -1812,6 +1812,8 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     ['hatme', 'vừng|mè(?! xửng)', 'muoi vung|muoi me|sesame'],
     ['goinom', 'nộm|gỏi', 'nom'],
     ['chagio', 'chả giò|nem rán|chả nem|chả ram', 'cha gio|nem ran|cha nem|cha ram'],
+    ['gochujang', 'gochujang|tương ớt hàn(?: quốc)?', 'gochujang|tuong ot han(?: quoc)?'], ['gochugaru', 'gochugaru|ớt bột hàn(?: quốc)?', 'gochugaru|ot bot han(?: quoc)?'], ['doenjang', 'doenjang|tương đậu hàn(?: quốc)?', 'doenjang|tuong dau han(?: quoc)?'],
+    ['lamehan', 'lá (?:mè|vừng|tía tô) hàn(?: quốc)?|kkaennip', 'la (?:me|vung|tia to) han(?: quoc)?|kkaennip'], ['cumin', 'thì là ai cập|cumin', 'thi la ai cap|cumin'], ['saffron', '(?:nhụy )?(?:hoa )?nghệ tây|saffron', '(?:nhuy )?(?:hoa )?nghe tay|saffron'], ['mien', 'miến|bún tàu', 'bun tau|glass noodles?'],
     ['daudo', '(?:đậu|đỗ) đỏ', '(?:dau|do) do|red beans?|azuki'],
     ['dongco', 'nấm (?:hương|đông cô)|đông cô', 'nam (?:huong|dong co)|shiitake'], ['dauden', '(?:đậu|đỗ) đen', '(?:dau|do) den|black beans?'], ['dauxanh', '(?:đậu|đỗ) xanh', '(?:dau|do) xanh|mung beans?'],
     ['nammeo', 'mộc nhĩ|nấm (?:mèo|tai mèo)', 'moc nhi|nam meo'],
@@ -2184,7 +2186,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   // bebi's own recipe for each dish (tools/build_recipes.py), in 128 small files fetched only when a
   // dish is opened. Each amount says whether it is at home (today's choice or the tủ bếp) or to buy;
   // a tapped step is ticked off.
-  const RECIPE_SHARDS = 128, RECIPE_REVISION = '920b53a9de19', recipeFiles = new Map();
+  const RECIPE_SHARDS = 128, RECIPE_REVISION = 'da42fa69d802', recipeFiles = new Map();
   const djb2 = s => { let h = 5381; for (const ch of s) h = (Math.imul(h, 33) ^ ch.codePointAt(0)) >>> 0; return h; };
   function loadRecipe(id) {
     const n = djb2(id) % RECIPE_SHARDS;
