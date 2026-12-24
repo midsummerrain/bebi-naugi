@@ -393,8 +393,8 @@ window.NAU_THEME = (() => {
     <div class="lang" role="group" aria-label="Ngôn ngữ / Language"><button type="button" id="vi" aria-pressed="true">VI</button><button type="button" id="en" aria-pressed="false">EN</button></div>
   </header>
   <h1><span lang="vi">Nguồn</span><span lang="en">Sources</span></h1>
-  <p lang="vi">7.110 món, 7.110 món có video của 3.134 người nấu. Video thuộc về người đăng.</p>
-  <p lang="en">7,110 dishes, 7,110 with videos by 3,134 cooks. Videos belong to their creators.</p>
+  <p lang="vi">7.124 món, 7.124 món có video của 3.142 người nấu. Video thuộc về người đăng.</p>
+  <p lang="en">7,124 dishes, 7,124 with videos by 3,142 cooks. Videos belong to their creators.</p>
 
   <h2 id="mon"><label for="find"><span lang="vi">Theo món</span><span lang="en">By dish</span></label></h2>
   <input type="search" id="find" autocomplete="off" spellcheck="false">
@@ -441,7 +441,7 @@ window.NAU_THEME = (() => {
     const video = ([id, who, near]) => (id.startsWith('yt:') ? link(`https://www.youtube.com/watch?v=${encodeURIComponent(id.slice(3))}`, `@${who} (YouTube)`)
       : link(`https://www.tiktok.com/@${encodeURIComponent(who)}/video/${id}`, `@${who} (TikTok)`)) + (near ? `, ${TEXT[lang].near}` : '');
     let lang = 'vi', rows;
-    const load = () => rows ||= fetch('nguon.json?v=0905013500eb').then(r => r.ok ? r.json() : Promise.reject()).then(all => all.map(r => [` ${fold(`${r[0]} ${r[1]}`)}`, r])).catch(() => { rows = undefined; return []; });
+    const load = () => rows ||= fetch('nguon.json?v=b07ba2b3ae19').then(r => r.ok ? r.json() : Promise.reject()).then(all => all.map(r => [` ${fold(`${r[0]} ${r[1]}`)}`, r])).catch(() => { rows = undefined; return []; });
     async function show() {
       const words = fold(find.value).split(/\s+/).filter(Boolean), t = TEXT[lang];
       if (!words.length) { found.innerHTML = ''; return; }
