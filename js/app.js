@@ -338,7 +338,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   // The names nobody sees at first (English names, other names, who cooked in the clips) arrive once the page is up, or as
   // soon as someone searches or reads in English; a search on screen is then run again.
   let namesFile, namesHere = false;
-  const loadNames = () => namesFile ||= fetch('js/names.json?v=df4f5725').then(r => r.ok ? r.json() : Promise.reject())
+  const loadNames = () => namesFile ||= fetch('js/names.json?v=f1d8699b').then(r => r.ok ? r.json() : Promise.reject())
     .then(names => {
       WHO = names.who; namesHere = true;
       const learn = (of, more) => {
@@ -2223,7 +2223,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   // bebi's own recipe for each dish (tools/build_recipes.py), in 128 small files fetched only when a
   // dish is opened. Each amount says whether it is at home (today's choice or the tủ bếp) or to buy;
   // a tapped step is ticked off.
-  const RECIPE_SHARDS = 128, RECIPE_REVISION = '80a921c11ee0', recipeFiles = new Map();
+  const RECIPE_SHARDS = 128, RECIPE_REVISION = 'da22e7bc2068', recipeFiles = new Map();
   const djb2 = s => { let h = 5381; for (const ch of s) h = (Math.imul(h, 33) ^ ch.codePointAt(0)) >>> 0; return h; };
   function loadRecipe(id) {
     const n = djb2(id) % RECIPE_SHARDS;
@@ -2320,6 +2320,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   // "1 1/2" reads as "11/2" in a tight font: fractions are drawn small, all in one style.
   const FRACTION_SIGNS = {'¼': '1/4', '½': '1/2', '¾': '3/4', '⅓': '1/3', '⅔': '2/3', '⅛': '1/8', '⅜': '3/8', '⅝': '5/8', '⅞': '7/8'};
   const neat = text => esc(text).replace(/(\d)?([¼½¾⅓⅔⅛⅜⅝⅞])/g, (all, whole, sign) => (whole ? whole + ' ' : '') + FRACTION_SIGNS[sign])
+    .replace(/muỗng cà phê/g, 'muỗng cà\u00a0phê')
     .replace(/(?:(\d) )?(?<![\d/.,])(\d{1,2}\/(?:16|[234568]))(?![\d/])/g, (all, whole, part) => (whole ? whole + '\u00a0' : '') + `<span class="frac${/[24]$/.test(part) ? '' : ' built'}">${part}</span>`);
   function scaleAmount(text, k) {
     if (k === 1) return text;
@@ -2342,7 +2343,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     return lang === 'en' ? plural(scaled) : scaled;
   }
   // "2 clove" and "1 glasses" read badly after a change of servings.
-  const PLURALS = 'clove stalk sprig slice piece sheet can packet pack package cup head ear stick handful knob block bowl litre liter bulb fillet egg glass mug plate serving portion sandwich bunch leaf loaf ramekin steak wheel set spear cap rib shot strip cube round root wing thigh breast tablespoon teaspoon'.split(' ').map(one => [one, one === 'leaf' ? 'leaves' : one === 'loaf' ? 'loaves' : one + (/(?:s|ch)$/.test(one) ? 'es' : 's')]);
+  const PLURALS = 'clove stalk sprig slice piece sheet can packet pack package cup head ear stick handful knob block bowl litre liter bulb fillet egg glass mug plate serving portion sandwich bunch leaf loaf ramekin steak wheel set spear cap rib shot strip cube round root wing thigh breast tablespoon teaspoon tube'.split(' ').map(one => [one, one === 'leaf' ? 'leaves' : one === 'loaf' ? 'loaves' : one + (/(?:s|ch)$/.test(one) ? 'es' : 's')]);
   function plural(text) {
     const [, lead, amount, rest] = text.match(new RegExp(`^(\\D*?)(${AMOUNT})(.*)$`)) || [];
     if (!amount) return text;
