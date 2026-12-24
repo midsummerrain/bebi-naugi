@@ -867,6 +867,20 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     || b.pct - a.pct || a.missing.length - b.missing.length
     || a.substitutes.size + a.omitted.length - b.substitutes.size - b.omitted.length || a.d.tier - b.d.tier
     || b.d.pop - a.d.pop || a.d.time - b.d.time || byTitle(a, b);
+  // The two lists someone cooks from tonight: a dish that uses more of what was chosen comes first, then
+  // the everyday one, then the one with less to buy, swap or leave out. Lower is better.
+  function tonight(s) {
+    const {d, substitutes, omitted, missing} = s, main = new Set(d.main), of = new Map();
+    for (const [needs, worth] of [[d.spice, .4], [d.other, .7], [d.main, 1]]) for (const j of needs) {
+      if (missing.includes(j) || isOptional(j) && omitted.includes(j)) continue;
+      for (const h of state.have) if (j === h || ING[h].parent === j || ING[j].parent === h || substitutes.get(j)?.from === h) of.set(h, worth);
+    }
+    const swapped = [...substitutes.keys()].reduce((n, j) => n + (main.has(j) ? 1.2 : .5), 0);
+    return .6 * (d.tier - 1) + .5 * (3 - d.pop) + swapped + .35 * omitted.length
+      + missing.reduce((n, j) => n + (main.has(j) ? 1.9 : 1.3), 0) - 1.6 * [...of.values()].reduce((n, w) => n + w, 0);
+  }
+  const byTonight = (a, b) => favoriteFirst(a, b) || (a.d.time > 180) - (b.d.time > 180)
+    || a.rank - b.rank || b.pct - a.pct || a.d.time - b.d.time || byTitle(a, b);
   function compute(rice = state.rice, inSection = null) {
     const have = haveSet(), ready = [], near = [], fresh = [], counts = {com: 0, khong: 0};
     const lists = {ready, near, fresh};
@@ -881,7 +895,8 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
       counts[side]++;
       if (rice === 'all' || side === rice) lists[key].push(s);
     }
-    ready.sort(order); near.sort(order); fresh.sort(order);
+    for (const s of [...ready, ...near]) s.rank = tonight(s);
+    ready.sort(byTonight); near.sort(byTonight); fresh.sort(order);
     [ready, near, fresh].forEach(sortBy);
     return {...lists, counts};
   }
@@ -2194,7 +2209,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   // bebi's own recipe for each dish (tools/build_recipes.py), in 128 small files fetched only when a
   // dish is opened. Each amount says whether it is at home (today's choice or the tủ bếp) or to buy;
   // a tapped step is ticked off.
-  const RECIPE_SHARDS = 128, RECIPE_REVISION = 'edfa2eef73dd', recipeFiles = new Map();
+  const RECIPE_SHARDS = 128, RECIPE_REVISION = '295469e35287', recipeFiles = new Map();
   const djb2 = s => { let h = 5381; for (const ch of s) h = (Math.imul(h, 33) ^ ch.codePointAt(0)) >>> 0; return h; };
   function loadRecipe(id) {
     const n = djb2(id) % RECIPE_SHARDS;
@@ -2748,7 +2763,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     // A Vietnamese family meal wants everyday Việt dishes: Việt first (a Brazilian picanha is not a
     // mâm cơm), then ready before missing, commoner and quicker first.
     const viet = s => cuisineOf(s.d) === 'viet';
-    const mealOrder = (a, b) => viet(b) - viet(a) || a.missing.length - b.missing.length || b.d.pop - a.d.pop || b.pct - a.pct || a.d.time - b.d.time;
+    const mealOrder = (a, b) => viet(b) - viet(a) || (a.rank || 0) - (b.rank || 0) || a.missing.length - b.missing.length || b.d.pop - a.d.pop || b.pct - a.pct || a.d.time - b.d.time;
     let list = pool.filter(s => s.d.role === role && s.d.time <= 150).sort(mealOrder);
     // Nothing close: new ideas for this slot, the closest matches only (half or more of the dish).
     if (!list.length && lists) list = lists.fresh.filter(s => s.d.role === role && s.d.time <= 150 && s.pct >= 50).sort(mealOrder).slice(0, 12);
@@ -2764,7 +2779,15 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
       if (!list.length) { picks.push(null); return; }
       let k = (state.mamSeed + (state.mamTurn?.[role] || 0)) % list.length, tries = 0;
       while (tries < list.length && list[k].d.main.some(j => used.has(mainKey(j)))) { k = (k + 1) % list.length; tries++; }
-      const s = list[k];
+      let s = list[k];
+      const clash = d => d.main.some(j => used.has(mainKey(j)));
+      if (clash(s.d) || cuisineOf(s.d) !== 'viet') {
+        // Every fitting Việt dish repeats what is on the tray already: an everyday one with little to buy.
+        const turn = state.mamSeed + (state.mamTurn?.[role] || 0), have = haveSet();
+        const others = DISH.filter(d => d.role === role && d.pop >= 2 && d.time <= 60 && cuisineOf(d) === 'viet' && passes(d, 'com') && !clash(d)).map(d => score(d, have))
+          .sort((a, b) => a.missing.length - b.missing.length || b.d.pop - a.d.pop || a.d.time - b.d.time).slice(0, 12);
+        if (others.length) s = others[(turn + daySeed) % others.length];
+      }
       s.d.main.forEach(j => used.add(mainKey(j)));
       picks.push(s);
     });
