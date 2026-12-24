@@ -1626,10 +1626,15 @@ summary small { font-weight: 400; color: var(--soft); }
   .sheet-cols.has-video:has(.player.wide) { grid-template-columns: minmax(0, 44%) minmax(0, 1fr); }
 }
 .vid .player iframe.full { z-index: 1; }
+.vid .player.wide { background-position: center; background-size: cover; }
+.vid .player.wide.loading iframe { opacity: 0; }
+.vid .player.wide iframe { transition: opacity .2s; }
 .vid .player.loading::before { content: ''; position: absolute; inset: 0; z-index: 0; background: linear-gradient(110deg, var(--pic) 30%, var(--raised) 50%, var(--pic) 70%) 0 0 / 300% 100%; }
+.vid .player.wide.loading::before { opacity: .3; }
 @media (prefers-reduced-motion: no-preference) { .vid .player.loading::before { animation: vid-wait 1.6s linear infinite; } }
 @keyframes vid-wait { to { background-position: -150% 0; } }
-.vid-fail { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 16px; text-align: center; color: var(--soft); font-size: var(--fs-sm); }
+.vid-fail p { margin: 0; }
+.vid-fail { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; color: var(--soft); font-size: var(--fs-sm); }
 
 /* Difficulty chips above the lists. */
 .level-row .seg { min-height: 44px; }
@@ -1855,7 +1860,7 @@ html[data-motion=off] *, html[data-motion=off] *::before, html[data-motion=off] 
 </style>
   <script defer src="js/sky.js?v=3b225dc3"></script>
   <script defer src="js/data.js?v=94e9f320"></script>
-  <script defer src="js/app.js?v=200a3ed5"></script>
+  <script defer src="js/app.js?v=d04c59a8"></script>
 </head>
 <body>
   <svg id="pixelSymbols" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">

@@ -338,7 +338,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   // The names nobody sees at first (English names, other names, who cooked in the clips) arrive once the page is up, or as
   // soon as someone searches or reads in English; a search on screen is then run again.
   let namesFile, namesHere = false;
-  const loadNames = () => namesFile ||= fetch('js/names.json?v=6937316d').then(r => r.ok ? r.json() : Promise.reject())
+  const loadNames = () => namesFile ||= fetch('js/names.json?v=0d4a1476').then(r => r.ok ? r.json() : Promise.reject())
     .then(names => {
       WHO = names.who; namesHere = true;
       const learn = (of, more) => {
@@ -503,7 +503,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
       swapAvoid: n => `vì bạn không ăn ${n}`, rcBuySwap: n => `Mua ${n} để thay`, rcOmit: 'Có thể bỏ',
       save: 'Lưu món', unsave: 'Bỏ lưu', main: 'Chính', other: 'Phụ', spice: 'Gia vị riêng', ingredients: 'Nguyên liệu',
       addMissing: n => `Thêm ${n} thứ vào đi chợ`, added: 'Đã thêm vào danh sách đi chợ', allHave: 'Bạn có đủ nguyên liệu rồi',
-      videoTitle: 'Video công thức', vidNear: 'Món gần giống', play: 'Xem video này', previewOf: h => `Xem trước video của @${h}`, videoN: n => `Video ${n}`, vidFail: 'Video chưa tải được ở đây.',
+      videoTitle: 'Video công thức', vidNear: 'Món gần giống', play: 'Xem video này', previewOf: h => `Xem trước video của @${h}`, videoN: n => `Video ${n}`, vidAgain: 'Thử lại', vidFail: 'Video chưa tải được ở đây.',
       rcTitle: 'Công thức', rcTime: 'Thời gian', rcLongStep: n => `Bước ${n} kéo dài`, rcServings: 'Khẩu phần', rcYield: 'Thành phẩm', rcEnough: 'Vừa đủ', rcPeople: n => `${n} người`,
       rcEnergy: unit => `Mỗi ${unit}`,
       rcLess: 'Bớt một người', rcMore: 'Thêm một người', rcAmounts: 'Nguyên liệu', rcAmount: 'Lượng dùng', rcSteps: 'Cách làm',
@@ -579,7 +579,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
       swapAvoid: n => `as you don't eat ${n}`, rcBuySwap: n => `Buy ${n} instead`, rcOmit: 'Can skip',
       save: 'Save dish', unsave: 'Unsave', main: 'Main', other: 'Also', spice: 'Special seasoning', ingredients: 'Ingredients',
       addMissing: n => `Add ${n} to shopping`, added: 'Added to the shopping list', allHave: 'You have everything',
-      videoTitle: 'Recipe videos', vidNear: 'Similar dish', play: 'Watch this video', previewOf: h => `Preview of the video by @${h}`, videoN: n => `Video ${n}`, vidFail: 'The video did not load here.',
+      videoTitle: 'Recipe videos', vidNear: 'Similar dish', play: 'Watch this video', previewOf: h => `Preview of the video by @${h}`, videoN: n => `Video ${n}`, vidAgain: 'Try again', vidFail: 'The video did not load here.',
       rcTitle: 'Recipe', rcTime: 'Time', rcLongStep: n => `Time for step ${n}`, rcServings: 'Servings', rcYield: 'Yield', rcEnough: 'As needed', rcPeople: n => `Serves ${n}`,
       rcEnergy: unit => `Per ${unit}`,
       rcLess: 'One fewer serving', rcMore: 'One more serving', rcAmounts: 'Ingredients', rcAmount: 'Amount', rcSteps: 'Method',
@@ -978,7 +978,8 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
       const player = frame.closest('.player');
       if (player) {
         player.classList.remove('loading');
-        player.innerHTML = `<p class="vid-fail" role="status">${esc(t('vidFail'))}</p>`;
+        player.style.backgroundImage = '';
+        player.innerHTML = `<div class="vid-fail"><p role="status">${esc(t('vidFail'))}</p><button type="button" class="vid-tab" data-vid-again>${esc(t('vidAgain'))}</button></div>`;
       }
       return;
     }
@@ -2193,7 +2194,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   // bebi's own recipe for each dish (tools/build_recipes.py), in 128 small files fetched only when a
   // dish is opened. Each amount says whether it is at home (today's choice or the tủ bếp) or to buy;
   // a tapped step is ticked off.
-  const RECIPE_SHARDS = 128, RECIPE_REVISION = '34e0c0b3c432', recipeFiles = new Map();
+  const RECIPE_SHARDS = 128, RECIPE_REVISION = 'ed939d06e19d', recipeFiles = new Map();
   const djb2 = s => { let h = 5381; for (const ch of s) h = (Math.imul(h, 33) ^ ch.codePointAt(0)) >>> 0; return h; };
   function loadRecipe(id) {
     const n = djb2(id) % RECIPE_SHARDS;
@@ -2423,6 +2424,8 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     const player = $('.player', box);
     player.classList.toggle('wide', youtube);
     player.classList.add('loading');
+    // The clip's own cover, which the card has already fetched, stands in until the player is there.
+    player.style.backgroundImage = youtube ? `url(https://i.ytimg.com/vi/${encodeURIComponent(v.id.slice(3))}/mqdefault.jpg)` : '';
     player.innerHTML = playerFrame(v, PLAYER_FULL, 'full', t('videoTitle') + (v.who && ` (@${v.who})`));
     const frame = player.firstElementChild;
     frame.waitTimer = setTimeout(() => frame.isConnected && videoFailed(frame), 15000);
@@ -2887,6 +2890,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
       remark(id); if (state.mamOpen) renderMam();
       return;
     }
+    if (ds.vidAgain !== undefined) { showVideo(el.closest('.vid'), +el.closest('.vid').dataset.at || 0); return; }
     if (ds.vidPick !== undefined) { showVideo(el.closest('.vid'), +ds.vidPick); return; }
     if (ds.shop) { addMissing(ds.shop); el.lastChild.textContent = t('added'); el.nextElementSibling?.focus({preventScroll: true}); el.disabled = true; return; }
     if ('close' in ds) { el.closest('dialog').close(); return; }
