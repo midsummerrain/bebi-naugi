@@ -303,13 +303,14 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
 
   // ------------------------------------------------------------------ data
   const ING = NAU.ing.map(([id, vi, en, group, parent, staple, quick, alias], i) => ({
-    i, id, vi, en, group, parent, staple: !!staple, quick,
-    get keys() { return keep(this, [fold(vi), fold(en), ...String(alias || '').split('|').filter(Boolean)]); }
+    i, id, vi, en, group, parent, staple: !!staple, quick, alias: alias || '',
+    get keys() { return keep(this, [fold(vi), fold(en), ...String(this.alias).split('|').filter(Boolean)]); }
   }));
   const ING_BY_ID = new Map(ING.map(g => [g.id, g]));
   const CHILDREN = new Map();
   ING.forEach(g => { if (g.parent >= 0) (CHILDREN.get(g.parent) || CHILDREN.set(g.parent, []).get(g.parent)).push(g.i); });
-  const WHO = NAU.who || [];
+  // Who cooked in each clip: the names come with js/names.json.
+  let WHO = [];
   const PHOTOS = NAU.pho || [];
   const COVERS = NAU.cover || {};
   const CARD_DATA = window.NAU_CARD_DATA || [];  // in the order of the dishes, like CLIP_COVERS
@@ -330,18 +331,23 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     rice: isRice(role, vi),
     // [file, width, height]; only a photo shown uncropped has a size (build.mjs). Who took it is on the sources page.
     photo: photo >= 0 && PHOTOS[photo] ? {file: PHOTOS[photo][0] || id, width: PHOTOS[photo][1], height: PHOTOS[photo][2]} : null,
-    videos: (videos || []).map(([v, w, start = 0, end = 0]) => ({id: v, who: WHO[w], start, end})), late: '',
-    get keys() { return keep(this, [fold(vi), fold(en), ...`${alias || ''}|${this.late}`.split('|').filter(Boolean)]); }
+    videos: (videos || []).map(([v, w, start = 0, end = 0]) => ({id: v, get who() { return WHO[w] || ''; }, start, end})), late: '',
+    get keys() { return keep(this, [fold(vi), fold(this.en), ...`${alias || ''}|${this.late}`.split('|').filter(Boolean)]); }
   }));
   const DISH_BY_ID = new Map(DISH.map(d => [d.id, d]));
-  // The other names of each dish arrive once the page is up, or as soon as someone searches; a search on screen is then run again.
-  let aliasFile;
-  const loadAliases = () => aliasFile ||= fetch('js/alias.json?v=33938d96').then(r => r.ok ? r.json() : Promise.reject())
-    .then(rows => rows.forEach((names, i) => {
-      const d = DISH[i], known = names && Object.getOwnPropertyDescriptor(d, 'keys').value;
-      d.late = names;
-      if (known) keep(d, [...known, ...names.split('|')]);
-    })).catch(() => { aliasFile = undefined; });
+  // The names nobody sees at first (English names, other names, who cooked in the clips) arrive once the page is up, or as
+  // soon as someone searches or reads in English; a search on screen is then run again.
+  let namesFile, namesHere = false;
+  const loadNames = () => namesFile ||= fetch('js/names.json?v=8b70b445').then(r => r.ok ? r.json() : Promise.reject())
+    .then(names => {
+      WHO = names.who; namesHere = true;
+      const learn = (of, more) => {
+        const known = 'value' in Object.getOwnPropertyDescriptor(of, 'keys') && of.keys;
+        if (known) keep(of, [known[0], fold(of.en), ...known.slice(2), ...more.split('|').filter(Boolean)]);
+      };
+      DISH.forEach((d, i) => { d.en = names.en[i]; d.late = names.alias[i]; learn(d, d.late); });
+      ING.forEach((g, i) => { g.alias = names.ing[i]; learn(g, g.alias); });
+    }).catch(() => { namesFile = undefined; });
   const DRINK_KINDS = new Set(DISH.map(d => d.drinkKind).filter(Boolean));
   const usedBy = new Map();
   DISH.forEach(d => [...d.main, ...d.other, ...d.spice, ...d.base].forEach(j => usedBy.set(j, (usedBy.get(j) || 0) + 1)));
@@ -607,7 +613,9 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   const profiles = window.nauProfiles;
   const saved0 = {...store.get(), ...profiles?.initialState()};
   const idsToIdx = ids => (Array.isArray(ids) ? ids : []).map(id => ING_BY_ID.get(id)).filter(Boolean).map(g => g.i);
-  const savedDishes = values => new Set((Array.isArray(values) ? values : []).filter(id => DISH_BY_ID.has(id)));
+  // A dish taken out because it repeated another: old saves and links go to the one that stayed.
+  const dishNow = id => Object.hasOwn(NAU.moved || {}, id) ? NAU.moved[id] : id;
+  const savedDishes = values => new Set((Array.isArray(values) ? values : []).map(dishNow).filter(id => DISH_BY_ID.has(id)));
   const state = {
     have: new Set(idsToIdx(saved0.have)),
     pin: new Set(idsToIdx(saved0.pin)),
@@ -620,7 +628,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     fav: savedDishes(saved0.fav),
     hidden: savedDishes(saved0.hidden),
     noEat: new Set(idsToIdx(saved0.noEat)),
-    mamFix: Object.fromEntries(Object.entries(saved0.mamFix || {}).filter(([, id]) => DISH_BY_ID.has(id))),
+    mamFix: Object.fromEntries(Object.entries(saved0.mamFix || {}).map(([slot, id]) => [slot, dishNow(id)]).filter(([, id]) => DISH_BY_ID.has(id))),
     shop: new Map(Object.entries(saved0.shop || {}).filter(([id]) => ING_BY_ID.has(id))),
     time: 0, cuisines: new Set(), roles: new Set(), levels: new Set(), dishSection: '', sectionKind: '', dishType: '', dishSearch: null,
     sort: Object.hasOwn(T.vi.sorts, saved0.sort) ? saved0.sort : '', chay: false, cheap: false, easy: false, withVideo: false,
@@ -644,7 +652,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     store.set({...snapshot, ...device});
     // Keep a shared dish link through saves. Choosing ingredients resumes the ingredient link.
     const ingredients = have.join(',');
-    const linked = new URLSearchParams(location.hash.slice(1)).get('mon');
+    const linked = dishNow(new URLSearchParams(location.hash.slice(1)).get('mon'));
     if (ingredients === lastSelectedIngredients && DISH_BY_ID.has(linked)) return;
     lastSelectedIngredients = ingredients;
     const hash = ingredients ? '#co=' + ingredients : '';
@@ -940,7 +948,8 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   };
   // A dish with no photo can show a reviewed cover from its own clip.
   // The pick is the clip id (its cover) or [id, n]: the still YouTube makes at about n quarters of it
-  // (a name such as 'oar2' for the upright stills of a Short, 'oar2l' when the food lies in the lower part of it).
+  // (a name such as 'oar2' for the upright stills of a Short, 'oar2l' when the food lies in the lower part of it,
+  // 'maxres2' when an upright clip has only wide stills with bars: the card shows the middle of the big one).
   const clipCover = d => {
     const pick = !d.photo && CLIP_COVERS[d.i];
     if (!pick) return undefined;
@@ -948,7 +957,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     // Nothing on the card says so (owner's wish); the sources page lists which dishes borrow a picture and from whom.
     const [id, frame, near] = Array.isArray(pick) ? pick : [pick, 0];
     const own = !near && d.videos[id - 1], video = near ? !DEAD.has(`yt:${id}`) && {id: `yt:${id}`, who: near, near: true} : own && !DEAD.has(own.id) && own;
-    return video ? {...video, low: /l$/.test(frame), still: typeof frame === 'string' ? frame.replace(/l$/, '') : frame ? `mq${frame}` : 'mqdefault'} : undefined;
+    return video ? {...video, low: /\dl$|tl$/.test(frame), narrow: /^maxres/.test(frame), still: typeof frame === 'string' ? frame.replace(/(\d|t)l$/, '$1') : frame ? `mq${frame}` : 'mqdefault'} : undefined;
   };
   const liveCover = d => d.videos.find(v => COVERS[d.id]?.includes(v.id) && !DEAD.has(v.id));
   const isYouTube = id => id.startsWith('yt:');
@@ -1081,7 +1090,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
       if (!v || !pic.isConnected || pic.dataset.liveFailed || pic.querySelector('iframe.live')) continue;
       // Waited in the queue while the cook scrolled on: load it when it comes near again.
       if (!nearScreen(pic)) { liveWatch.observe(pic); continue; }
-      pic.insertAdjacentHTML('beforeend', playerFrame(v, PLAYER_PREVIEW, 'live', t('previewOf')(v.who)));
+      pic.insertAdjacentHTML('beforeend', playerFrame(v, PLAYER_PREVIEW, 'live', v.who ? t('previewOf')(v.who) : t('videoTitle')));
       const frame = pic.lastElementChild;
       liveFar?.observe(pic);
       frame.tabIndex = -1;
@@ -1199,7 +1208,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     const live = cls === 'pic' && liveCover(d) ? ` data-live="${d.id}"` : '';
     // The clip's cover; the pixel picture takes its place if YouTube no longer has it (coverGone).
     const clip = clipCover(d);
-    const cover = clip ? `<span class="clip-wrap"><img class="clip-cover${clip.low ? ' low' : ''}" src="https://i.ytimg.com/vi/${encodeURIComponent(clip.id.slice(3))}/${clip.still}.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="320" height="180"></span>` : '';
+    const cover = clip ? `<span class="clip-wrap"><img class="clip-cover${clip.low ? ' low' : ''}${clip.narrow ? ' narrow' : ''}" src="https://i.ytimg.com/vi/${encodeURIComponent(clip.id.slice(3))}/${clip.still}.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="320" height="180"></span>` : '';
     return `<span class="${cls} ${cls}-art role-${d.role}"${live}${cover ? ` data-art="${d.id}"` : ''}>${cover || dishArt(d)}</span>`;
   }
   // The main ingredient drawn large (egg, pork, fish...) with the kind of dish in the corner, so
@@ -1918,16 +1927,18 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   }
   function searchNow() {
     clearTimeout(typing); typing = 0;
-    aliasesIn();
+    namesIn();
     updateDishSearch();
     if (document.activeElement === search) renderSuggestions();
   }
-  const aliasesIn = () => aliasFile || loadAliases().then(() => {
-    if (state.dishSearch) renderResults();
+  const namesIn = () => namesFile || loadNames().then(() => {
+    if (!namesHere) return;
+    if (lang === 'en') renderAll(); else if (state.dishSearch) renderResults();
     if (document.activeElement === search && search.value) renderSuggestions();
+    if (document.activeElement === tuSearch && tuSearch.value) renderTuSuggestions();
   });
-  search.addEventListener('focus', aliasesIn, {once: true});
-  if (document.readyState === 'complete') setTimeout(aliasesIn, 1500); else addEventListener('load', () => setTimeout(aliasesIn, 1500), {once: true});
+  search.addEventListener('focus', namesIn, {once: true});
+  if (document.readyState === 'complete') setTimeout(namesIn, 1500); else addEventListener('load', () => setTimeout(namesIn, 1500), {once: true});
   search.addEventListener('input', searchChanged);
   search.addEventListener('compositionend', searchChanged);
   $('#searchForm').addEventListener('submit', e => {
@@ -1965,9 +1976,9 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   let openedFrom = null;
   const videoUrl = v => isYouTube(v.id)
     ? `https://www.youtube.com/watch?v=${encodeURIComponent(v.id.slice(3))}${v.start ? `&t=${v.start}s` : ''}`
-    : `https://www.tiktok.com/@${encodeURIComponent(v.who)}/video/${v.id}`;
+    : `https://www.tiktok.com/@${encodeURIComponent(v.who || '_')}/video/${v.id}`;
   const takedownUrl = (d, v) => `${REPO}/issues/new?` + new URLSearchParams({
-    title: v ? `Yêu cầu gỡ hoặc sửa: @${v.who} ${v.id}` : `Sửa món: ${d.vi}`,
+    title: v ? `Yêu cầu gỡ hoặc sửa: ${v.who && '@' + v.who + ' '}${v.id}` : `Sửa món: ${d.vi}`,
     body: v ? `Món: ${d.vi}\nVideo: ${videoUrl(v)}\n\nBạn muốn gỡ video này khỏi bebi nấu gì? hay sửa thông tin? Hãy ghi rõ ở đây.` : `Món: ${d.vi}\n\nThông tin cần sửa:`
   });
   function openDish(id, from) {
@@ -2030,7 +2041,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
       <details class="rc-pantry"><summary>${esc(t('rcPantry'))}</summary>
         <ul class="ing-table">${rows}</ul>
       </details></div></div>`;
-    loadRecipe(d.id).then(r => renderRecipe(d, r));
+    Promise.all([loadRecipe(d.id), namesIn()]).then(([r]) => renderRecipe(d, r));
     openedFrom = from || document.activeElement; dishDialog.dataset.dish = id;
     if (!dishDialog.open) dishDialog.showModal();
     dishBody.scrollTop = 0;
@@ -2044,7 +2055,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   // bebi's own recipe for each dish (tools/build_recipes.py), in 128 small files fetched only when a
   // dish is opened. Each amount says whether it is at home (today's choice or the tủ bếp) or to buy;
   // a tapped step is ticked off.
-  const RECIPE_SHARDS = 128, RECIPE_REVISION = '354a49b7e80e', recipeFiles = new Map();
+  const RECIPE_SHARDS = 128, RECIPE_REVISION = '09599fd50550', recipeFiles = new Map();
   const djb2 = s => { let h = 5381; for (const ch of s) h = (Math.imul(h, 33) ^ ch.codePointAt(0)) >>> 0; return h; };
   function loadRecipe(id) {
     const n = djb2(id) % RECIPE_SHARDS;
@@ -2222,7 +2233,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     const player = $('.player', box);
     player.classList.toggle('wide', youtube);
     player.classList.add('loading');
-    player.innerHTML = playerFrame(v, PLAYER_FULL, 'full', `${t('videoTitle')} (@${v.who})`);
+    player.innerHTML = playerFrame(v, PLAYER_FULL, 'full', t('videoTitle') + (v.who && ` (@${v.who})`));
     const frame = player.firstElementChild;
     frame.waitTimer = setTimeout(() => frame.isConnected && videoFailed(frame), 15000);
     frame.addEventListener('load', () => frameReady(frame), {once: true});
@@ -2473,6 +2484,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     tuSearch.setAttribute('aria-expanded', 'true');
     selectTuSuggestion(present === matches[0] ? -1 : 0);
   }
+  tuSearch.addEventListener('focus', namesIn, {once: true});
   tuSearch.addEventListener('input', renderTuSuggestions);
   tuSearch.addEventListener('focus', renderTuSuggestions);
   tuSearch.addEventListener('click', () => {
@@ -2800,6 +2812,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     updateSearchButton();
     tuSearch.placeholder = t('tuSearchPh');
     document.title = l === 'vi' ? 'bebi nấu gì?' : 'bebi nấu gì? What to cook today';
+    if (l === 'en') namesIn();
     renderAll(); renderAir(); profiles?.updateButtons();
     if (save) persist();
   }
@@ -3066,7 +3079,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   // A shared link opened in the same tab (#co=thit-ga,trung) replaces the chosen ingredients.
   window.addEventListener('hashchange', () => {
     const q = new URLSearchParams(location.hash.slice(1));
-    if (q.get('mon')) { openDish(q.get('mon')); return; }
+    if (q.get('mon')) { openDish(dishNow(q.get('mon'))); return; }
     const co = q.get('co');
     if (!co || co === ids(state.have).join(',')) return;
     state.have = new Set(idsToIdx(co.split(',').filter(Boolean)));
@@ -3098,6 +3111,6 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
 
   setLang(lang);
   profiles?.mount({locale: () => lang, guest: () => store.get(), now: kitchen, apply: loadKitchen});
-  const linked = new URLSearchParams(location.hash.slice(1)).get('mon');
+  const linked = dishNow(new URLSearchParams(location.hash.slice(1)).get('mon'));
   if (linked && DISH_BY_ID.has(linked)) openDish(linked);
 })();

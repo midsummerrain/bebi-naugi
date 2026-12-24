@@ -1213,6 +1213,8 @@ summary small { font-weight: 400; color: var(--soft); }
 .pic .clip-wrap { position: absolute; inset: 0; z-index: 3; }
 .pic .clip-wrap > img { position: absolute; inset: 0; z-index: auto; }
 .pic .clip-cover.low { object-position: 50% 82%; } /* an upright clip with the food low in it */
+.pic .clip-cover.narrow { scale: 2.7; transform-origin: 50% 50%; } /* an upright clip between two bars */
+.pic .clip-cover.narrow.low { transform-origin: 50% 82%; }
 .pic.live-on .clip-wrap { opacity: 0; }
 .pic-art .art-mini { position: absolute; right: 10px; bottom: 10px; width: 22%; height: auto; aspect-ratio: 1; }
 .role-man { --plate: #f0605a; } .role-canh { --plate: #4fa8e8; } .role-xao-rau { --plate: #45c06a; } .role-goi { --plate: #a3cc3f; }
@@ -1849,8 +1851,8 @@ html[data-motion=off] *, html[data-motion=off] *::before, html[data-motion=off] 
 [data-scheme=light] .opts { background: var(--over); --bd: var(--line); }
 </style>
   <script defer src="js/sky.js?v=3b225dc3"></script>
-  <script defer src="js/data.js?v=c22ba339"></script>
-  <script defer src="js/app.js?v=5142905e"></script>
+  <script defer src="js/data.js?v=bc84a535"></script>
+  <script defer src="js/app.js?v=1ad9c161"></script>
 </head>
 <body>
   <svg id="pixelSymbols" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
