@@ -441,7 +441,7 @@ window.NAU_THEME = (() => {
     const video = ([id, who, near]) => (id.startsWith('yt:') ? link(`https://www.youtube.com/watch?v=${encodeURIComponent(id.slice(3))}`, `@${who} (YouTube)`)
       : link(`https://www.tiktok.com/@${encodeURIComponent(who)}/video/${id}`, `@${who} (TikTok)`)) + (near ? `, ${TEXT[lang].near}` : '');
     let lang = 'vi', rows;
-    const load = () => rows ||= fetch('nguon.json?v=e6e152fd7e33').then(r => r.ok ? r.json() : Promise.reject()).then(all => all.map(r => [` ${fold(`${r[0]} ${r[1]}`)}`, r])).catch(() => { rows = undefined; return []; });
+    const load = () => rows ||= fetch('nguon.json?v=1f4fc0af9716').then(r => r.ok ? r.json() : Promise.reject()).then(all => all.map(r => [` ${fold(`${r[0]} ${r[1]}`)}`, r])).catch(() => { rows = undefined; return []; });
     async function show() {
       const words = fold(find.value).split(/\s+/).filter(Boolean), t = TEXT[lang];
       if (!words.length) { found.innerHTML = ''; return; }

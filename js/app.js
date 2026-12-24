@@ -2223,7 +2223,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   // bebi's own recipe for each dish (tools/build_recipes.py), in 128 small files fetched only when a
   // dish is opened. Each amount says whether it is at home (today's choice or the tủ bếp) or to buy;
   // a tapped step is ticked off.
-  const RECIPE_SHARDS = 128, RECIPE_REVISION = '15cd989962e0', recipeFiles = new Map();
+  const RECIPE_SHARDS = 128, RECIPE_REVISION = '80a921c11ee0', recipeFiles = new Map();
   const djb2 = s => { let h = 5381; for (const ch of s) h = (Math.imul(h, 33) ^ ch.codePointAt(0)) >>> 0; return h; };
   function loadRecipe(id) {
     const n = djb2(id) % RECIPE_SHARDS;
@@ -2384,7 +2384,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
       const j = match(name), swap = fit.substitutes.get(j), skip = fit.omitted.includes(j);
       const mark = j === undefined ? '' : swap?.buy ? 'miss' : (have.all.has(j) && !isAvoidedIngredient(j)) || swap || skip ? 'have' : 'miss';
       const label = swap ? t(swap.buy ? 'rcBuySwap' : 'rcSwap')(ingName(swap.from)) : skip ? t('rcOmit') : mark === 'have' ? t('rcHave') : t('rcMiss');
-      return `<tr><th scope="row">${neat(name)}${mark && (stocked || swap || skip) ? `<span class="rc-mark ${mark}">${esc(label)}</span>` : ''}</th>
+      return `<tr><th scope="row">${neat(name)}${mark && (stocked || swap || skip) ? `&ensp;<span class="rc-mark ${mark}">${esc(label)}</span>` : ''}</th>
         <td>${neat(amount ? scaleAmount(amount, ratio) : t('rcEnough'))}</td></tr>`;
     };
     const servingButton = (delta, label, symbol, disabled) => `<button type="button" data-rc-people="${delta}" aria-label="${esc(t(label))}"${disabled ? ' disabled' : ''}>${symbol}</button>`;
@@ -2405,6 +2405,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     box.innerHTML = `<section class="rc-section" aria-labelledby="rcAmounts">
         <h4 id="rcAmounts">${esc(t('rcAmounts'))}</h4>
         <table class="rc-amounts" aria-labelledby="rcAmounts">
+          <colgroup><col class="rc-name"><col></colgroup>
           <thead class="sr-only"><tr><th scope="col">${esc(t('ingredients'))}</th><th scope="col">${esc(t('rcAmount'))}</th></tr></thead>
           <tbody>${amounts.map(row).join('')}</tbody>
         </table>
