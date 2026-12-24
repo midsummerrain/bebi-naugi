@@ -338,7 +338,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   // The names nobody sees at first (English names, other names, who cooked in the clips) arrive once the page is up, or as
   // soon as someone searches or reads in English; a search on screen is then run again.
   let namesFile, namesHere = false;
-  const loadNames = () => namesFile ||= fetch('js/names.json?v=518a254a').then(r => r.ok ? r.json() : Promise.reject())
+  const loadNames = () => namesFile ||= fetch('js/names.json?v=9389dd96').then(r => r.ok ? r.json() : Promise.reject())
     .then(names => {
       WHO = names.who; namesHere = true;
       const learn = (of, more) => {
@@ -867,6 +867,8 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     || b.pct - a.pct || a.missing.length - b.missing.length
     || a.substitutes.size + a.omitted.length - b.substitutes.size - b.omitted.length || a.d.tier - b.d.tier
     || b.d.pop - a.d.pop || a.d.time - b.d.time || byTitle(a, b);
+  // Made by the jar and eaten a little at a time (chà bông, dưa muối, trứng ngâm tương), not cooked for one meal.
+  const keepsInJar = d => ['100 g', 'hũ', 'quả'].includes(CARD_DATA[d.i]?.[4]);
   // The two lists someone cooks from tonight: a dish that uses more of what was chosen comes first, then
   // the everyday one, then the one with less to buy, swap or leave out. Lower is better.
   function tonight(s) {
@@ -877,7 +879,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     }
     const swapped = [...substitutes.keys()].reduce((n, j) => n + (main.has(j) ? 1.2 : .5), 0);
     // Something to eat with rice or as a meal comes before a snack, a cake, a sweet or a drink.
-    const aside = {'do-uong': 1.2, 'trang-mieng': .9, banh: .9, 'an-vat': .4}[d.role] || 0;
+    const aside = ({'do-uong': 1.2, 'trang-mieng': .9, banh: .9, 'an-vat': .4}[d.role] || 0) + (keepsInJar(d) ? .8 : 0);
     return aside + .6 * (d.tier - 1) + .5 * (3 - d.pop) + swapped + .35 * omitted.length
       + missing.reduce((n, j) => n + (main.has(j) ? 1.9 : 1.3), 0) - 1.6 * [...of.values()].reduce((n, w) => n + w, 0);
   }
@@ -933,7 +935,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
       if (state.dishSearch && !relevance) continue;
       const side = riceSide(d);
       counts[side]++;
-      if (state.rice === 'all' || side === state.rice) list.push({...score(d, have), relevance});
+      if (state.rice === 'all' || side === state.rice) list.push({d, relevance, have});   // scored when its card is drawn
     }
     const ranks = state.catalogRanks;
     if (ranks) return {list: list.sort((a, b) => ranks[a.d.i] - ranks[b.d.i]), counts};
@@ -1258,6 +1260,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     });
   }
   function card(s, at = '') {
+    if (!s.missing) Object.assign(s, score(s.d, s.have));
     const d = s.d, saved = state.saved.has(d.id), fav = state.fav.has(d.id);
     // At most one short line, and only once the cook has chosen something: what is missing, else what
     // can stand in, else what can be left out. The dish view lists all three.
@@ -2211,7 +2214,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   // bebi's own recipe for each dish (tools/build_recipes.py), in 128 small files fetched only when a
   // dish is opened. Each amount says whether it is at home (today's choice or the tủ bếp) or to buy;
   // a tapped step is ticked off.
-  const RECIPE_SHARDS = 128, RECIPE_REVISION = 'f5253e7aed2b', recipeFiles = new Map();
+  const RECIPE_SHARDS = 128, RECIPE_REVISION = 'ffb04f0d5a7e', recipeFiles = new Map();
   const djb2 = s => { let h = 5381; for (const ch of s) h = (Math.imul(h, 33) ^ ch.codePointAt(0)) >>> 0; return h; };
   function loadRecipe(id) {
     const n = djb2(id) % RECIPE_SHARDS;
@@ -2766,7 +2769,8 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     // mâm cơm), then ready before missing, commoner and quicker first.
     const viet = s => cuisineOf(s.d) === 'viet';
     const mealOrder = (a, b) => viet(b) - viet(a) || (a.rank || 0) - (b.rank || 0) || a.missing.length - b.missing.length || b.d.pop - a.d.pop || b.pct - a.pct || a.d.time - b.d.time;
-    let list = pool.filter(s => s.d.role === role && s.d.time <= 150).sort(mealOrder);
+    const forSlot = pool.filter(s => s.d.role === role && s.d.time <= 150).sort(mealOrder), cooked = forSlot.filter(s => !keepsInJar(s.d));
+    let list = cooked.length ? cooked : forSlot;
     // Nothing close: new ideas for this slot, the closest matches only (half or more of the dish).
     if (!list.length && lists) list = lists.fresh.filter(s => s.d.role === role && s.d.time <= 150 && s.pct >= 50).sort(mealOrder).slice(0, 12);
     if (!list.length && !state.have.size) list = DISH.filter(d => d.role === role && d.pop >= 2 && passes(d, 'com')).map(d => score(d, haveSet()));
@@ -2783,10 +2787,10 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
       while (tries < list.length && list[k].d.main.some(j => used.has(mainKey(j)))) { k = (k + 1) % list.length; tries++; }
       let s = list[k];
       const clash = d => d.main.some(j => used.has(mainKey(j)));
-      if (clash(s.d) || cuisineOf(s.d) !== 'viet') {
+      if (clash(s.d) || cuisineOf(s.d) !== 'viet' || s.missing.length > 2) {
         // Every fitting Việt dish repeats what is on the tray already: an everyday one with little to buy.
         const turn = state.mamSeed + (state.mamTurn?.[role] || 0), have = haveSet();
-        const others = DISH.filter(d => d.role === role && d.pop >= 2 && d.time <= 60 && cuisineOf(d) === 'viet' && passes(d, 'com') && !clash(d)).map(d => score(d, have))
+        const others = DISH.filter(d => d.role === role && d.pop >= 2 && d.time <= 60 && cuisineOf(d) === 'viet' && !keepsInJar(d) && passes(d, 'com') && !clash(d)).map(d => score(d, have))
           .sort((a, b) => a.missing.length - b.missing.length || b.d.pop - a.d.pop || a.d.time - b.d.time).slice(0, 12);
         if (others.length) s = others[(turn + daySeed) % others.length];
       }
