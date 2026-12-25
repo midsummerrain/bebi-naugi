@@ -427,7 +427,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   // The names nobody sees at first (English names, other names, who cooked in the clips) arrive once the page is up, or as
   // soon as someone searches or reads in English; a search on screen is then run again.
   let namesFile, namesHere = false;
-  const loadNames = () => namesFile ||= fetch('js/names.json?v=7cc85e27').then(r => r.ok ? r.json() : Promise.reject())
+  const loadNames = () => namesFile ||= fetch('js/names.json?v=80a81a45').then(r => r.ok ? r.json() : Promise.reject())
     .then(names => {
       WHO = names.who; namesHere = true;
       const learn = (of, more) => {
@@ -1112,7 +1112,8 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   // A dish with no photo can show a reviewed cover from its own clip.
   // The pick is the clip id (its cover) or [id, n]: the still YouTube makes at about n quarters of it
   // (a name such as 'oar2' for the upright stills of a Short, 'oar2l' when the food lies in the lower part of it,
-  // 'maxres2' when an upright clip has only wide stills with bars: the card shows the middle of the big one).
+  // 'maxres2' when an upright clip has only wide stills with bars: the card shows the middle of the big one,
+  // 'mq2z' for a square or 4:3 clip: the bars at the sides fall outside the card).
   const clipCover = d => {
     const pick = !d.photo && CLIP_COVERS[d.i];
     if (!pick) return undefined;
@@ -1120,7 +1121,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     // Nothing on the card says so (owner's wish); the sources page lists which dishes borrow a picture and from whom.
     const [id, frame, near] = Array.isArray(pick) ? pick : [pick, 0];
     const own = !near && d.videos[id - 1], video = near ? !DEAD.has(`yt:${id}`) && {id: `yt:${id}`, who: near, near: true} : own && !DEAD.has(own.id) && own;
-    return video ? {...video, low: /\dl$|tl$/.test(frame), narrow: /^maxres/.test(frame), still: typeof frame === 'string' ? frame.replace(/(\d|t)l$/, '$1') : frame ? `mq${frame}` : 'mqdefault'} : undefined;
+    return video ? {...video, low: /\dl$|tl$/.test(frame), narrow: /^maxres/.test(frame), trim: /z$/.test(frame), still: typeof frame === 'string' ? frame.replace(/(\d|t)[lz]$/, '$1') : frame ? `mq${frame}` : 'mqdefault'} : undefined;
   };
   const liveCover = d => d.videos.find(v => COVERS[d.id]?.includes(v.id) && !DEAD.has(v.id));
   const isYouTube = id => id.startsWith('yt:');
@@ -1333,7 +1334,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     // A short form for narrow cards (two columns on a phone): 30p, 1h30, 4 ngày.
     const m = d.time, short = m >= 1440 ? `${Math.round(m / 1440)}${en ? 'd' : ' ngày'}`
       : m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? String(m % 60).padStart(2, '0') : ''}` : `${m}${en ? 'm' : 'p'}`;
-    const timeCard = m >= 60 && m < 1440 && m % 60 ? time.replace(en ? / minutes?$/ : / phút$/, '') : time;
+    const timeCard = m >= 1440 ? short : m >= 60 && m % 60 ? time.replace(en ? / minutes?$/ : / phút$/, '') : time;
     const timeContent = `<span class="time-long">${esc(timeCard)}</span><span class="time-short" aria-hidden="true">${esc(short)}</span>`;
     const cook = methodKey === 'toss' && d.role === 'goi' && !en ? 'Trộn gỏi'
       : methodKey === 'whisk' && /matcha/i.test(d.vi) && !en ? 'Đánh matcha'
@@ -1372,7 +1373,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     const live = cls === 'pic' && liveCover(d) ? ` data-live="${d.id}"` : '';
     // The clip's cover; the pixel picture takes its place if YouTube no longer has it (coverGone).
     const clip = clipCover(d);
-    const cover = clip ? `<span class="clip-wrap"><img class="clip-cover${clip.low ? ' low' : ''}${clip.narrow ? ' narrow' : ''}" src="https://i.ytimg.com/vi/${encodeURIComponent(clip.id.slice(3))}/${clip.still}.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="320" height="180"></span>` : '';
+    const cover = clip ? `<span class="clip-wrap"><img class="clip-cover${clip.low ? ' low' : ''}${clip.narrow ? ' narrow' : ''}${clip.trim ? ' trim' : ''}" src="https://i.ytimg.com/vi/${encodeURIComponent(clip.id.slice(3))}/${clip.still}.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="320" height="180"></span>` : '';
     return `<span class="${cls} ${cls}-art role-${d.role}"${live}${cover ? ` data-art="${d.id}"` : ''}>${cover || dishArt(d)}</span>`;
   }
   // The main ingredient drawn large (egg, pork, fish...) with the kind of dish in the corner, so
@@ -1521,7 +1522,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   }
   function grid(list) {
     const shown = list.slice(0, state.shown), rest = list.length - shown.length;
-    const more = rest <= 0 ? '' : `<div class="more-row"><p class="more-count">${esc(t('viewing')(nf(shown.length), nf(list.length)))}</p>${[20].filter(n => n < rest).map(n => `<button type="button" class="btn btn-small more" data-more="${n}">${esc(t('showMore')(n))}</button>`).join('')}<button type="button" class="btn btn-small more" data-more="all">${esc(t('showAll')(nf(list.length)))}</button></div>`;
+    const more = rest <= 0 ? '' : `<div class="more-row"><p class="more-count"><span>${esc(t('viewing')(nf(shown.length), nf(list.length)))}</span></p>${[20].filter(n => n < rest).map(n => `<button type="button" class="btn btn-small more" data-more="${n}">${esc(t('showMore')(n))}</button>`).join('')}<button type="button" class="btn btn-small more" data-more="all">${esc(t('showAll')(nf(list.length)))}</button></div>`;
     longNext = shown.length > LONG ? shown : null;
     return longNext ? `<ul class="grid is-long"></ul>${more}` : `<ul class="grid">${shown.map(s => card(s)).join('')}</ul>${more}`;
   }
@@ -2466,7 +2467,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   // bebi's own recipe for each dish (tools/build_recipes.py), in 128 small files fetched only when a
   // dish is opened. Each amount says whether it is at home (today's choice or the tủ bếp) or to buy;
   // a tapped step is ticked off.
-  const RECIPE_SHARDS = 128, RECIPE_REVISION = '34dc95d8ac04', recipeFiles = new Map();
+  const RECIPE_SHARDS = 128, RECIPE_REVISION = 'cd6bc7d34c1a', recipeFiles = new Map();
   const djb2 = s => { let h = 5381; for (const ch of s) h = (Math.imul(h, 33) ^ ch.codePointAt(0)) >>> 0; return h; };
   function loadRecipe(id) {
     const n = djb2(id) % RECIPE_SHARDS;

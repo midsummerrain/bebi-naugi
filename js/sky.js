@@ -366,14 +366,14 @@ window.BEBI_FIGURES = [{"vi":"Tiên Nữ","en":"Andromeda","lines":[[189,104,48,
   }
 
   // ---------------------------------------------------------------- painting
-  // The two colours of the theme's sky lie behind as a plain gradient (theme.js, .sky-bed); on this one see-through
-  // canvas comes everything that shines, falls or rises, in big pixels (3 css px, 2 on phones).
-  const field = document.getElementById('fieldStars');
+  // The sky itself and the world behind the page are backdrop.js. In front of that sky stand the stars, in front of that
+  // world comes what falls or rises: two see-through canvases in big pixels (3 css px, 2 on phones).
+  const field = document.getElementById('fieldStars'), falls = document.getElementById('fieldFalls');
   function fit(wide, high) {
     if (!field || !wide || !high) return;
     const pixel = wide < 700 ? 2 : 3, w = Math.ceil(wide / pixel), h = Math.ceil(high / pixel);
     north.pixel = pixel;
-    if (w !== north.width || h !== north.height) { field.width = w; field.height = h; north.width = w; north.height = h; }
+    if (w !== north.width || h !== north.height) { field.width = falls.width = w; field.height = falls.height = h; north.width = w; north.height = h; }
     dress();
   }
   function dress() {
@@ -421,7 +421,7 @@ window.BEBI_FIGURES = [{"vi":"Tiên Nữ","en":"Andromeda","lines":[[189,104,48,
     });
     return (placed = {key, view, stars});
   }
-  let brush = null;
+  let brush = null, front = null, fell = false;
   function drawNorth(t) {
     if (!north.width) return;
     const ctx = brush ||= field.getContext('2d'), W = north.width, H = north.height, progress = scrollFraction();
@@ -452,8 +452,11 @@ window.BEBI_FIGURES = [{"vi":"Tiên Nữ","en":"Andromeda","lines":[[189,104,48,
       north.meteors = north.meteors.filter(m => m.life < m.max);
     }
     drawFireworks(ctx, t, W, H);
-    drawFallers(ctx, t, W, H);
-    drawLanterns(ctx, t, W, H);
+    front ||= falls.getContext('2d');
+    if (fell) front.clearRect(0, 0, W, H);
+    fell = north.fallers.length > 0 || north.lanterns.length > 0;
+    drawFallers(front, t, W, H);
+    drawLanterns(front, t, W, H);
     north.view = sky.stars ? view : null;
     drawNorthFigure(view, t);
   }
@@ -529,6 +532,317 @@ window.BEBI_FIGURES = [{"vi":"Tiên Nữ","en":"Andromeda","lines":[[189,104,48,
     requestAnimationFrame(() => { pending = false; drawNorth(performance.now()); });
   }, {passive: true});
   NAU_THEME.tick(drawNorth);
+})();
+
+// The world behind the page, another in every theme (tools/pages, drawn by tools/page_scenes.py): a dithered sky, a
+// light of its own (northern lights, rays, neon...), the theme's place on the horizon, passing by as the page scrolls,
+// the ground with what stands left and right of the panels, and somebody crossing the sky now and then. Two canvases in
+// the kitchen's pixels, on the page's one clock (NAU_THEME.tick): the light in coarse ones, the rest in fine ones. The
+// trims on the panels, the caps on the cards and the walker are pictures the stylesheet moves.
+(() => {
+  'use strict';
+  const bed = document.querySelector('.sky-bed'), glow = document.getElementById('bedLight'), field = document.getElementById('bedLife');
+  if (!bed || !glow?.getContext || !field) return;
+  const ctx = field.getContext('2d'), lamp = glow.getContext('2d');
+  const TALL = 480, SIDE = 200, SINK = 34, FOOT = 446;       // the pictures stand on row 480; the horizon's row 446 lies 34 above the edge
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);
+  const rnd = (a, b = 0) => { const v = Math.sin(a * 12.9898 + b * 78.233 + 4.1) * 43758.5453; return v - Math.floor(v); };
+  const mod = (a, n) => ((a % n) + n) % n, part = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  const blend = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
+  let W = 0, H = 0, px = 2, gw = 0, gh = 0, cell = 6, page = null, sheet = null, land = null, far = [], farSheet = null, lights = [], sparks = [], calm = true, last = 0, turn = 0, wind = 1, east = 1;
+
+  // ------------------------------------------------------------------ the sky: three colours in flat bands, dithered between
+  let skyOn = '';
+  function paintSky() {
+    const cols = NAU_THEME.colours(), key = cols.join() + H;
+    if (key === skyOn || !H) return;
+    skyOn = key;
+    const c = document.createElement('canvas'), n = 14, [a, b, d] = cols.map(part);
+    const ramp = Array.from({length: n}, (_, i) => { const t = i / (n - 1); return t < .5 ? blend(a, b, t * 2) : blend(b, d, t * 2 - 1); });
+    c.width = 4; c.height = H;
+    const g = c.getContext('2d'), im = g.createImageData(4, H);
+    for (let y = 0; y < H; y++) {
+      const v = y / H * (n - 1), i = Math.floor(v), f = Math.max(0, Math.min(1, (v - i - .5) * 1.6 + .5));
+      for (let x = 0; x < 4; x++) im.data.set([...ramp[Math.min(n - 1, i + (f > BAYER[(y % 4) * 4 + x] ? 1 : 0))], 255], (y * 4 + x) * 4);
+    }
+    g.putImageData(im, 0, 0);
+    bed.style.background = `url(${c.toDataURL()}) 0 0 / ${4 * px}px ${H * px}px repeat-x, rgb(${ramp[n - 1]})`;
+  }
+
+  // ------------------------------------------------------------------ the light
+  // Each works out how bright a cell is (0 to 1) and which of its inks it takes; the brightness is laid down in seven
+  // steps through the same dither as the sky. u and v run from 0 to 1 across and down, x and y are cells.
+  // There are 36,000 cells, so a light is told in three parts, and only the innermost is worked out for every cell:
+  // (t, o) => what holds for this picture, (v, y) => what holds for this row (null: it is dark), (u, x) => the cell.
+  const S = Math.sin, WAVES = Float32Array.from({length: 4096}, (_, i) => S(i / 4096 * Math.PI * 2)), s = a => WAVES[a * 651.8986469 & 4095], root = Math.sqrt;
+  const lane = [new Float32Array(1), new Float32Array(1), new Float32Array(1)];
+  const across = (i, f) => { if (lane[i].length !== gw) lane[i] = new Float32Array(gw); for (let x = 0; x < gw; x++) lane[i][x] = f((x + .5) / gw, x); return lane[i]; };
+  // What never changes while the window keeps its size, worked out once.
+  const still = (o, n, f) => { const key = gw + 'x' + gh; if (o.key !== key) { o.key = key; o.map = Array.from({length: n}, () => new Float32Array(gw * gh)); for (let y = 0, i = 0; y < gh; y++) for (let x = 0; x < gw; x++, i++) f((x + .5) / gw, (y + .5) / gh, (k, v) => { o.map[k][i] = v; }); } return o.map; };
+  const LIGHT = {
+    // Curtains of northern lights, folding slowly.
+    aurora: (t, o) => {
+      const base = across(0, u => .24 + .1 * S(u * 5 + t * .11) + .05 * S(u * 13 - t * .19)), fold = across(1, u => .55 + .45 * (S(u * 30 + t * .5) + S(u * 47 - t * .34) + S(u * 11 + t * .2)) / 3);
+      return v => v > .5 ? null : (u, x) => { const d = v - base[x]; if (d > .09 || d < -.28) return 0; o.ink = d < -.1 ? 2 : d < .02 ? 1 : 0; return d > .02 ? (1 - (d - .02) / .07) * fold[x] : (1 + (d - .02) / .3) ** 1.6 * fold[x]; };
+    },
+    // Shafts of sun from above; `from` is where the sun stands across.
+    rays: (t, o) => {
+      const [a, far] = still(o, 2, (u, v, put) => { const dx = (u - o.from) * o.ratio; put(0, Math.atan2(dx, v + .16)); put(1, Math.max(0, 1 - Math.hypot(dx, v + .16) / 1.25)); }), slow = S(t * .07) * 1.4, on = t * .11;
+      return (v, y) => { const row = y * gw; return (u, x) => { const f = far[row + x]; if (!f) return 0; const q = a[row + x]; o.ink = q > 0 ? 1 : 0; return (s(q * 13 + slow) * .6 + s(q * 29 - on) * .4) * f; }; };
+    },
+    // The net of light the waves throw on the sea floor, and shafts through the water.
+    caustics: (t, o) => {
+      const col = across(0, (u, x) => S(x * .11 - t * .42) * 1.3 + t * .2);
+      return (v, y) => { const r = S(y * .13 + t * .5) * 1.3, b = y * .2, deep = (1 - v) ** .8; o.ink = v > .5 ? 1 : 0; return (u, x) => (1 - Math.abs(s(x * .16 + r) + s(b + col[x])) * 2.6) * deep; };
+    },
+    // Pools of coloured light left and right that hum and now and then flicker.
+    neon: (t, o) => {
+      const all = [0, 1, 2, 3].map(i => ({i, x: i % 2 ? 1.02 : -.02, y: .2 + i * .19, r: .42 + .05 * S(t * .6 + i), hum: S(t * 23 + i) + S(t * 7.3 + i * 2) > 1.7 ? .35 : .85 + .15 * S(t * 1.3 + i * 2)}));
+      return v => { const near = all.filter(p => Math.abs(v - p.y) < p.r); return near.length ? u => { let best = 0; for (const p of near) { const dx = (u - p.x) * o.ratio; if (dx > p.r || dx < -p.r) continue; const dy = v - p.y, k = (1 - root(dx * dx + dy * dy) / p.r) * p.hum; if (k > best) { best = k; o.ink = p.i; } } return best; } : null; };
+    },
+    // Search lights that sweep the sky.
+    beams: (t, o) => {
+      const all = [0, 1, 2].map(i => { const way = S(t * (.13 + i * .04) + i * 2.1) * .75 + [.35, -.35, 0][i]; return {i, x: [.08, .92, .5][i], sin: S(way), cos: Math.cos(way)}; });
+      return v => { const dy = 1.05 - v, dim = 1 - .55 * (1 - v); return u => { let best = 0; for (const p of all) { const dx = (u - p.x) * o.ratio, off = Math.abs(dx * p.cos - dy * p.sin), len = dx * p.sin + dy * p.cos; if (off > len * .076) continue; const k = (1 - off / len / .075) * dim; if (k > best) { best = k; o.ink = p.i; } } return best; }; };
+    },
+    // The air shaking over hot ground.
+    heat: (t, o) => { const col = across(0, (u, x) => S(x * .18 + t * .8) * 2.2 - t * 2.2); return (v, y) => { if (v < .45) return null; o.ink = 0; const k = (v - .45) * 1.5, b = y * .9; return (u, x) => s(b + col[x]) * k; }; },
+    // Banks of mist that drift past each other.
+    mist: (t, o) => {
+      const one = across(0, u => u * 6 * o.ratio + t * .13), two = across(1, u => u * 11 * o.ratio - t * .09);
+      return v => { const band = Math.exp(-(((v - .62 - .05 * S(t * .1)) / .16) ** 2)) + .6 * Math.exp(-(((v - .86) / .1) ** 2)); if (band < .02) return null; const p = S(v * 9) * 1.2, q = v * 7; return (u, x) => { const a = (s(one[x] + p) + s(two[x] + q)) * .5; o.ink = a > .3 ? 1 : 0; return band * (.45 + .55 * a); }; };
+    },
+    // A fire below the edge: warm light that breathes.
+    embers: (t, o) => { const col = across(0, u => (.82 + .1 * S(t * 1.7) + .08 * S(t * 4.1 + u * 5)) * (.75 + .25 * S(u * 9 + t * .3))); return v => { if (v < .45) return null; o.ink = v > .8 ? 0 : 1; const k = ((v - .45) / .55) ** 1.8; return (u, x) => k * col[x]; }; },
+    // Clouds of light far away, turning.
+    nebula: (t, o) => {
+      const col = across(0, u => u * 5 * o.ratio), bend = across(1, u => S(u * 7 - t * .04) * 1.5);
+      return v => { const p = S(v * 5 + t * .05) * 1.5, q = v * 6; return (u, x) => { const a = col[x] + p, b = q + bend[x], k = (s(a + t * .03) + s(b - t * .02) + s(a * .7 + b * .9)) * .45 - .1; if (k <= .02) return 0; o.ink = s(a * .8 - b) > .2 ? 1 : s(b * 1.1) > .3 ? 2 : 0; return k; }; };
+    },
+    // A rainbow that comes and goes.
+    rainbow: (t, o) => { const col = across(0, u => .62 + .38 * S(t * .16 + u * 2)), wide = Math.max(.62, o.ratio * .47), n = o.inks.length; return v => u => { const dx = (u - .5) * o.ratio, dy = v - 1.02, k = (root(dx * dx + dy * dy) / wide - .8) / .2; if (k < 0 || k > 1) return 0; o.ink = Math.min(n - 1, Math.floor((1 - k) * n)); return col[u * gw | 0]; }; },
+    // Light on the sea: broken lines that shine up in turn, closer together towards the horizon.
+    sea: (t, o) => (v, y) => { if (v < .56) return null; const k = (v - .56) / .44, wide = .5 - .3 * k, on = rnd(y) * 40 + t * (.5 + rnd(y, 2)), up = 3.4 * (.4 + .6 * S(t * .7 + y) ** 2); o.ink = y % 3 ? 0 : 1; return (u, x) => (s(x * wide + on) - .72) * up; },
+    // The floor of an old video game, running towards you, and lines across the screen.
+    grid: (t, o) => (v, y) => {
+      if (v < .6) { if (y % 4) return null; o.ink = 1; const k = .16 + .1 * S(v * 30 - t * 1.4); return () => k; }
+      o.ink = 0;
+      const z = 1 / (v - .58), full = Math.min(1, (v - .6) * 3.4 + .25), line = mod(z * .55 + t * .35, 1) < .13;
+      return u => { if (line) return full; const a = (u - .5) * o.ratio * z * .9; return a - Math.floor(a) < .07 ? full : 0; };
+    },
+    // Rings of a big low sun, breathing.
+    sun: (t, o) => { const high = o.high ?? .62, slow = .02 * S(t * .5); return v => { const dy = v - high; return Math.abs(dy) > .65 ? null : u => { const dx = (u - o.from) * o.ratio; if (dx > .65 || dx < -.65) return 0; const d = root(dx * dx + dy * dy), k = d / .62 + slow; if (k > 1) return 0; o.ink = k < .34 ? 0 : 1; return k < .3 ? 1 : (1 - k) * (.62 + .38 * s(d * 34 - t * .9)); }; }; },
+    // Sand or snow the wind drives along in streaks.
+    streaks: (t, o) => (v, y) => { const row = rnd(y >> 1, 7); if (row <= .55) return null; o.ink = y & 1; const k = .5 + .5 * v, on = t * (.12 + row * .22) * wind * east - row * 9; return u => { const b = u * 3 * o.ratio - on, a = b - Math.floor(b); return a < .3 ? s(a / .3 * Math.PI) * k : 0; }; },
+    // Spots of sun through leaves.
+    dapple: (t, o) => { const one = across(0, (u, x) => x * .22 + S(t * .3) * 1.1), two = across(1, (u, x) => S(x * .09) * 2); return (v, y) => { const b = y * .27, c = y * .13 - S(t * .21) * 1.3, k = 1.8 * (1 - v * .4); return (u, x) => { const a = (s(one[x]) + s(b + two[x]) + s(x * .13 + c)) / 3; if (a <= .28) return 0; o.ink = a > .55 ? 1 : 0; return (a - .28) * k; }; }; },
+    // Soft lamps hanging in the dark, each breathing on its own.
+    lamps: (t, o) => {
+      const all = Array.from({length: 9}, (_, i) => ({ink: i % o.inks.length, x: (i + .5) / 9 + .03 * S(i * 7), y: .16 + rnd(i, 3) * .5 + .02 * S(t * .5 + i), r: .12 + .08 * rnd(i, 5), on: .6 + .4 * S(t * (.6 + rnd(i) * .7) + i * 2)}));
+      return v => { const near = all.filter(p => Math.abs(v - p.y) < p.r); return near.length ? u => { let best = 0; for (const p of near) { const dx = (u - p.x) * o.ratio; if (dx > p.r || dx < -p.r) continue; const dy = v - p.y, k = (1 - root(dx * dx + dy * dy) / p.r) * p.on; if (k > best) { best = k; o.ink = p.ink; } } return best; } : null; };
+    },
+    // Rings on still water, one after another.
+    rings: (t, o) => {
+      const all = Array.from({length: 6}, (_, i) => { const life = t * .16 + i / 6, n = Math.floor(life), k = life - n; return {ink: i % 2, x: rnd(i, n), y: .6 + rnd(i, n + 9) * .4, r: k * .34, on: 1 - k}; });
+      return v => { const near = all.filter(p => Math.abs(v - p.y) * 2.4 < p.r + .02); return near.length ? u => { let best = 0; for (const p of near) { const dx = (u - p.x) * o.ratio; if (dx > .36 || dx < -.36) continue; const dy = (v - p.y) * 2.4, e = (1 - Math.abs(root(dx * dx + dy * dy) - p.r) / .02) * p.on; if (e > best) { best = e; o.ink = p.ink; } } return best; } : null; };
+    },
+    // Bands of colour like stirred sugar.
+    swirl: (t, o) => { const [turn, near] = still(o, 2, (u, v, put) => { const dx = (u - .5) * o.ratio, r = Math.hypot(dx, v - .4); put(0, Math.atan2(v - .4, dx) * 5 + r * 9); put(1, .9 * Math.min(1, r * 1.6)); }); return (v, y) => { const row = y * gw; return (u, x) => { const k = s(turn[row + x] - t * .22); if (k <= .1) return 0; o.ink = k > .55 ? 1 : 0; return (k - .1) * near[row + x]; }; }; },
+  };
+  // Most of it lies behind the place; what is marked `front` (rays between the trees, light under water) is kept on a
+  // canvas of its own and laid over everything by draw().
+  const veil = document.createElement('canvas'), veilInk = veil.getContext('2d');
+  let lightImage = null, veiled = false;
+  function drawLight(t) {
+    if (!lights.length || !gw) return;
+    const behind = lights.filter(o => !o.front), before = lights.filter(o => o.front);
+    if (behind.length) shine(lamp, behind, t);
+    if (before.length) { if (veil.width !== gw || veil.height !== gh) { veil.width = gw; veil.height = gh; } shine(veilInk, before, t); }
+    veiled = before.length > 0;
+  }
+  function shine(ink, list, t) {
+    if (!lightImage || lightImage.width !== gw || lightImage.height !== gh) lightImage = lamp.createImageData(gw, gh);
+    const data = lightImage.data, ratio = gw / gh;
+    data.fill(0);
+    for (const o of list) {
+      if (o.kind === 'glitter') {                            // single points that flash up, nowhere twice
+        const n = Math.round(gw * gh / 420), dots = o.dots?.length === n ? o.dots : o.dots = Array.from({length: n}, (_, i) => [.22 + rnd(i) * .3, rnd(i, 4)]);
+        for (let i = 0; i < n; i++) {
+          const life = t * dots[i][0] + dots[i][1], round = Math.floor(life), k = S(Math.min(1, (life - round) * 3) * Math.PI);
+          if (k < .2) continue;
+          const at = (Math.floor(rnd(i, round + 1) * gh) * gw + Math.floor(rnd(i, round + 2) * gw)) * 4, c = o.rgb[i % o.rgb.length];
+          data[at] = c[0]; data[at + 1] = c[1]; data[at + 2] = c[2]; data[at + 3] = Math.round(k * o.a * 255);
+        }
+        continue;
+      }
+      const f = LIGHT[o.kind];
+      if (!f) continue;
+      o.ratio = ratio;
+      const rows = f(t, o);
+      for (let y = 0; y < gh; y++) {
+        const cellAt = rows((y + .5) / gh, y);
+        if (cellAt) for (let x = 0, at = y * gw * 4; x < gw; x++, at += 4) {
+          const k = cellAt((x + .5) / gw, x);
+          if (k <= .02) continue;
+          // Seven flat steps, dithered only where two of them meet: soft light, no grain.
+          const v = Math.min(1, k) * 7, i = Math.floor(v), step = i + (Math.max(0, Math.min(1, (v - i - .5) * 2.6 + .5)) > BAYER[(y & 3) * 4 + (x & 3)] ? 1 : 0);
+          if (!step) continue;
+          const c = o.rgb[Math.min(o.ink || 0, o.rgb.length - 1)], alpha = step / 7 * o.a * 255;
+          if (alpha > data[at + 3]) { data[at] = c[0]; data[at + 1] = c[1]; data[at + 2] = c[2]; data[at + 3] = alpha; }
+        }
+      }
+    }
+    ink.putImageData(lightImage, 0, 0);
+  }
+
+  // ------------------------------------------------------------------ what stands and what moves
+  // Frames, a walk there and back, a sway: as in scene.js, from the same kind of list.
+  function actor(a, n, t, dx, dy, image, wrap = 0) {
+    let f = 0, x = a.x, y = a.y;
+    if (a.walk) {
+      const p = t ? mod(t * a.go + n * 53, a.walk * 2) : a.walk * .4, half = a.at.length / 2, home = p > a.walk;
+      x += home ? a.walk * 2 - p : p; f = (t ? Math.floor(t * a.fps) % half : 0) + (home ? half : 0);
+    } else {
+      if (t && a.beat) f = +a.beat[Math.floor(t * a.fps + n * 3) % a.beat.length]; else if (t && a.fps) f = Math.floor(t * a.fps + n * 1.7) % a.at.length;
+      if (a.go) x += t * a.go * wind;
+    }
+    if (t && a.sway) x += S(t * .13 + n) * a.sway;
+    if (t && a.bob) y += S(t * 1.1 + n * 2.1) * a.bob;
+    const [sx, sy] = a.at[f] || a.at[0];
+    if (!wrap) { ctx.drawImage(image, sx, sy, a.w, a.h, Math.round(x + dx), Math.round(y + dy), a.w, a.h); return; }
+    for (let u = mod(Math.round(x + dx) + a.w, wrap) - a.w; u < W; u += wrap) ctx.drawImage(image, sx, sy, a.w, a.h, u, Math.round(y + dy), a.w, a.h);
+  }
+  // Who crosses the page: every so many seconds, each time at another height (`high`, shares of the window) or on foot
+  // (`low`, pixels above its lower edge), behind what stands left and right; `flock` says where the others are.
+  function flyer(a, n, t) {
+    if (!t) return;
+    const go = Math.abs(a.go || 24), way = a.go < 0 ? -1 : 1, room = W + a.w * 2 + 120, every = Math.max(a.every || 40, room / go + 4), life = t / every + .55 + n * .37, round = Math.floor(life), k = (life - round) * every * go;
+    if (k > room) return;
+    const [lo, hi] = a.high || [.1, .45], y = (a.low == null ? H * (lo + (hi - lo) * rnd(round, n)) : H - a.low - a.h) + S(t * .9 + n) * (a.wave || 0), x = way > 0 ? k - a.w - 60 : W + a.w + 60 - k, f = Math.floor(t * (a.fps || 6));
+    (a.flock || [[0, 0]]).forEach(([dx, dy], i) => { const [sx, sy] = a.at[(f + i) % a.at.length]; ctx.drawImage(sheet, sx, sy, a.w, a.h, Math.round(x + dx * way), Math.round(y + dy + (i ? S(t * 1.3 + i * 2) * 3 : 0)), a.w, a.h); });
+  }
+  const piece = (box, x, w = box[2]) => ctx.drawImage(sheet, box[0], box[1], w, box[3], Math.round(x), H - TALL + box[4], w, box[3]);
+  function draw(t) {
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalAlpha = 1;
+    // The far place goes by as the page scrolls, like the view from a slow train.
+    const pass = mod(Math.round(scrollY / px * .09), 640), base = H - SINK - FOOT;
+    if (land) for (let x = -pass; x < W; x += 640) ctx.drawImage(land, x, base);
+    if (farSheet) for (const [n, a] of far.entries()) actor(a, n, t, -pass, base, farSheet, 640);
+    if (!page) return;
+    for (const [n, a] of page.fly.entries()) flyer(a, n, t);
+    const right = W - SIDE, foot = H - TALL, stand = (list, back) => { for (const [n, a] of list) if (!!a.back === back) actor(a, n, t, a.side === 'r' ? right : 0, foot, sheet, a.side === 'g' ? 320 : 0); };
+    stand(page.floor, true);
+    if (page.ground) for (let x = 0; x < W; x += 320) piece(page.ground, x);
+    stand(page.floor, false);
+    stand(page.sides, true);
+    if (page.left) piece(page.left, 0);
+    if (page.right) piece(page.right, right);
+    stand(page.sides, false);
+    if (veiled) { ctx.imageSmoothingEnabled = false; ctx.drawImage(veil, 0, 0, gw * cell / px, gh * cell / px); }
+    drawSparks(t);
+  }
+
+  // A press on the bare sky, or on the walker: a burst of the theme's own confetti.
+  function drawSparks() {
+    if (!sparks.length) return;
+    for (const p of sparks) {
+      p.age++; p.x += p.vx; p.y += p.vy; p.vy += p.fall; p.vx *= .97;
+      ctx.globalAlpha = Math.min(1, (p.life - p.age) / 6);
+      p.shape.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] !== ' ') { ctx.fillStyle = p.ink[row[i] === 'a' ? 0 : 1] || p.ink[0]; ctx.fillRect(Math.round(p.x) + (p.turn && p.age % 8 > 3 ? row.length - 1 - i : i), Math.round(p.y) + j, 1, 1); } });
+    }
+    ctx.globalAlpha = 1;
+    sparks = sparks.filter(p => p.age < p.life);
+  }
+  function burst(cx, cy) {
+    const b = page?.burst;
+    if (!b || calm) return;
+    for (let i = 0; i < 16; i++) {
+      const a = i / 16 * Math.PI * 2 + rnd(i, cx) * .5, v = 1.6 + rnd(i, cy) * 2.6;
+      sparks.push({x: cx / px, y: cy / px, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1.2, fall: b.fall ?? .16, age: 0, life: 14 + rnd(i, 3) * 10, turn: i % 2, shape: b.shapes[i % b.shapes.length], ink: b.inks[i % b.inks.length]});
+    }
+    if (sparks.length > 96) sparks.splice(0, sparks.length - 96);
+  }
+  const COVERED = '.hero,.topbar,.card,dialog,.picker,.catalog-controls,.mam,.empty,.footer,.toast,.ctx,a,button,input,select,textarea,label,summary,details';
+  document.addEventListener('pointerdown', e => {
+    if (e.button || e.target.closest?.('.walker')) return;
+    if (!e.target.closest?.(COVERED)) burst(e.clientX, e.clientY);
+  }, {passive: true});
+  document.addEventListener('click', e => {
+    const w = e.target.closest?.('.walker');
+    if (!w || calm) return;
+    const b = w.getBoundingClientRect();
+    burst(b.left + b.width / 2, b.top + b.height / 2);
+    w.classList.remove('hop'); void w.offsetWidth; w.classList.add('hop');
+  });
+
+  // ------------------------------------------------------------------ keeping up with the page
+  let asked = '', askedLand = '';
+  const load = async src => { const image = new Image(); image.src = src; await image.decode(); return image; };
+  // The far place in the haze of the sky's middle colour.
+  function hazed(image, haze, ink, rows = image.height) {
+    const c = document.createElement('canvas'), g = c.getContext('2d');
+    c.width = image.width; c.height = rows;
+    g.drawImage(image, 0, 0);
+    g.globalCompositeOperation = 'source-atop'; g.globalAlpha = 1 - haze; g.fillStyle = ink; g.fillRect(0, 0, c.width, c.height);
+    return c;
+  }
+  function look() {
+    const theme = NAU_THEME.current(), when = NAU_THEME.when, air = NAU_THEME.weather();
+    calm = NAU_THEME.calm(); wind = air.none ? 1 : Math.max(.6, Math.min(3, air.wind / 14)); east = air.none ? 1 : air.east;
+    paintSky();
+    const src = NAU_THEME.url(theme, `page-${when}`), scape = NAU_THEME.url(theme, `land-${when}`), life = NAU_THEME.url(theme, `life-${when}`), mid = NAU_THEME.colours()[1];
+    if (src !== asked) {
+      asked = src;
+      Promise.all([fetch(src.replace('.png', '.json')).then(r => r.json()), load(src)]).then(([list, image]) => {
+        if (asked !== src) return;
+        const cast = list.cast.map((a, n) => [n, a]);
+        page = {...list, fly: cast.filter(([, a]) => a.side === 'f').map(([, a]) => a), floor: cast.filter(([, a]) => a.side === 'g'), sides: cast.filter(([, a]) => a.side === 'l' || a.side === 'r')};
+        sheet = image; sparks = []; askedLand = '';
+        lights = (list.light || []).map(o => ({from: .5, a: .5, ...o, rgb: o.inks.map(part)}));
+        lamp.clearRect(0, 0, gw, gh); veiled = false;
+        look();
+      }).catch(() => { if (asked === src) asked = ''; });
+    }
+    const key = scape + mid + (page?.haze ?? '');
+    if (page && asked === src && key !== askedLand) {
+      askedLand = key;
+      Promise.all([load(scape), load(life), fetch(scape.replace('.png', '.json')).then(r => r.json())]).then(([ground, sprites, list]) => {
+        if (askedLand !== key) return;
+        // Of what lives there, all but what is too small or too many to matter at this distance.
+        land = hazed(ground, page.haze, mid, FOOT + SINK); farSheet = hazed(sprites, page.haze, mid); far = list.filter(a => a.w < 500 && a.y < FOOT - 8);
+        paint(performance.now());
+      }).catch(() => { if (askedLand === key) askedLand = ''; });
+    }
+    paint(performance.now());
+  }
+  function fit(wide, high) {
+    if (!wide || !high) return;
+    px = wide < 700 ? 1 : wide < 2300 ? 2 : 3; cell = px * 3;
+    const w = Math.ceil(wide / px), h = Math.ceil(high / px);
+    if (w !== W || h !== H) { W = field.width = w; H = field.height = h; field.style.width = `${w * px}px`; field.style.height = `${h * px}px`; }
+    gw = Math.ceil(wide / cell); gh = Math.ceil(high / cell);
+    if (glow.width !== gw || glow.height !== gh) { glow.width = gw; glow.height = gh; glow.style.width = `${gw * cell}px`; glow.style.height = `${gh * cell}px`; }
+    paintSky(); paint(performance.now());
+  }
+  function paint(now) {
+    if (!W) return;
+    const t = calm ? 0 : now / 1000 + 40;
+    draw(t);
+    if (calm || turn++ % 2 === 0) drawLight(t || 40);        // the light moves half as often as the rest
+  }
+  // While only the kitchen is on screen nothing of this can be seen.
+  const hero = document.getElementById('hero');
+  let shows = true;
+  if (hero && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => { const was = shows; shows = !(e.isIntersecting && e.boundingClientRect.bottom >= innerHeight); if (shows && !was) paint(performance.now()); }, {threshold: Array.from({length: 21}, (_, i) => i / 20)}).observe(hero);
+  look();
+  if ('ResizeObserver' in window) new ResizeObserver(([e]) => fit(e.contentRect.width, e.contentRect.height)).observe(bed);
+  else { fit(innerWidth, innerHeight); addEventListener('resize', () => fit(innerWidth, innerHeight), {passive: true}); }
+  document.addEventListener('nau-theme', look);
+  addEventListener('online', () => { if (!asked) look(); });
+  let scrolled = 0;
+  addEventListener('scroll', () => { if (calm && !scrolled) scrolled = requestAnimationFrame(() => { scrolled = 0; draw(0); }); }, {passive: true});
+  NAU_THEME.tick(now => { if (shows) paint(now); });
 })();
 
 // What moves outside the kitchen, in the window and out in the street: the boats, the mill and the clouds of each
