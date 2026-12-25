@@ -27,8 +27,9 @@ window.NAU_THEME = (() => {
   const write = (key, value) => { try { localStorage.setItem(key, value); } catch { /* private mode */ } };
   const kept = key => { try { return JSON.parse(read(key)); } catch { return null; } };
   const by = id => LIST.find(theme => theme.id === id);
+  if (kept('nau-v1')?.lang === 'en') root.lang = 'en';      // the first words on the page are already in the chosen language
   const query = new URLSearchParams(location.search);
-  const AT = Date.parse(query.get('at') || ''), START = Date.now();
+  const AT = Date.parse((query.get('at') || '').replace(' ', '+')), START = Date.now();
   const now = () => Number.isNaN(AT) ? Date.now() : AT + Date.now() - START;
 
   // ------------------------------------------------------------------ the season and its festivals
@@ -38,12 +39,14 @@ window.NAU_THEME = (() => {
     ['trungthu', 'Trung thu', 'Mid-Autumn', 'dem', 1], ['halloween', 'Halloween', 'Halloween', 'thu', 1]]
     .map(([id, vi, en, theme, event]) => ({id, vi, en, theme: by(theme) ? theme : 'nang', event: event ? id : ''}));
   const NEW_YEAR = {2027: '02-06', 2028: '01-26', 2029: '02-13', 2030: '02-02', 2031: '01-23', 2032: '02-11', 2033: '01-31', 2034: '02-19', 2035: '02-08', 2036: '01-28', 2037: '02-15', 2038: '02-04', 2039: '01-24', 2040: '02-12'};
-  const MID_AUTUMN = {2026: '09-25', 2027: '09-15', 2028: '10-03', 2029: '09-22', 2030: '09-12', 2031: '10-01', 2032: '09-19', 2033: '09-08', 2034: '09-27', 2035: '09-16', 2036: '10-04', 2037: '09-24', 2038: '09-13', 2039: '10-02', 2040: '09-20'};
+  const MID_AUTUMN = {2026: '09-25', 2027: '09-15', 2028: '10-03', 2029: '09-22', 2030: '09-12', 2031: '10-01', 2032: '09-19', 2033: '09-08', 2034: '09-26', 2035: '09-16', 2036: '10-04', 2037: '09-24', 2038: '09-13', 2039: '10-02', 2040: '09-20'};
   function today() {
     const date = new Date(now()), year = date.getFullYear(), md = (date.getMonth() + 1) * 100 + date.getDate(), day = Date.UTC(year, date.getMonth(), date.getDate()) / 864e5;
     const near = (table, before, after) => { const [m, d] = (table[year] || '').split('-').map(Number), since = day - Date.UTC(year, m - 1, d) / 864e5; return since >= -before && since <= after; };
+    // South of the equator the year runs the other way round; the feasts keep their days.
+    const plain = md < 301 || md > 1130 ? 0 : md <= 420 ? 1 : md <= 831 ? 2 : 3;
     return md >= 213 && md <= 214 && !near(NEW_YEAR, 1, 3) ? 'valentine' : near(NEW_YEAR, 14, 10) ? 'tet' : near(MID_AUTUMN, 10, 1) ? 'trungthu' : md >= 1227 || md <= 103 ? 'nammoi' : md >= 1201 ? 'noel' : md >= 210 && md <= 214 ? 'valentine'
-      : md >= 1025 && md <= 1031 ? 'halloween' : md < 301 ? 'dong' : md <= 420 ? 'xuan' : md <= 831 ? 'ha' : 'thu';
+      : md >= 1025 && md <= 1031 ? 'halloween' : ['dong', 'xuan', 'ha', 'thu'][(plain + (spot[0] < 0 ? 2 : 0)) % 4];
   }
   const seasonOf = id => SEASONS.find(s => s.id === id);
   let choice = by(query.get('theme'))?.id || read('nau-theme') || 'auto', season = query.get('mua') || read('nau-season') || '';
@@ -63,12 +66,17 @@ window.NAU_THEME = (() => {
   const guess = () => {
     let zone = '';
     try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { /* very old browser */ }
-    const winter = Math.max(new Date(2026, 0, 1).getTimezoneOffset(), new Date(2026, 6, 1).getTimezoneOffset());
-    return /Ho_Chi_Minh|Saigon|Hanoi/.test(zone) ? [16, 107] : [/^(America|Europe)/.test(zone) ? 42 : 30, Math.round(-winter / 4)];
+    const january = new Date(2026, 0, 1).getTimezoneOffset(), july = new Date(2026, 6, 1).getTimezoneOffset(), east = Math.round(-Math.max(january, july) / 4);
+    // Summer time in January, or a zone that keeps none and lies there: the south.
+    if (january < july) return [-35, east];
+    if (/Sao_Paulo|Bahia|Fortaleza|Recife|Maceio|Belem|Cuiaba|Campo_Grande|Porto_Velho|Argentina|Buenos|Montevideo|La_Paz|Lima|Asuncion|Australia|Johannesburg|Maputo|Harare|Lusaka|Luanda|Windhoek|Antananarivo|Jakarta|Makassar|Jayapura|Dili|Port_Moresby|Fiji/.test(zone)) return [-20, east];
+    return /Ho_Chi_Minh|Saigon|Hanoi/.test(zone) ? [16, 107] : [/^(America|Europe)/.test(zone) ? 42 : 30, east];
   };
   let known = kept('nau-spot');
   if (!Array.isArray(known?.spot) || !known.spot.every(Number.isFinite)) known = null;
   let spot = known?.spot || guess();
+  // Young enough to use. A stamp later than now was made by a clock that ran ahead, and is old.
+  const young = (at, ms) => { const age = Date.now() - at; return age >= 0 && age < ms; };
   function sunHeight(ms, [lat, lon]) {
     const r = Math.PI / 180, d = ms / 864e5 - 10957.5, g = (357.529 + .98560028 * d) * r;
     const l = (280.459 + .98564736 * d + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g)) * r, tilt = 23.439 * r;
@@ -88,6 +96,18 @@ window.NAU_THEME = (() => {
     }
     return null;
   }
+  let looking = false, lookAgain = 0;
+  async function find() {
+    if (looking || young(known?.at, 216e5) || Date.now() < lookAgain) return;
+    looking = true;
+    const found = await locate(), before = String(spot);
+    looking = false;
+    if (!found) { lookAgain = Date.now() + 3e5; return; }
+    spot = found; known = {at: Date.now(), spot}; write('nau-spot', JSON.stringify(known));
+    await look();
+    if (String(spot) !== before) { paint(); tell(); }
+    feel();
+  }
 
   // ------------------------------------------------------------------ rain or shine
   // The weather now at that spot (Open-Meteo, asked with the whole degrees only, once in half an hour). Without an
@@ -96,17 +116,30 @@ window.NAU_THEME = (() => {
     bao: {kind: 'storm', wind: 62, east: -1, temp: 25}, tuyet: {kind: 'snow', wind: 14, east: 1, temp: -4}, suong: {kind: 'fog', wind: 4, east: 1, temp: 17}, gio: {kind: 'clouds', wind: 52, east: 1, temp: 23}}[query.get('thoitiet')];
   const read_sky = ({weather_code: code, cloud_cover: cover, wind_speed_10m: speed, wind_gusts_10m: gusts, wind_direction_10m: from, temperature_2m: temp}) => ({
     kind: code >= 95 ? 'storm' : code >= 85 || code >= 71 && code <= 77 ? 'snow' : code >= 61 ? 'rain' : code >= 51 ? 'drizzle' : code >= 45 ? 'fog' : code === 3 || cover > 85 ? 'overcast' : code === 2 || cover > 40 ? 'clouds' : 'clear',
-    heavy: [65, 67, 75, 82, 86, 96, 99].includes(code), wind: Math.round(Math.max(speed, gusts * .7) || 0), east: from > 180 ? 1 : -1, temp: Math.round(temp)});      // a wind from the west blows to the east
-  let air = SAID || (known && String(kept('nau-weather')?.spot) === String(spot) && Date.now() - kept('nau-weather').at < 72e5 ? kept('nau-weather').air : FAIR);
+    heavy: [65, 67, 75, 82, 86, 96, 99].includes(code), wind: Math.round(Math.max(speed, gusts * .7) || 0), east: from > 180 ? 1 : -1, temp: Number.isFinite(temp) ? Math.round(temp) : undefined});      // a wind from the west blows to the east
+  const KINDS = ['clear', 'clouds', 'overcast', 'fog', 'drizzle', 'rain', 'snow', 'storm'];
+  let felt = null, fails = 0, feelAgain = 0;                  // felt: the last answer, also where nothing can be stored
+  const lastAir = ms => [felt, kept('nau-weather')].find(last => last && KINDS.includes(last.air?.kind) && Number.isFinite(last.air.wind) && String(last.spot) === String(spot) && young(last.at, ms))?.air;
+  let air = SAID || known && lastAir(72e5) || FAIR;
+  function wear(next) {
+    if (['kind', 'heavy', 'wind', 'east', 'temp'].every(k => next[k] === air[k])) return;
+    air = next; paint(); tell();
+  }
   async function feel() {
-    const last = kept('nau-weather');
-    if (SAID || !known || last && String(last.spot) === String(spot) && Date.now() - last.at < 18e5) return;
+    if (SAID || !known || looking) return;
+    const recent = lastAir(18e5);
+    if (recent) { wear(recent); return; }
+    if (!lastAir(72e5)) wear(FAIR);                           // what was two hours ago says nothing any more
+    if (Date.now() < feelAgain) return;
+    const at = spot;
+    feelAgain = Date.now() + Math.min(36e5, 6e4 * 2 ** fails++);
     try {
-      const {current: c} = await ask(`https://api.open-meteo.com/v1/forecast?latitude=${spot[0]}&longitude=${spot[1]}&current=temperature_2m,weather_code,cloud_cover,wind_speed_10m,wind_gusts_10m,wind_direction_10m`, 9000);
+      const {current: c} = await ask(`https://api.open-meteo.com/v1/forecast?latitude=${at[0]}&longitude=${at[1]}&current=temperature_2m,weather_code,cloud_cover,wind_speed_10m,wind_gusts_10m,wind_direction_10m`, 9000);
       if (!Number.isFinite(c?.weather_code)) return;
-      const next = read_sky(c), same = ['kind', 'heavy', 'wind', 'east', 'temp'].every(k => next[k] === air[k]);
-      air = next; write('nau-weather', JSON.stringify({at: Date.now(), spot, air}));
-      if (!same) { paint(); tell(); }
+      fails = feelAgain = 0;
+      if (String(spot) !== String(at)) return;                // the visitor is somewhere else by now
+      felt = {at: Date.now(), spot, air: read_sky(c)}; write('nau-weather', JSON.stringify(felt));
+      wear(felt.air);
     } catch { /* fair weather it is */ }
   }
   // What of it this theme shows: none under water, in space or in a game; in the snow, rain falls as snow.
@@ -202,14 +235,15 @@ window.NAU_THEME = (() => {
     const shut = `circle(0 at ${x}px ${y}px)`, open = `circle(${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))}px at ${x}px ${y}px)`;
     swap({clipPath: closing ? [open, shut] : [shut, open]}, {duration: 520, easing: 'steps(13, jump-both)'}, closing ? 'old' : 'new');
   }
+  let choosing = 0;
   async function choose(next, from, moodId = '') {
-    const before = worn;
+    const mine = ++choosing;
     choice = next; season = next === 'auto' && seasonOf(moodId) ? moodId : ''; write('nau-theme', next); write('nau-season', season);
     const theme = current(), look = theme.id + eventOf(theme);
-    tell();                                                  // the choice shows at once, the kitchen when its pictures are here
-    if (look === before) return;
+    document.dispatchEvent(new CustomEvent('nau-choice'));   // the choice shows at once, the kitchen when its pictures are here
+    if (look === worn) return;
     await ready(theme);
-    if (current().id + eventOf(current()) === look) turn(from);
+    if (mine === choosing && look !== worn) turn(from);
   }
   async function go(next, from) {
     if (next === place) return;
@@ -228,12 +262,11 @@ window.NAU_THEME = (() => {
   }
   if (LIST[0]?.v) {
     ready(current());      // asked for now, while the rest of the page is still being read
-    if (!known || Date.now() - known.at > 216e5) locate().then(found => {
-      if (!found) return;
-      spot = found; known = {at: Date.now(), spot}; write('nau-spot', JSON.stringify(known)); look(); feel();
-    }); else feel();
-    setInterval(() => { if (!document.hidden) { look(); feel(); } }, 60000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) { look(); feel(); } });
+    const keepUp = () => { if (!document.hidden) { find(); look(); feel(); } };
+    keepUp();
+    setInterval(keepUp, 60000);
+    document.addEventListener('visibilitychange', keepUp);
+    addEventListener('online', () => { lookAgain = feelAgain = 0; keepUp(); });
   }
   return {list: LIST, seasons: SEASONS, current, url, go, now, tick, weather, sky, calm, choose, get place() { return place; }, get when() { return when; }, get spot() { return spot; },
     get air() { return air; }, get event() { return eventOf(current()); }, mood, today: () => seasonOf(today()), get season() { return season; }, get choice() { return choice; }, get moving() { return moving; }, systemStill: () => still.matches,
@@ -425,8 +458,8 @@ html { accent-color: var(--accent); scrollbar-color: var(--frame) var(--page); s
 html:has(dialog[open]) { overflow: hidden; }
 .wrap { width: min(1180px, 100% - 32px); margin-inline: auto; }
 .sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.skip-link { position: absolute; left: 12px; top: -60px; z-index: 20; background: var(--accent); color: var(--accent-ink); padding: 10px 14px; font-weight: 800; }
-.skip-link:focus { top: 12px; }
+.skip-link { position: absolute; left: 12px; top: 12px; z-index: 20; transform: translateY(calc(-100% - 24px)); background: var(--accent); color: var(--accent-ink); padding: 10px 14px; font-weight: 800; }
+.skip-link:focus { transform: none; }
 .ico { width: 16px; height: 16px; flex: none; fill: currentColor; shape-rendering: crispEdges; }
 
 /* ------------------------------------------------------------------ blocks
@@ -435,7 +468,7 @@ html:has(dialog[open]) { overflow: hidden; }
    border, a radius or a clip-path. */
 .picker, .catalog-controls, .tier-tabs, .card, .mam, .sheet, .ctx, .toast, .suggestions, .empty, .pantry-note, .btn, .chip, .chosen-chip, .seg, .close,
 .catalog-view, .catalog-sort select, .filter-box > summary, .group-tabs button, .vid-tab, .tu-open, .tu-search input, .tu-add,
-.pantry-dish-types, .pantry-dish-list, .profile-person, .rc-fact, .rc-amounts, .rc-step, .rc-step-columns, .rc-scale button,
+.pantry-dish-types, .pantry-dish-list, .profile-person, .rc-fact, .rc-amounts, .rc-step, .rc-scale button,
 .hero-links .link-btn, .opts, .marks i {
   --bd: var(--line); --bw: 2px;
   border: 0; border-radius: 0;
@@ -446,21 +479,23 @@ html:has(dialog[open]) { overflow: hidden; }
 .topbar { position: absolute; inset: 0 0 auto; z-index: 5; background: var(--bar); box-shadow: inset 0 -2px var(--bar-line); }
 .nav { display: flex; align-items: center; justify-content: space-between; min-height: var(--nav-h); gap: 12px; }
 .brand { display: flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; font: 700 31px/1.15 var(--display-font); letter-spacing: -.045em; }
-.brand img { width: 40px; height: 40px; }
+.brand img { flex: none; width: 40px; height: 40px; }
 .nav-right { display: flex; align-items: center; gap: 14px; }
 .nav-link { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 4px; background: none; border: 0; font-size: var(--fs-sm); font-weight: 600; }
 .nav-link[aria-pressed=true] { color: var(--accent); }
-#profileToggle { max-width: 145px; }
+#profileToggle { position: relative; max-width: 10.4em; }
+/* Something is not on the server yet (profile.js). */
+#profileToggle[data-unsaved]::after { content: ''; position: absolute; top: 4px; left: 16px; width: 8px; height: 8px; background: var(--note); clip-path: var(--px-dot, none); }
 #profileToggle span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.count { min-width: 22px; height: 22px; padding: 0 6px; display: inline-grid; place-items: center; background: var(--accent); color: var(--accent-ink); font-size: var(--fs-xs); clip-path: var(--px-small); }
+.count { min-width: 1.7em; min-height: 1.7em; padding: 0 .45em; display: inline-grid; place-items: center; background: var(--accent); color: var(--accent-ink); font-size: var(--fs-xs); clip-path: var(--px-small); }
 .lang { display: flex; gap: 2px; border-left: 1px solid var(--line); padding-left: 10px; }
 .lang button { min-width: 42px; min-height: 44px; background: none; border: 0; font-size: var(--fs-sm); font-weight: 600; color: var(--soft); position: relative; }
 .lang button[aria-pressed=true] { color: var(--ink); }
 .lang button[aria-pressed=true]::after { content: ''; position: absolute; left: calc(50% - 8px); bottom: 6px; width: 16px; height: 2px; background: var(--accent); }
 @media (hover:hover) { .nav-link:hover, .lang button:hover, .text-btn:hover { color: var(--accent); } }
-@media (max-width: 500px) {
-  #profileToggle { justify-content: center; min-width: 40px; }
-  #profileToggle span { max-width: 52px; }
+@media (max-width: 31.25em) {
+  #profileToggle { justify-content: center; }
+  #profileToggle span { max-width: 4.8em; }
 }
 
 /* ------------------------------------------------------------------ hero */
@@ -474,11 +509,10 @@ html:has(dialog[open]) { overflow: hidden; }
   padding-block: var(--nav-h) var(--stool-label-row);
   min-block-size: calc(var(--tall) - var(--sink));
 }
-/* The list of suggestions, while open, lies over the stand, the signs and the dishes. */
-.hero-copy:has(.suggestions:not([hidden])) { z-index: 4; }
 .hero-copy, .hero-tools, .hero-links { pointer-events: none; }
 .search-form, .hero-links > * { pointer-events: auto; }
-.hero-copy { position: relative; z-index: 2; padding-block: clamp(15px, 1.6vw, 26px) calc(142 * var(--px)); }
+/* The two links and the list of suggestions lie over the stand, the signs and the dishes. */
+.hero-copy { position: relative; z-index: 4; padding-block: clamp(15px, 1.6vw, 26px) calc(142 * var(--px)); }
 @media (min-width: 901px) {
   .hero-copy { padding-block-start: 132px; }
 }
@@ -495,8 +529,6 @@ html:has(dialog[open]) { overflow: hidden; }
 @media (max-width: 900px) and (max-height: 480px) { .hero { --px: 1px; } }
 .hero-tools { max-width: 520px; }
 .hero-tools .search-form { margin-top: 0; }
-.hero-note { margin: 0; color: var(--lavender); font-size: var(--fs-sm); font-weight: 600; }
-.hero-note b { color: var(--accent); }
 /* The sun, or the real Moon at its phase, in the sky behind the land. */
 .hero-moon { position: absolute; right: calc(146 * var(--px) - var(--scene-shift)); bottom: calc(220 * var(--px)); width: calc(16 * var(--px)); height: calc(16 * var(--px)); image-rendering: pixelated; }
 /* The search: dark wood with a pixel frame with stepped corners (a ring cut with evenodd) that
@@ -558,7 +590,12 @@ html:has(dialog[open]) { overflow: hidden; }
 [data-weather=overcast] { --gloom: brightness(.9) saturate(.82); } [data-weather=drizzle] { --gloom: brightness(.86) saturate(.76); } [data-weather=rain] { --gloom: brightness(.8) saturate(.7); }
 [data-weather=storm] { --gloom: brightness(.62) saturate(.6); } [data-weather=fog] { --gloom: brightness(1.02) saturate(.5) contrast(.8); } [data-weather=snow] { --gloom: brightness(.9) saturate(.66); }
 .k-back { height: calc(480 * var(--px)); background-image: var(--art-back); }
+/* Where the copy makes the scene taller than the drawing, the wall goes on above it: its top rows once and twice more. */
+.k-back::before, .k-back::after { content: ''; position: absolute; left: 0; right: 0; bottom: calc(420 * var(--px)); height: calc(52 * var(--px));
+  background: var(--art-back) right calc(-1 * var(--scene-shift)) top calc(-60 * var(--px)) / calc(640 * var(--px)) calc(480 * var(--px)) repeat-x; image-rendering: pixelated; }
+.k-back::after { bottom: calc(472 * var(--px)); }
 [data-place=out] .k-back { background-image: var(--art-stall); }
+[data-place=out] .k-back::before, [data-place=out] .k-back::after { content: none; }
 [data-place=out] .k-hang { --art-hang: var(--art-hang-out); }
 .k-moving { width: 100%; height: calc(242 * var(--px)); position: absolute; right: calc(-1 * var(--scene-shift)); bottom: calc(58 * var(--px)); image-rendering: pixelated; }
 [data-moon=no] .hero-moon { display: none; }
@@ -687,8 +724,11 @@ html:has(dialog[open]) { overflow: hidden; }
 @media (max-width: 500px) {
   .hero { --stool-label-row: 40px; }
   .dish-stools { width: calc(100% - 6px); gap: 0; }
-  .dish-stool { --steam-pixel: 2px; }
   .dish-stool-name { padding-inline: 1px; overflow-wrap: anywhere; }
+}
+/* The same small dishes wherever the kitchen is drawn at one screen pixel to one of its own. */
+@media (max-width: 700px), (max-width: 900px) and (max-height: 480px) {
+  .dish-stool { --steam-pixel: 2px; }
   .dish-stool-food { width: 56px; margin-bottom: -7px; }
   .dish-stool-seat { width: 17px; }
 }
@@ -697,8 +737,8 @@ html:has(dialog[open]) { overflow: hidden; }
 }
 /* No room below the counter's edge: the dishes stand on the row of names instead of on stools. */
 @media (min-width: 901px) and (max-height: 914px) { .dish-stool-seat { display: none; } .dish-stool-food { margin-bottom: 0; } }
-@media (max-width: 313px) {
-  .dish-stools { overflow-x: auto; padding-top: 10px; scrollbar-width: none; scroll-snap-type: x proximity; }
+@media (max-width: 19.6em) {
+  .dish-stools { grid-auto-columns: minmax(max(44px, 3.4em), 1fr); overflow-x: auto; padding-top: 10px; scrollbar-width: none; scroll-snap-type: x proximity; }
   .dish-stool { scroll-snap-align: start; }
 }
 /* The drinks stand (tools/drink_stands.py, another one in every theme) stands on the counter left of the stove at the
@@ -998,8 +1038,6 @@ html:has(dialog[open]) { overflow: hidden; }
 @keyframes pantry-art-twinkle { 0% { opacity: 1; } 45% { opacity: .25; } 70% { opacity: 1; } }
 .picker-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 6px; }
 .picker-head h2, .section-head h2 { font: 700 var(--fs-h2)/1.19 var(--display-font); letter-spacing: -.035em; }
-.lede { margin: 0; color: var(--soft); max-width: 60ch; }
-.hint { margin: 6px 0 0; font-size: var(--fs-xs); color: var(--soft); }
 .mini-title { margin: 14px 0 8px; font-size: var(--fs-sm); font-weight: 600; color: var(--lavender); }
 .suggestions {
   position: absolute; z-index: 6; top: calc(100% + 8px); left: 2px; right: 2px; margin: 0; padding: 6px; list-style: none;
@@ -1048,7 +1086,7 @@ summary small { font-weight: 400; color: var(--soft); }
 .catalog-controls { position: relative; margin-top: 78px; padding: 14px clamp(14px, 2vw, 20px) 16px; background: var(--night-glass); scroll-margin-top: 14px; }
 .catalog-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
 .catalog-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 12px; }
-.catalog-heading h2 { font: 700 var(--fs-h2)/1.19 var(--display-font); letter-spacing: -.035em; }
+.catalog-heading h2 { min-width: 0; overflow-wrap: anywhere; font: 700 var(--fs-h2)/1.19 var(--display-font); letter-spacing: -.035em; }
 .catalog-dish-count { color: var(--accent); font-size: var(--fs-sm); font-weight: 700; white-space: nowrap; }
 .catalog-views { display: flex; flex-wrap: wrap; gap: 10px; }
 .catalog-view { min-height: 44px; padding: 5px 14px;
@@ -1068,10 +1106,10 @@ summary small { font-weight: 400; color: var(--soft); }
 .filter-box > .filter-row { margin-top: 14px; }
 .filter-box > .filter-row:first-of-type { margin-top: 18px; }
 .filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-@media (min-width: 621px) { .filter-row:has(> .label) { position: relative; padding-left: 98px; } .filter-row > .label { position: absolute; left: 0; top: 10px; width: 88px; } }
+@media (min-width: 621px) { .filter-row:has(> .label) { position: relative; padding-left: 6.125rem; } .filter-row > .label { position: absolute; left: 0; top: 10px; width: 5.6rem; } }
 .catalog-kinds { margin-block: 12px 4px; }
 .catalog-kinds .seg { min-height: 44px; }
-.filter-row .label { min-width: 84px; font-size: var(--fs-sm); font-weight: 600; color: var(--lavender); margin-right: 4px; }
+.filter-row .label { min-width: 5.25rem; font-size: var(--fs-sm); font-weight: 600; color: var(--lavender); margin-right: 4px; }
 #riceSwitch .seg { display: inline-flex; align-items: center; gap: 7px; }
 #riceSwitch .seg b { font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
 .catalog-tools { grid-area: 1 / 2; justify-self: end; align-self: start; z-index: 1; display: flex; align-items: center; gap: 14px; }
@@ -1086,12 +1124,12 @@ summary small { font-weight: 400; color: var(--soft); }
 .pantry-note strong { color: var(--note); }
 .pantry-note-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
 .pantry-note .pantry-shortcut { margin: 0; }
-.profile-sheet { width: min(480px, 100% - 24px); }
+.profile-sheet { --sheet-width: 480px; }
 .profile-sheet .sheet-head { grid-template-columns: minmax(0, 1fr) auto; }
 /* Two people share the kitchen, drawn as original pixel pets: Hai a black cat chef, Bebi a brown pup with a
    pink bow and an apron. 32px art at 3x. They breathe, blink and wag; hovering makes one hop; the chosen one
    smiles with hearts. Every pixel moves in whole steps, and nothing moves under reduced motion. */
-.profile-people { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+.profile-people { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.4em), 1fr)); gap: 12px; margin-top: 14px; }
 .profile-person { --glow: 104, 146, 255; position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; padding: 10px 8px 14px; background: radial-gradient(90% 70% at 50% 38%, rgba(var(--glow), .3), rgba(var(--glow), .06) 62%, transparent 80%), var(--night-glass); color: var(--ink); text-align: center; cursor: pointer; }
 .pet-bebi { --glow: 255, 128, 176; }
 .profile-person:hover { --bd: var(--edge); }
@@ -1157,19 +1195,17 @@ summary small { font-weight: 400; color: var(--soft); }
 /* ------------------------------------------------------------------ results */
 .results { margin-top: 18px; padding-bottom: 30px; scroll-margin-top: 12px; }
 /* The three suggestion lists as tabs: one list on screen at a time. */
-.tier-tabs { display: flex; gap: 6px; padding-inline: 10px; background: var(--night-glass); overflow-x: auto; scrollbar-width: none; }
+.tier-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding-inline: 10px; background: var(--night-glass); overflow-x: auto; scrollbar-width: none; }
 .tier-tabs::-webkit-scrollbar { display: none; }
 .tier-tab { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 14px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--soft); font-size: var(--fs-md); font-weight: 600; }
-.tier-tab b { min-width: 28px; padding: 0 7px; font-size: var(--fs-xs); background: var(--control); color: var(--ink); clip-path: var(--px-small); }
+.tier-tab b { flex: none; min-width: 28px; padding: 0 7px; font-size: var(--fs-xs); background: var(--control); color: var(--ink); clip-path: var(--px-small); }
 .tier-tab[aria-selected=true] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 800; }
 .tier-tab[aria-selected=true] b { background: var(--accent); color: var(--accent-ink); }
 .tier-tab:disabled { opacity: .45; cursor: default; }
 .tier { margin-top: 18px; }
-.tier > .tier-note { margin: 0 0 12px; color: var(--soft); font-size: var(--fs-sm); }
 .section-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; margin-bottom: 12px; }
 .section-head h2 { font-size: var(--fs-h2); }
-.section-head .tier-note { margin: 0; color: var(--soft); font-size: var(--fs-sm); }
-.badge { display: inline-grid; place-items: center; min-width: 30px; height: 28px; padding: 0 8px; margin-left: 6px; vertical-align: 4px; font-size: var(--fs-sm); background: var(--accent); color: var(--accent-ink); clip-path: var(--px-small); }
+.badge { display: inline-grid; place-items: center; min-width: 30px; min-height: 28px; padding: 0 8px; margin-left: 6px; vertical-align: 4px; font-size: var(--fs-sm); background: var(--accent); color: var(--accent-ink); clip-path: var(--px-small); }
 .tier.near .badge { background: var(--lavender); }
 .tier.new .badge { background: var(--edge); }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 20px; margin: 0; padding: 2px; list-style: none; }
@@ -1205,7 +1241,6 @@ summary small { font-weight: 400; color: var(--soft); }
 .pic-art > .art-mini { position: absolute; z-index: 2; }
 .pic-art > .art { z-index: 2; }
 .pic.live-on > img, .pic.live-on > svg, .pic.live-on::before { opacity: 0; }
-.pic.live-on .pic-note { display: none; }
 /* The pixel picture stands on a table: the plate colour, a shade darker from the edge down. */
 .pic-art { display: grid; place-items: center; background: linear-gradient(transparent 66%, rgb(var(--shade) / .22) 66%), color-mix(in srgb, var(--plate, var(--edge)) var(--mix), var(--pic)); }
 .pic-art .art { width: 46%; height: auto; aspect-ratio: 1; }
@@ -1295,8 +1330,7 @@ summary small { font-weight: 400; color: var(--soft); }
 /* The three slots line up: the name and "Đổi món" on top, then the card. */
 .slot { display: grid; grid-template-rows: auto 1fr; gap: 4px; align-content: start; }
 .slot-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; }
-.slot > .grid { grid-template-columns: minmax(0, 1fr); height: 100%; }
-.slot > .grid > li { height: 100%; }
+.slot > .grid { grid-template-columns: minmax(0, 1fr); }
 .slot-label { font-size: var(--fs-md); font-weight: 700; }
 .slot .card { height: 100%; }
 .slot-empty { display: grid; place-items: center; margin: 2px; padding: 16px; text-align: center; background: var(--panel); border: 0; color: var(--soft); font-size: var(--fs-sm); }
@@ -1304,8 +1338,8 @@ summary small { font-weight: 400; color: var(--soft); }
 /* ------------------------------------------------------------------ dialogs */
 .sheet {
   --sheet-height: min(92vh, 980px);
-  --sheet-border: 0px;
-  width: min(760px, 100% - 24px); max-height: var(--sheet-height);
+  --sheet-border: 0px; --sheet-width: 760px;
+  width: min(var(--sheet-width), 100% - 24px); max-height: var(--sheet-height);
   padding: 0; overflow: hidden; overflow: clip;   /* only .sheet-inner scrolls, never the frame */
   --bd: var(--frame);
   background: var(--night); color: var(--ink);
@@ -1314,15 +1348,18 @@ summary small { font-weight: 400; color: var(--soft); }
 .sheet-inner {
   max-height: calc(var(--sheet-height) - 2 * var(--sheet-border));
   --side: clamp(16px, 3vw, 30px);
-  padding: 0 var(--side) 26px; overflow: auto; overscroll-behavior: contain; scroll-padding-top: 90px;
+  padding: 0 var(--side) 26px; overflow: auto; overscroll-behavior: contain; scroll-padding-top: calc(var(--head, 80px) + 10px);
 }
 .sheet-inner > :first-child:not(.sheet-head), #dishBody > .sheet-photo:first-child { margin-top: 22px; }
 .sheet-head { display: grid; grid-template-columns: 48px minmax(0,1fr) auto; gap: 2px 14px; align-items: start; }
-.sheet-head .icon { width: 48px; height: 48px; grid-row: span 2; }
+.sheet-head .icon { width: 48px; height: 48px; }
 /* The name and the way out stay on top while a long recipe scrolls under them. */
 .sheet-head { position: sticky; z-index: 6; top: 0; margin-inline: calc(-1 * var(--side)); padding: 22px calc(var(--side) + 58px) 10px var(--side); background: var(--night); }
 .sheet-head .close { position: absolute; top: 18px; right: var(--side); --bd: var(--line); }
-.sheet-head .sub { grid-column: 2; margin: 0; color: var(--soft); font-size: var(--fs-sm); }
+/* What kind of dish it is scrolls away under the name; a long name is a little smaller. */
+.sheet .sub { margin: 0; color: var(--soft); font-size: var(--fs-sm); }
+.dish-head { align-items: center; min-height: 80px; }
+.dish-head h2.long { font-size: clamp(1.15rem, 2.4vw, 1.6rem); line-height: 1.2; }
 .plain-head { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
 .sheet-head h2 { font: 700 clamp(1.4rem, 3vw, 2rem)/1.15 var(--display-font); letter-spacing: -.03em; overflow-wrap: break-word; }
 .close { display: grid; place-items: center; width: 44px; height: 44px; background: var(--panel); --bd: var(--panel); }
@@ -1361,16 +1398,22 @@ summary small { font-weight: 400; color: var(--soft); }
 .video { padding: 14px; }
 .player { position: relative; width: min(100%, 325px); aspect-ratio: 9 / 16; margin-top: 10px; background: #000; }
 .player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.video-links { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: var(--fs-sm); }
 .shop-list { display: grid; gap: 2px; margin: 16px 0 0; padding: 0; list-style: none; }
 .shop-list label { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 14px; background: var(--panel); cursor: pointer; }
 .shop-list input { appearance: none; display: grid; place-items: center; flex: none; width: 20px; height: 20px; margin: 0; border: 2px solid var(--edge); cursor: pointer; }
 .shop-list input:checked { border-color: var(--have); background: var(--have); }
 .shop-list input:checked::after { content: ''; width: 12px; height: 9px; background: var(--have-ink); clip-path: polygon(0 45%, 18% 30%, 40% 55%, 82% 0, 100% 18%, 40% 100%); }
-.shop-list .shop-name { font-weight: 600; }
-.shop-list .from { margin-left: auto; font-size: var(--fs-xs); color: var(--soft); text-align: right; }
+.shop-list .shop-name { min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.shop-list .from { min-width: 0; overflow-wrap: anywhere; margin-left: auto; font-size: var(--fs-xs); color: var(--soft); text-align: right; }
 .shop-list .done .shop-name { text-decoration: line-through; color: var(--soft); }
 .shop-list .done .icon { opacity: .45; }
+
+/* A window too low for a name that stays (a phone on its side, very large text): the panel fills it, and only the way out stays. */
+@media (max-height: 30em) {
+  .sheet:not(.theme-sheet) { --sheet-height: 100dvh; height: 100dvh; margin-block: 0; }
+  .sheet:not(.theme-sheet) .sheet-head { position: relative; }
+  .sheet:not(.theme-sheet) .sheet-head .close { position: fixed; top: 12px; right: calc(50% - min(var(--sheet-width), 100vw - 24px) / 2 + 14px); }
+}
 
 /* ------------------------------------------------------------------ footer */
 .footer { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px clamp(12px, 3vw, 22px); padding: 18px 0 40px; border-top: 1px solid var(--line); margin-top: 30px; font-size: var(--fs-sm); color: var(--soft); }
@@ -1408,9 +1451,9 @@ summary small { font-weight: 400; color: var(--soft); }
   .marks { top: 6px; left: 6px; }
   .tier-tab { padding: 6px 10px; font-size: var(--fs-sm); }
   /* All three tabs fit on one line with their short names, nothing hidden off the edge. */
-  .tier-tabs { gap: 2px; }
-  .tier-tab { flex: 1 1 auto; justify-content: center; gap: 5px; padding-inline: 4px; min-width: 0; white-space: nowrap; }
-  .tier-tab b { min-width: 0; padding: 0 5px; }
+  .tier-tabs { flex-wrap: nowrap; gap: 2px; }
+  .tier-tab { flex: 1 1 auto; justify-content: center; gap: 5px; padding-inline: 4px; min-width: 0; line-height: 1.2; }
+  .tier-tab b { min-width: 0; padding: 0 5px; line-height: 1.55; }
   .brand span { display: none; }
   .footer-brand span { display: inline; }
   .nav-right { gap: 6px; }
@@ -1435,6 +1478,11 @@ summary small { font-weight: 400; color: var(--soft); }
   .catalog-tools .pantry-dish-types { gap: 5px; padding-inline: 7px 9px; }
   .ing-table .kind { min-width: 100%; }
 }
+/* Very large text: one tab, one label, one button below the other. */
+@media (max-width: 19em) {
+  .tier-tabs, .shop-list label { flex-wrap: wrap; }
+  .sheet-main .sheet-actions { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 370px) {
   .tier-tab { gap: 3px; font-size: .8125rem; }
   .hero .hero-links { gap: 6px; }
@@ -1444,29 +1492,22 @@ summary small { font-weight: 400; color: var(--soft); }
   .catalog-tools .pantry-dish-trigger-art { display: none; }
   .catalog-tools .pantry-dish-types { grid-template-columns: minmax(0, 1fr) auto; }
   #pantryDishTypeValue { overflow-wrap: normal; }
-  .catalog-sort select { padding-inline: 10px 22px; background-position: right 9px center; }
+  .catalog-sort select { padding-inline: 10px 22px; background-position: right 9px center; font-size: var(--fs-sm); }
 }
+@media (max-width: 345px) { .tier-tab { padding-inline: 2px; } }
 @media (max-width: 345px) { .results [data-meta=kcal] .card-meta-icon { display: none; } }
 /* A clip that would not load leaves only its note, not an empty screen. */
 .vid .player:has(.vid-fail) { aspect-ratio: auto; height: 64px; min-height: 0; }
-@media (pointer: coarse) { .seg, .chip, .vid-tab, .btn-small { min-height: 44px; } }
+@media (pointer: coarse) {
+  .seg, .chip, .vid-tab, .btn-small, .text-btn, .catalog-heading .text-btn, .group-tabs button, summary, .suggestions li, .toast button { min-height: 44px; }
+  .chosen-chip .pin { width: 44px; min-height: 44px; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
-@media print {
-  .hero, .sky-bed, .topbar, .catalog-controls, .picker, .footer, .ctx, .toast { display: none; }
-  body { background: #fff; color: #000; }
-}
-
-/* Pantry the cook chooses (nothing assumed), the saved note, and the label on stand-in photos. */
-.pantry-actions { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 6px 0 4px; }
-.saved-note { margin: 8px 0 0; color: var(--have); font-size: var(--fs-sm); font-weight: 600; }
-.tier > .tier-note.nudge { color: var(--accent); }
-.pic-note { position: absolute; left: 0; bottom: 0; padding: 3px 8px; background: rgba(5,6,8,.78); color: #fffaf2; font-size: .72rem; line-height: 1.3; }
-
 /* The options menu: right click, a long press, or the card's options button. */
 .ctx {
-  position: fixed; z-index: 50; min-width: 240px; max-width: min(320px, calc(100vw - 16px)); padding: 6px;
+  position: fixed; z-index: 50; min-width: 240px; max-width: min(320px, calc(100vw - 16px)); max-height: calc(100dvh - 16px); padding: 6px; overflow: auto; overscroll-behavior: contain;
   background: var(--panel); --bd: var(--frame); --in: 0 14px 34px rgb(var(--shade) / .5);
 }
 .ctx-title { margin: 4px 10px 6px; font: 700 1.02rem/1.25 var(--display-font); letter-spacing: -.02em; color: var(--ink); }
@@ -1493,7 +1534,7 @@ summary small { font-weight: 400; color: var(--soft); }
 .chip.no-eat::after { content: ''; width: 9px; height: 2px; background: currentColor; }
 
 /* Dish sheet with a video: the preview first, beside the facts on wide screens, above them on phones. */
-.sheet:has(.sheet-cols.has-video) { width: min(900px, 100% - 24px); }
+.sheet:has(.sheet-cols.has-video) { --sheet-width: 900px; }
 .sheet-cols.has-video { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 4px 28px; align-items: start; }
 .sheet-video .video { padding: 0; }
 .sheet-video .player { width: 100%; }
@@ -1512,7 +1553,7 @@ summary small { font-weight: 400; color: var(--soft); }
 .tu-open-text b { font-size: var(--fs-sm); line-height: 1.3; overflow-wrap: anywhere; }
 .tu-open-text small { color: var(--soft); font-size: var(--fs-xs); line-height: 1.3; }
 .tu-open-cta { color: var(--accent); font-size: var(--fs-sm); font-weight: 700; white-space: nowrap; }
-.tu-sheet { width: min(910px, 100% - 24px); }
+.tu-sheet { --sheet-width: 910px; }
 .tu-head { grid-template-columns: 29px minmax(0, 1fr) auto; align-items: center; gap: 10px; }
 .tu-head-art { width: 27px; height: 46px; background: var(--art-fridge) 100% 0 / 200% 100%; image-rendering: pixelated; }
 .tu-head h2 { margin: 0; }
@@ -1608,7 +1649,7 @@ summary small { font-weight: 400; color: var(--soft); }
 @keyframes tu-drop { 0% { transform: translateY(-26px); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; } }
 .tu-toast { position: absolute; bottom: 10px; width: max-content; max-width: calc(100% - 16px); }
 @media (max-width: 640px) {
-  .tu-sheet .sheet-inner { padding: 14px 12px 18px; }
+  .tu-sheet .sheet-inner { --side: 12px; padding-bottom: 18px; }
   .tu-cab { grid-template-columns: minmax(0, 1fr); }
   #tuCab .tu-box { min-height: 126px; }
   #tuQuick .tu-items { grid-template-columns: repeat(auto-fill, minmax(min(100%, 115px), 1fr)); }
@@ -1661,7 +1702,8 @@ summary small { font-weight: 400; color: var(--soft); }
 .rc-scale button { display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0;
   background: var(--control); --bd: var(--control); color: var(--ink); font-weight: 700; font-size: 1.12rem; line-height: 1; }
 .rc-scale button:disabled { opacity: .42; cursor: default; }
-.rc-loading { margin: 12px 0 0; color: var(--soft); font-size: var(--fs-sm); }
+.rc-loading, .rc-note { margin: 12px 0 0; color: var(--soft); font-size: var(--fs-sm); }
+.rc-loading + .btn { margin-top: 12px; }
 .rc-section { margin-top: 24px; }
 .rc-section h4 { font-size: var(--fs-md); }
 .rc-amounts { width: 100%; margin: 12px 0 0; border-collapse: separate; border-spacing: 0; table-layout: fixed; overflow: hidden;
@@ -1678,14 +1720,10 @@ summary small { font-weight: 400; color: var(--soft); }
 .rc-mark.have { color: var(--have); }
 .rc-mark.miss { color: var(--miss); }
 .rc-step-head { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; }
-.rc-progress, .rc-hint { margin: 0; font-size: var(--fs-xs); color: var(--lavender); }
+.rc-progress { margin: 0; font-size: var(--fs-xs); color: var(--lavender); }
 .rc-progress { font-variant-numeric: tabular-nums; }
 .rc-steps { display: grid; gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }
 .rc-method { container-type: inline-size; --step-gap: 10px; --step-columns: 27px minmax(0, 1fr) clamp(6.25rem, 26%, 9rem) 17px; }
-.rc-step-columns { display: flex; justify-content: space-between; gap: var(--step-gap); margin: 10px 0 0;
-  padding: 6px calc(27px + var(--step-gap)) 6px 10px;
-  background: var(--control); --bd: var(--control); color: var(--lavender);
-  font-size: var(--fs-xs); font-weight: 700; }
 .has-step-time .rc-steps { margin-top: 10px; }
 .rc-step { display: grid; grid-template-columns: 27px minmax(0, 1fr) 17px; gap: var(--step-gap); align-items: start; width: 100%; min-height: 50px;
   padding: 10px; background: var(--panel); --bd: var(--panel); color: var(--ink);
@@ -1697,10 +1735,8 @@ summary small { font-weight: 400; color: var(--soft); }
 .rc-check { grid-column: -2; grid-row: 1; display: grid; place-items: center; width: 17px; height: 17px; margin-top: 2px;
   border: 2px solid var(--edge); font-weight: 800; line-height: 1; }
 @container (min-width: 24rem) {
-  .has-step-time .rc-step, .rc-step-columns { grid-template-columns: var(--step-columns); }
-  .rc-step-columns { display: grid; padding-right: 10px; }
-  .rc-step-columns span:first-child { grid-column: 1 / 3; }
-  .rc-step-columns span:last-child, .rc-step-time { grid-column: 3; grid-row: 1; text-align: right; }
+  .has-step-time .rc-step { grid-template-columns: var(--step-columns); }
+  .rc-step-time { grid-column: 3; grid-row: 1; text-align: right; }
 }
 .rc-step[aria-pressed=true] { --bd: color-mix(in srgb, var(--have) 38%, var(--panel)); background: color-mix(in srgb, var(--have) 13%, var(--panel)); color: var(--soft); }
 .rc-step[aria-pressed=true] .rc-order { background: var(--have); color: var(--have-ink); }
@@ -1720,25 +1756,27 @@ summary small { font-weight: 400; color: var(--soft); }
   .rc-method { --step-gap: 8px; }
 }
 /* With a video, the video stays in view while you read the steps. */
-@media (min-width: 721px) { .sheet-video { position: sticky; top: 84px; } }
-/* Compact home navigation keeps the same controls at phone widths. */
-@media (max-width: 500px) {
+@media (min-width: 721px) and (min-height: 30.01em) { .sheet-video { position: sticky; top: calc(var(--head, 80px) + 4px); } }
+/* Compact home navigation keeps the same controls at phone widths (in em: large text needs the room as well). */
+@media (max-width: 31.25em) {
   .nav { gap: 6px; }
   .nav-right { gap: 4px; }
   .nav-link, .lang button, #profileToggle { min-width: 44px; }
   /* Each control is its icon over its name, so four of them and the languages fit without a second line. */
   .nav-link { position: relative; flex-direction: column; justify-content: center; gap: 3px; min-height: 48px; padding: 0 2px; font-size: .6875rem; line-height: 1.2; white-space: nowrap; }
   .nav-link .ico { width: 16px; height: 16px; }
-  .brand img { flex: none; width: 36px; height: 36px; }
+  .brand { justify-content: center; min-width: 44px; min-height: 44px; }
+  .brand img { width: 36px; height: 36px; }
+  .brand span { display: none; }
   .lang { gap: 0; padding-left: 2px; }
-  .lang button { min-width: 38px; }
+  .lang button { min-width: 42px; min-height: 48px; }
   .nav-link .count { position: absolute; top: 1px; right: -2px;
-    min-width: 15px; height: 15px; padding: 0 3px; font-size: .625rem; }
+    min-width: 1.5em; min-height: 1.5em; padding: 0 .3em; font-size: .625rem; line-height: 1.5; }
 }
-@media (max-width: 370px) {
+@media (max-width: 23.2em) {
+  .nav { gap: 0; width: 100%; padding-inline: 6px; }
   .nav-right { gap: 0; }
-  .nav-link, #profileToggle { min-width: 40px; }
-  .lang button { min-width: 34px; }
+  .lang button { min-width: min(44px, 12vw); }
   #shopButton [data-t], #savedButton [data-t], #themeButton [data-t], #profileToggle span {
     position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
     overflow: hidden; clip-path: inset(50%); white-space: nowrap;
@@ -1772,7 +1810,7 @@ summary small { font-weight: 400; color: var(--soft); }
 /* ------------------------------------------------------------------ themes
    The picker: a small view of every kitchen (thumb.png, tools/theme_scenes.py), indoors above outdoors, shown pixel for
    pixel. The season's card comes first; under it, once chosen, the seasons and festivals to look ahead. */
-.theme-sheet { width: min(1080px, 100% - 24px); }
+.theme-sheet { --sheet-width: 1080px; }
 /* On a phone it is a drawer: the kitchen above shows each new look at once. */
 @media (max-width: 700px) {
   .theme-sheet { --sheet-height: 52dvh; width: 100%; max-width: none; margin: auto 0 0; }
@@ -1798,7 +1836,7 @@ summary small { font-weight: 400; color: var(--soft); }
 .theme-pick i { display: block; width: 152px; height: 110px; background: var(--line) 50% 0 / 152px 220px;
   box-shadow: 0 -3px var(--bd), 0 3px var(--bd), -3px 0 var(--bd), 3px 0 var(--bd); --bd: var(--line); }
 [data-place=out] .theme-pick i { background-position: 50% 100%; }
-.theme-pick b { font-weight: 600; }
+.theme-pick b { max-width: 100%; font-weight: 600; overflow-wrap: anywhere; }
 .theme-pick[aria-pressed=true] b { color: var(--accent); }
 .theme-pick[aria-pressed=true] i { --bd: var(--accent); }
 .theme-pick:focus-visible { outline-offset: 5px; }
@@ -1810,7 +1848,7 @@ summary small { font-weight: 400; color: var(--soft); }
   .theme-season .theme-pick { width: calc(50% - 7px); }
 }
 /* One switch stops every animation, like the system setting does. */
-html[data-motion=off] *, html[data-motion=off] *::before, html[data-motion=off] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+html[data-motion=off], html[data-motion=off] *, html[data-motion=off] *::backdrop, html[data-motion=off] *::before, html[data-motion=off] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 /* The new theme opens as a circle from the pressed button (theme.js); the old one waits underneath. */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
@@ -1858,10 +1896,42 @@ html[data-motion=off] *, html[data-motion=off] *::before, html[data-motion=off] 
    Drawings made for the night: no moon by day, and glass buttons on photos need a clear edge. */
 [data-scheme=light] .pantry-art-moon { display: none; }
 [data-scheme=light] .opts { background: var(--over); --bd: var(--line); }
+
+/* On paper: the open recipe or shopping list alone, whole, dark on white. */
+@media print {
+  .hero, .sky-bed, .topbar, .catalog-controls, .picker, .footer, .ctx, .toast, .skip-link { display: none; }
+  html { --page: #fff !important; --night: #fff !important; --night-glass: #fff !important; --panel: #fff !important; --control: #fff !important; --raised: #fff !important; --pic: #fff !important;
+    --ink: #000 !important; --soft: #333 !important; --lavender: #333 !important; --accent: #000 !important; --have: #000 !important; --miss: #000 !important; --note: #000 !important; --love: #000 !important;
+    --line: #bbb !important; --edge: #777 !important; --frame: #bbb !important; --shade: 0 0 0 !important; color-scheme: light; }
+  html, html:has(dialog[open]) { overflow: visible; }
+  body { background: #fff; color: #000; }
+  body:has(dialog[open]) > :not(dialog[open]) { display: none !important; }
+  .sheet[open], .sheet[open]:not(.theme-sheet) { position: absolute; inset: 0 0 auto; width: 100%; max-width: none; height: auto; max-height: none; margin: 0; overflow: visible; box-shadow: none; transform: none; transition: none; }
+  .sheet::backdrop { display: none; }
+  .sheet-inner { max-height: none; padding: 0; overflow: visible; }
+  .sheet-head { position: static; margin: 0; padding: 0 0 8px; }
+  .sheet .close, .sheet-actions, .sheet-video, .sheet-photo, .vid, .recipe-swaps, .rc-pantry, .rc-scale button, .rc-progress, .rc-check, .sheet .toast { display: none !important; }
+  .sheet-cols.has-video { display: block; }
+  .rc-step, .rc-amounts tr, .shop-list li, .rc-tip { break-inside: avoid; }
+  .rc-step, .rc-amounts, .rc-fact { box-shadow: none; }
+  .rc-step { padding-inline: 0; }
+}
+/* Windows high contrast takes shadows and colours away: edges are borders, and what is chosen has the system's own colour. */
+@media (forced-colors: active) {
+  .picker, .catalog-controls, .card, .mam, .sheet, .ctx, .toast, .suggestions, .empty, .pantry-note, .btn, .chip, .chosen-chip, .seg, .close, .catalog-view, .filter-box > summary, .group-tabs button, .vid-tab, .tu-open,
+  .tu-add, .tu-item, .pantry-dish-types, .pantry-dish-list, .profile-person, .rc-fact, .rc-amounts, .rc-step, .rc-scale button, .hero-links .link-btn, .opts, .search-bundle, .tier-tab, .k-sign, .drinks-counter-copy,
+  .theme-pick i, .theme-motion i, .nav-link, .lang button { border: 1px solid; }
+  .chosen-chip .chip, .chosen-chip .pin { border: 0; }
+  :is(button, [role=option], [role=tab]):is([aria-pressed=true], [aria-selected=true]):not(.dish-stool, .theme-pick, .rc-step, .profile-person), .dish-stool[aria-pressed=true] .dish-stool-name, .theme-pick[aria-pressed=true] b,
+  .rc-step[aria-pressed=true] .rc-check, .profile-person[aria-pressed=true] .pet-name, .theme-motion[aria-checked=true] i, .drinks-counter[aria-pressed=true] .drinks-counter-copy { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  summary::before, .tag.have::before, .theme-motion i::after, .chip.no-eat::after { forced-color-adjust: none; background: CanvasText; }
+  .shop-list input:checked { forced-color-adjust: none; border-color: Highlight; background: Highlight; }
+  .shop-list input:checked::after { background: HighlightText; }
+}
 </style>
-  <script defer src="js/sky.js?v=3b225dc3"></script>
-  <script defer src="js/data.js?v=2c78cb53"></script>
-  <script defer src="js/app.js?v=50f0cd0b"></script>
+  <script defer src="js/sky.js?v=6b8cd451"></script>
+  <script defer src="js/data.js?v=f2c48ebf"></script>
+  <script defer src="js/app.js?v=23ae6666"></script>
 </head>
 <body>
   <svg id="pixelSymbols" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -1888,6 +1958,7 @@ html[data-motion=off] *, html[data-motion=off] *::before, html[data-motion=off] 
 <symbol id="ic-banh" viewBox="0 0 12 12"><path fill="#2b1a3a" d="M3 1h6v1h-6zM1 2h2v1h-2zM9 2h2v1h-2zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM11 4h1v1h-1zM0 5h2v1h-2zM10 5h2v1h-2zM0 6h1v1h-1zM2 6h2v1h-2zM8 6h2v1h-2zM11 6h1v1h-1zM0 7h1v1h-1zM5 7h2v1h-2zM11 7h1v1h-1zM1 8h1v1h-1zM10 8h1v1h-1zM2 9h8v1h-8z"/><path fill="#e0973f" d="M3 2h6v1h-6zM1 3h2v1h-2zM4 3h4v1h-4zM9 3h2v1h-2zM2 4h4v1h-4zM7 4h3v1h-3zM4 5h4v1h-4z"/><path fill="#ffd23f" d="M3 3h1v1h-1zM8 3h1v1h-1zM6 4h1v1h-1z"/><path fill="#b8692a" d="M1 4h1v1h-1zM10 4h1v1h-1zM2 5h2v1h-2zM8 5h2v1h-2zM4 6h4v1h-4z"/><path fill="#5fbf6a" d="M1 6h1v1h-1zM1 7h2v1h-2zM2 8h2v1h-2z"/><path fill="#ef7f93" d="M10 6h1v1h-1zM7 7h3v1h-3zM6 8h2v1h-2z"/><path fill="#a6ea9e" d="M3 7h2v1h-2zM4 8h2v1h-2z"/><path fill="#c9566c" d="M10 7h1v1h-1zM8 8h2v1h-2z"/></symbol>
 <symbol id="ic-chao" viewBox="0 0 12 12"><path fill="#5fbf6a" d="M4 1h1v1h-1zM5 3h1v1h-1zM8 4h1v1h-1z"/><path fill="#2b1a3a" d="M3 2h5v1h-5zM2 3h1v1h-1zM9 3h1v1h-1zM1 4h1v1h-1zM10 4h1v1h-1zM0 5h12v1h-12zM0 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM11 7h1v1h-1zM1 8h1v1h-1zM10 8h1v1h-1zM2 9h8v1h-8z"/><path fill="#fffaf2" d="M3 3h2v1h-2zM6 3h3v1h-3zM2 4h1v1h-1zM4 4h4v1h-4zM9 4h1v1h-1z"/><path fill="#f1e3c6" d="M3 4h1v1h-1z"/><path fill="#7d89d4" d="M1 6h10v1h-10zM1 7h1v1h-1zM3 7h2v1h-2zM6 7h2v1h-2zM9 7h2v1h-2zM2 8h8v1h-8z"/><path fill="#aab3f0" d="M2 7h1v1h-1zM5 7h1v1h-1zM8 7h1v1h-1z"/></symbol>
 <symbol id="ic-trang-mieng" viewBox="0 0 12 12"><path fill="#2b1a3a" d="M2 0h8v1h-8zM2 1h1v1h-1zM10 1h1v1h-1zM2 2h1v1h-1zM9 2h1v1h-1zM2 3h1v1h-1zM9 3h1v1h-1zM2 4h1v1h-1zM9 4h1v1h-1zM2 5h1v1h-1zM9 5h1v1h-1zM2 6h1v1h-1zM9 6h1v1h-1zM2 7h1v1h-1zM9 7h1v1h-1zM2 8h1v1h-1zM9 8h1v1h-1zM3 9h6v1h-6zM4 10h1v1h-1zM7 10h1v1h-1zM3 11h6v1h-6z"/><path fill="#d4dafc" d="M3 1h7v1h-7zM5 10h2v1h-2z"/><path fill="#fffaf2" d="M3 2h6v1h-6z"/><path fill="#ffd23f" d="M3 3h6v1h-6zM3 4h6v1h-6z"/><path fill="#5fbf6a" d="M3 5h6v1h-6zM3 6h6v1h-6z"/><path fill="#b8664a" d="M3 7h6v1h-6zM3 8h6v1h-6z"/></symbol>
+<symbol id="ic-do-uong" viewBox="0 0 12 12"><path fill="#e5533d" d="M8 0h2v1h-2zM7 1h2v1h-2zM7 2h1v1h-1zM6 3h2v1h-2zM6 4h2v1h-2z"/><path fill="#2b1a3a" d="M1 2h6v1h-6zM8 2h3v1h-3zM1 3h1v1h-1zM10 3h1v1h-1zM2 4h1v1h-1zM10 4h1v1h-1zM2 5h1v1h-1zM10 5h1v1h-1zM2 6h1v1h-1zM10 6h1v1h-1zM2 7h1v1h-1zM10 7h1v1h-1zM3 8h1v1h-1zM9 8h1v1h-1zM3 9h1v1h-1zM9 9h1v1h-1zM3 10h1v1h-1zM9 10h1v1h-1zM4 11h5v1h-5z"/><path fill="#fffaf2" d="M2 3h4v1h-4zM8 3h2v1h-2zM4 4h1v1h-1zM4 5h2v1h-2zM5 7h1v1h-1zM8 8h1v1h-1z"/><path fill="#f6d9a0" d="M3 4h1v1h-1zM5 4h1v1h-1zM8 4h2v1h-2zM3 5h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1z"/><path fill="#e0973f" d="M7 5h2v1h-2zM3 6h7v1h-7zM3 7h1v1h-1zM6 7h4v1h-4zM4 8h3v1h-3z"/><path fill="#d4dafc" d="M4 7h1v1h-1zM7 8h1v1h-1z"/><path fill="#b8692a" d="M4 9h5v1h-5zM4 10h5v1h-5z"/></symbol>
 
 <!-- Original 28 by 20 drawings for the kitchen's dish filters. -->
 <symbol id="dish-pixel-steak" viewBox="0 0 28 20">
@@ -2091,7 +2162,7 @@ html[data-motion=off] *, html[data-motion=off] *::before, html[data-motion=off] 
       <div class="nav-right">
         <button type="button" class="nav-link" id="shopButton"><svg class="ico" aria-hidden="true"><use href="#px-basket"/></svg><span data-t="shop">Đi chợ</span><b class="count" id="shopCount" hidden>0</b></button>
         <button type="button" class="nav-link" id="savedButton" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#px-bookmark"/></svg><span data-t="saved">Đã lưu</span><b class="count" id="savedCount" hidden>0</b></button>
-        <button type="button" class="nav-link" id="profileToggle" aria-haspopup="dialog" hidden><svg class="ico" id="profileIcon" aria-hidden="true" viewBox="0 0 14 14"><path fill="currentColor" d="M5 1h4v1h1v5H9v1H5V7H4V2h1zm0 2v3h4V3zm-2 6h8v1h2v3H1v-3h2zm1 1v1H2v1h10v-1h-2v-1z"/></svg><svg class="pet pet-mini" id="profileMini" viewBox="4 0 25 25" shape-rendering="crispEdges" aria-hidden="true" focusable="false" hidden></svg><span>Hồ sơ</span></button>
+        <button type="button" class="nav-link" id="profileToggle" aria-haspopup="dialog"><svg class="ico" id="profileIcon" aria-hidden="true" viewBox="0 0 14 14"><path fill="currentColor" d="M5 1h4v1h1v5H9v1H5V7H4V2h1zm0 2v3h4V3zm-2 6h8v1h2v3H1v-3h2zm1 1v1H2v1h10v-1h-2v-1z"/></svg><svg class="pet pet-mini" id="profileMini" viewBox="4 0 25 25" shape-rendering="crispEdges" aria-hidden="true" focusable="false" hidden></svg><span>Hồ sơ</span></button>
         <button type="button" class="nav-link" id="themeButton" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#px-brush"/></svg><span data-t="theme">Giao diện</span></button>
         <div class="lang" role="group" aria-label="Ngôn ngữ / Language">
           <button type="button" id="viButton" lang="vi" aria-pressed="true">VI</button>
@@ -2115,7 +2186,7 @@ html[data-motion=off] *, html[data-motion=off] *::before, html[data-motion=off] 
               <input id="ingSearch" class="search" type="search" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="suggestions" aria-autocomplete="list" placeholder="Nguyên liệu hoặc món">
               <button type="submit" class="btn btn-primary" data-t="searchDishes">Tìm</button>
             </div>
-            <ul id="suggestions" class="suggestions" role="listbox" hidden></ul>
+            <ul id="suggestions" class="suggestions" role="listbox" aria-label="Gợi ý" hidden></ul>
           </form>
           <div class="hero-links">
             <button type="button" class="link-btn" id="pickButton"><svg class="ico" aria-hidden="true"><use href="#px-dice"/></svg><span data-t="pick">Chọn hộ mình</span></button>
@@ -2166,7 +2237,7 @@ html[data-motion=off] *, html[data-motion=off] *::before, html[data-motion=off] 
           <h2 id="pickerTitle" data-t="pickerTitle">Trong bếp có gì?</h2>
           <button type="button" class="tu-open" data-tu-open aria-haspopup="dialog">
             <svg class="tu-ic" aria-hidden="true"><use href="#px-fridge"/></svg>
-            <span class="tu-open-text"><b id="homeKitchenTitle" data-t="tuTitle">Tủ bếp nhà bạn</b><small id="tuSummary"></small></span>
+            <span class="tu-open-text"><b id="homeKitchenTitle" data-t="tuTitle">Tủ bếp nhà bạn</b><small id="tuSummary"><span lang="vi">Chưa có gì</span><span lang="en">Nothing yet</span></small></span>
             <span class="tu-open-cta"><span data-t="tuOpenShort">Mở tủ</span> <span aria-hidden="true">→</span></span>
           </button>
         </div>
@@ -2176,12 +2247,12 @@ html[data-motion=off] *, html[data-motion=off] *::before, html[data-motion=off] 
         </div>
         <div class="quick">
           <h3 class="mini-title" data-t="quick">Hay có trong tủ</h3>
-          <ul class="chips" id="quickList"></ul>
+          <ul class="chips" id="quickList"><li><button type="button" class="chip" tabindex="-1"><span class="icon"></span><span lang="vi">thịt gà</span><span lang="en">chicken</span></button></li><li><button type="button" class="chip" tabindex="-1"><span class="icon"></span><span lang="vi">thịt heo</span><span lang="en">pork</span></button></li><li><button type="button" class="chip" tabindex="-1"><span class="icon"></span><span lang="vi">thịt bò</span><span lang="en">beef</span></button></li><li><button type="button" class="chip" tabindex="-1"><span class="icon"></span><span lang="vi">trứng</span><span lang="en">eggs</span></button></li><li><button type="button" class="chip" tabindex="-1"><span class="icon"></span><span lang="vi">cá</span><span lang="en">fish</span></button></li><li><button type="button" class="chip" tabindex="-1"><span class="icon"></span><span lang="vi">tôm</span><span lang="en">shrimp</span></button></li><li><button type="button" class="chip" tabindex="-1"><span class="icon"></span><span lang="vi">đậu hũ</span><span lang="en">tofu</span></button></li><li><button type="button" class="chip" tabindex="-1"><span class="icon"></span><span lang="vi">mực</span><span lang="en">squid</span></button></li><li><button type="button" class="chip" tabindex="-1"><span class="icon"></span><span lang="vi">thịt ba chỉ</span><span lang="en">pork belly</span></button></li><li><button type="button" class="chip" tabindex="-1"><span class="icon"></span><span lang="vi">sườn non</span><span lang="en">pork spare ribs</span></button></li><li><button type="button" class="chip" tabindex="-1"><span class="icon"></span><span lang="vi">rau muống</span><span lang="en">water spinach</span></button></li><li><button type="button" class="chip" tabindex="-1"><span class="icon"></span><span lang="vi">cà chua</span><span lang="en">tomato</span></button></li><li><button type="button" class="chip" tabindex="-1"><span class="icon"></span><span lang="vi">bắp cải</span><span lang="en">cabbage</span></button></li><li><button type="button" class="chip" tabindex="-1"><span class="icon"></span><span lang="vi">khoai tây</span><span lang="en">potato</span></button></li><li><button type="button" class="chip" tabindex="-1"><span class="icon"></span><span lang="vi">nấm</span><span lang="en">mushrooms</span></button></li><li><button type="button" class="chip" tabindex="-1"><span class="icon"></span><span lang="vi">giá đỗ</span><span lang="en">bean sprouts</span></button></li><li><button type="button" class="chip" tabindex="-1"><span class="icon"></span><span lang="vi">cải ngọt</span><span lang="en">choy sum</span></button></li><li><button type="button" class="chip" tabindex="-1"><span class="icon"></span><span lang="vi">bí đỏ</span><span lang="en">pumpkin</span></button></li><li><button type="button" class="chip" tabindex="-1"><span class="icon"></span><span lang="vi">mì gói</span><span lang="en">instant noodles</span></button></li><li><button type="button" class="chip" tabindex="-1"><span class="icon"></span><span lang="vi">bún</span><span lang="en">rice vermicelli</span></button></li><li><button type="button" class="chip" tabindex="-1"><span class="icon"></span>bacon</button></li></ul>
         </div>
         <details class="groups" id="groupsBox">
           <summary data-t="allIngredients">Tất cả nguyên liệu theo nhóm</summary>
           <div class="group-tabs" role="group" id="groupTabs"></div>
-          <ul class="chips group-list" id="groupList" role="tabpanel"></ul>
+          <ul class="chips group-list" id="groupList"></ul>
         </details>
       </section>
     </div>
@@ -2592,6 +2663,7 @@ html[data-motion=off] *, html[data-motion=off] *::before, html[data-motion=off] 
   </dialog>
   <dialog class="sheet" id="shopDialog" aria-labelledby="shopTitle">
     <div class="sheet-inner" id="shopBody"></div>
+    <div class="toast tu-toast" id="shopToast" role="status" aria-live="polite" hidden></div>
   </dialog>
   <dialog class="sheet profile-sheet" id="profileDialog" aria-labelledby="profileTitle">
     <div class="sheet-inner">

@@ -372,7 +372,8 @@ window.BEBI_FIGURES = [{"vi":"Tiên Nữ","en":"Andromeda","lines":[[189,104,48,
   function fit(wide, high) {
     if (!field || !wide || !high) return;
     const pixel = wide < 700 ? 2 : 3, w = Math.ceil(wide / pixel), h = Math.ceil(high / pixel);
-    if (w !== north.width || h !== north.height) { field.width = w; field.height = h; north.width = w; north.height = h; north.pixel = pixel; }
+    north.pixel = pixel;
+    if (w !== north.width || h !== north.height) { field.width = w; field.height = h; north.width = w; north.height = h; }
     dress();
   }
   function dress() {
@@ -494,7 +495,7 @@ window.BEBI_FIGURES = [{"vi":"Tiên Nữ","en":"Andromeda","lines":[[189,104,48,
     mx.clearRect(0, 0, moonCanvas.width, moonCanvas.height);
     if (NAU_THEME.when !== 'night') { stamp(mx, SUN_FACE, SUN[NAU_THEME.when], 0, 0); return; }
     const {lit, waxing} = sunMoon(skyNow()), S = moonCanvas.width, c = S / 2, Rr = S / 2 - 2;
-    const e = 1 - 2 * lit, toward = waxing ? 0 : Math.PI, cos = Math.cos(toward), sin = Math.sin(toward);
+    const e = 1 - 2 * lit, toward = waxing !== NAU_THEME.spot[0] < 0 ? 0 : Math.PI, cos = Math.cos(toward), sin = Math.sin(toward);
     mx.clearRect(0, 0, S, S);
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
       const dx = (x + .5 - c) / Rr, dy = (y + .5 - c) / Rr, d2 = dx * dx + dy * dy;
@@ -657,7 +658,7 @@ window.BEBI_FIGURES = [{"vi":"Tiên Nữ","en":"Andromeda","lines":[[189,104,48,
   const GLOOM = {overcast: [.9, .82], drizzle: [.86, .76], rain: [.8, .7], storm: [.62, .6], fog: [1, .5], snow: [.9, .66]};
   let dyed = '';
   function dye() {
-    const [bright, colour] = GLOOM[air.none ? '' : air.kind] || [1, 1], key = asked + bright;
+    const [bright, colour] = GLOOM[air.none ? '' : air.kind] || [1, 1], key = [asked, bright, colour].join();
     if (!drawn || key === dyed) return;
     dyed = key; sheet = drawn;
     if (bright === 1 && colour === 1) return;
@@ -888,7 +889,7 @@ window.BEBI_FIGURES = [{"vi":"Tiên Nữ","en":"Andromeda","lines":[[189,104,48,
       asked = src; sheet = drawn = null; cast = [];
       const image = new Image(); image.src = src;
       Promise.all([fetch(NAU_THEME.url(theme, `land-${when}`).replace('.png', '.json')).then(r => r.json()), image.decode()])
-        .then(([list]) => { if (asked === src) { cast = list; drawn = image; dye(); draw(performance.now()); } }).catch(() => { /* the place stands still */ });
+        .then(([list]) => { if (asked === src) { cast = list; drawn = image; dye(); draw(performance.now()); } }).catch(() => { if (asked === src) asked = ''; /* the place stands still until the next try */ });
     }
     dye();
     const [ink, a] = murky() ? hour(VEIL[air.kind]) : ['', 0], tint = a ? ink + Math.round(a * 255).toString(16).padStart(2, '0') : '';
@@ -914,5 +915,6 @@ window.BEBI_FIGURES = [{"vi":"Tiên Nữ","en":"Andromeda","lines":[[189,104,48,
   if ('ResizeObserver' in window) new ResizeObserver(([entry]) => fit(entry.contentRect.width)).observe(hero);
   else { fit(hero.clientWidth); addEventListener('resize', () => fit(hero.clientWidth), {passive: true}); }
   document.addEventListener('nau-theme', look);
+  addEventListener('online', () => { if (!asked) look(); });
   NAU_THEME.tick(now => { if (!hero.classList.contains('is-away')) draw(now); });
 })();
