@@ -195,7 +195,9 @@ window.NAU_THEME = (() => {
   const jobs = new Set();
   let ticking = 0;
   const step = () => { ticking = 0; const t = performance.now(); if (!document.hidden && !calm()) for (const job of jobs) job(t); wind(); };
-  const wind = () => { if (!ticking && jobs.size && !document.hidden && !calm()) ticking = setTimeout(() => requestAnimationFrame(step), 74); };
+  let resting = false;
+  const rest = still => { resting = still; wind(); };
+  const wind = () => { if (!ticking && jobs.size && !resting && !document.hidden && !calm()) ticking = setTimeout(() => requestAnimationFrame(step), 74); };
   const tick = job => { jobs.add(job); wind(); };
   document.addEventListener('visibilitychange', wind);
   document.addEventListener('nau-theme', wind);
@@ -261,7 +263,7 @@ window.NAU_THEME = (() => {
     document.addEventListener('visibilitychange', keepUp);
     addEventListener('online', () => { lookAgain = feelAgain = 0; keepUp(); });
   }
-  return {list: LIST, seasons: SEASONS, current, url, go, now, tick, weather, sky, calm, choose, get place() { return place; }, get when() { return when; }, get spot() { return spot; },
+  return {list: LIST, seasons: SEASONS, current, url, go, now, tick, rest, weather, sky, calm, choose, get place() { return place; }, get when() { return when; }, get spot() { return spot; },
     get air() { return air; }, get event() { return eventOf(current()); }, mood, today: () => seasonOf(today()), get season() { return season; }, get choice() { return choice; }, get moving() { return moving; }, systemStill: () => still.matches,
     setMoving(on) { moving = on; write('nau-motion', on ? 'on' : 'off'); paint(); tell(); }};
 })();

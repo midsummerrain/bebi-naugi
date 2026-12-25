@@ -536,7 +536,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     vi: {theme: 'Giao diện', themeAuto: 'Theo mùa', placeIn: 'Trong nhà', placeOut: 'Ngoài trời', goOut: 'Ra ngoài', air: {clear: 'Trời quang', clouds: 'Có mây', overcast: 'Nhiều mây', drizzle: 'Mưa phùn', rain: 'Mưa', snow: 'Tuyết', storm: 'Dông', fog: 'Sương mù', wind: 'Gió mạnh'}, goIn: 'Vào nhà', motion: 'Chuyển động', shop: 'Đi chợ', saved: 'Đã lưu', pickerTitle: 'Trong bếp có gì?', lede: 'Chọn nguyên liệu bạn đang có.',
       dishSectionsLabel: 'Lọc theo nhóm món', pantrySuggestions: 'Gợi ý theo tủ',
       viewAllDishes: 'Xem tất cả món', filterByDish: 'Lọc theo món', anyDishType: 'Tất cả', searchDishes: 'Tìm',
-      dishSearchTitle: q => `Kết quả cho “${q}”`, dishSearchEmpty: 'Không có món khớp với từ khóa và bộ lọc hiện tại.',
+      dishSearchTitle: q => `Kết quả cho “${q}”`, dishSearchEmpty: q => `Không có món nào khớp với “${q}”.`, clearSearch: 'Xóa tìm kiếm', sugNone: 'Không tìm thấy món hay nguyên liệu này', recent: 'Vừa xem', toTop: 'Lên đầu danh sách',
       dishSections: {steak: 'Steak', rice: 'Cơm', fried: 'Chiên, xào', pasta: 'Mì Ý', dessert: 'Món tráng miệng', ramen: 'Ramen, Mì', 'banh-mi': 'Bánh mì', drinks: 'Nước uống'},
       dishSectionsShort: {fried: 'Chiên xào', dessert: 'Tráng miệng', ramen: 'Ramen'},
       tierShort: {ready: 'Nấu ngay', near: 'Thiếu ít', fresh: 'Món mới'},
@@ -558,7 +558,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
       tuManage: 'Quản lý tủ', tuEmptyAll: 'Dọn sạch tủ', tuSearchLabel: 'Tìm nguyên liệu để thêm', tuSearchPh: 'Thịt, rau, nước mắm…', tuAddBtn: 'Thêm',
       tuNoMatch: 'Không tìm thấy nguyên liệu.', tuAlreadyIn: 'Nguyên liệu tìm thấy đã có trong tủ.',
       tuFoundIn: (n, place) => `Đã có ${n} trong ${place.toLocaleLowerCase('vi')}`,
-      tuMore: n => `Xem thêm (${n})`, tuLess: 'Thu gọn', tuUnlocks: n => `Đủ thêm ${nf(n)} món`,
+      tuMore: n => `Xem thêm (${n})`, tuLess: 'Thu gọn', tuUnlocks: n => `Đủ thêm ${nf(n)} món`, tuUnlocksShort: n => `+${nf(n)} món`,
       tuOutOf: n => `Lấy ${n} ra khỏi tủ`, tuIn: n => `Cất ${n} vào tủ`,
       tuSum: (c, d) => `Ngăn lạnh ${c}, đồ khô ${d}`, tuNone: 'Chưa có gì', tTookOut: n => `Đã lấy ${n} ra khỏi tủ`,
       tPutCold: n => `Đã cất ${n} vào ngăn lạnh`, tPutDry: n => `Đã cất ${n} lên kệ`, tEmptied: 'Đã dọn sạch tủ bếp', tStaples: 'Đã cất gia vị cơ bản',
@@ -573,7 +573,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
       fresh: 'Gợi ý món mới', showMore: n => `Xem thêm ${n} món`, showAll: n => `Xem tất cả (${n})`, levelLabel: 'Độ khó', levelAll: 'Mọi độ khó', sortLabel: 'Sắp xếp', sorts: {'': 'Đề xuất', quick: 'Nhanh trước', easy: 'Dễ trước', hard: 'Khó trước', name: 'Tên A đến Z'},
       allDishes: 'Tất cả món', allRiceStyles: 'Cả hai', withRice: 'Có cơm', noRice: 'Không cơm', riceLabel: 'Kiểu món', tiersLabel: 'Mức gợi ý',
       missingN: n => `thiếu ${n} thứ`, noVideoShort: 'Chưa có video', otherSide: n => `Bên này chưa có món nào. Bên còn lại có ${n} món.`,
-      filtersBtn: 'Bộ lọc', clearFilters: 'Bỏ lọc', activeN: n => `${n} đang bật`,
+      filtersBtn: 'Bộ lọc', filtersShort: 'Lọc', clearFilters: 'Bỏ lọc', activeN: n => `${n} đang bật`,
       catalog: 'Danh sách món', catalogCount: n => `${n} món`, catalogEmpty: 'Không tìm thấy món hợp với bộ lọc.', randomOrder: 'Ngẫu nhiên',
       todayNote: 'Chọn vài nguyên liệu ở trên để bebi tìm món hợp với bếp nhà bạn.',
       savedTitle: 'Món của mình', savedEmpty: 'Chưa có món nào. Bấm ⋯ trên thẻ món để lưu.', backToResults: 'Quay lại gợi ý',
@@ -583,7 +583,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
       mShop: n => `Thêm ${n} thứ còn thiếu vào đi chợ`, mVideo: 'Mở video gốc', mCopy: 'Chép link món', mHide: 'Ẩn món này', mOpen: 'Xem chi tiết',
       mPick: 'Chọn nguyên liệu này', mUnpick: 'Bỏ chọn', mPin: 'Bắt buộc món phải dùng', mUnpin: 'Bỏ bắt buộc', mPantry: 'Thêm vào tủ bếp', mUnpantry: 'Bỏ khỏi tủ bếp',
       mShopIng: 'Thêm vào danh sách đi chợ', mNoEat: 'Không ăn được thứ này (ẩn món có nó)', mEat: 'Ăn lại được thứ này',
-      tFav: n => `Đã thêm ${n} vào Yêu thích`, tUnfav: n => `Đã bỏ ${n} khỏi Yêu thích`, tKeep: n => `Đã để dành ${n}`, tHide: n => `Đã ẩn ${n}`,
+      tFav: n => `Đã thêm ${n} vào Yêu thích`, tUnfav: n => `Đã bỏ ${n} khỏi Yêu thích`, tUnkeep: n => `Đã bỏ ${n} khỏi Để dành`, tKeep: n => `Đã để dành ${n}`, tHide: n => `Đã ẩn ${n}`,
       tNoEat: n => `Sẽ không gợi ý món có ${n}`, tCopied: 'Đã chép link món', tMam: n => `Đã đưa ${n} vào mâm`, tShop: 'Đã thêm vào danh sách đi chợ', undo: 'Hoàn tác',
       level: ['', 'Dễ', 'Vừa', 'Khó'], cost: ['', 'Rẻ', 'Vừa túi', 'Sang'],
       match: n => `Khớp ${n}%`, missing: 'Thiếu', 
@@ -604,7 +604,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
       rcPantry: 'Đối chiếu với tủ bếp',
       profile: h => `Trang của @${h}`, 
       close: 'Đóng',
-      shopTitle: 'Danh sách đi chợ', shopEmpty: 'Chưa có gì cần mua.', shopFor: 'cho', copy: 'Chép danh sách', copied: 'Đã chép',
+      shopTitle: 'Danh sách đi chợ', shopEmpty: 'Chưa có gì cần mua.', shopFind: 'Chọn món', shopBought: 'Đã mua', share: 'Gửi', shopFor: 'cho', copy: 'Chép danh sách', copied: 'Đã chép',
       clearDone: 'Bỏ thứ đã mua', clearShop: 'Xóa hết',
       status: (a, b) => `${a} món nấu được ngay, ${b} món thiếu 1 hoặc 2 thứ.`,
       mamNeed: 'Chưa có món hợp với nguyên liệu đang chọn.', swap: 'Đổi món', slot: {man: 'Món mặn', canh: 'Canh', 'xao-rau': 'Rau'},
@@ -615,9 +615,9 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     en: {theme: 'Theme', themeAuto: 'By season', placeIn: 'Indoors', placeOut: 'Outdoors', goOut: 'Go out', air: {clear: 'Clear', clouds: 'Partly cloudy', overcast: 'Cloudy', drizzle: 'Drizzle', rain: 'Rain', snow: 'Snow', storm: 'Thunderstorm', fog: 'Fog', wind: 'Strong wind'}, goIn: 'Go in', motion: 'Motion', shop: 'Shopping', saved: 'Saved', pickerTitle: 'What is in your kitchen?', lede: 'Choose the ingredients you have.',
       dishSectionsLabel: 'Filter by dish category', pantrySuggestions: 'From your kitchen',
       viewAllDishes: 'Browse all dishes', filterByDish: 'Filter by dish type', anyDishType: 'All types', searchDishes: 'Search',
-      dishSearchTitle: q => `Results for “${q}”`, dishSearchEmpty: 'No dishes match this search and the current filters.',
+      dishSearchTitle: q => `Results for “${q}”`, dishSearchEmpty: q => `No dish matches “${q}”.`, clearSearch: 'Clear the search', sugNone: 'No such dish or ingredient', recent: 'Just viewed', toTop: 'To the top of the list',
       dishSections: {steak: 'Steak', rice: 'Rice', fried: 'Fried, stir-fried', pasta: 'Pasta', dessert: 'Desserts', ramen: 'Ramen, noodles', 'banh-mi': 'Banh mi', drinks: 'Drinks'},
-      dishSectionsShort: {fried: 'Fried', ramen: 'Noodles'},
+      dishSectionsShort: {fried: 'Fried', dessert: 'Sweets', ramen: 'Noodles'},
       tierShort: {ready: 'Cook now', near: 'Almost', fresh: 'New ideas'},
       noPantryTitle: 'No seasonings in your kitchen yet.',
       noPantryNote: 'Salt, sugar, fish sauce and oil count as on hand for now.',
@@ -637,7 +637,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
       tuManage: 'Manage kitchen', tuEmptyAll: 'Empty the kitchen', tuSearchLabel: 'Find an ingredient to add', tuSearchPh: 'Pork belly, fish sauce…', tuAddBtn: 'Add',
       tuNoMatch: 'No ingredients found.', tuAlreadyIn: 'The ingredients found are already in your kitchen.',
       tuFoundIn: (n, place) => `${n} is already under ${place}.`,
-      tuMore: n => `Show more (${n})`, tuLess: 'Show less', tuUnlocks: n => `Cook ${nf(n)} more ${n === 1 ? 'dish' : 'dishes'}`,
+      tuMore: n => `Show more (${n})`, tuLess: 'Show less', tuUnlocks: n => `Cook ${nf(n)} more ${n === 1 ? 'dish' : 'dishes'}`, tuUnlocksShort: n => `+${nf(n)} dishes`,
       tuOutOf: n => `Take ${n} out`, tuIn: n => `Put ${n} in`,
       tuSum: (c, d) => `Fridge ${c}, cupboard ${d}`, tuNone: 'Nothing yet', tTookOut: n => `${n} taken out`,
       tPutCold: n => `${n} is in the fridge`, tPutDry: n => `${n} is on the shelf`, tEmptied: 'Kitchen emptied', tStaples: 'Basic seasonings added',
@@ -652,7 +652,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
       fresh: 'New ideas', showMore: n => `Show ${n} more`, showAll: n => `Show all (${n})`, levelLabel: 'Difficulty', levelAll: 'Any difficulty', sortLabel: 'Sort', sorts: {'': 'Best picks', quick: 'Quickest first', easy: 'Easiest first', hard: 'Hardest first', name: 'Name A to Z'},
       allDishes: 'All dishes', allRiceStyles: 'Either', withRice: 'With rice', noRice: 'No rice', riceLabel: 'Meal style', tiersLabel: 'Suggestion lists',
       missingN: n => `${n} missing`, noVideoShort: 'No video yet', otherSide: n => `Nothing on this side yet. The other side has ${n} ${n === '1' ? 'dish' : 'dishes'}.`,
-      filtersBtn: 'Filters', clearFilters: 'Clear', activeN: n => `${n} on`,
+      filtersBtn: 'Filters', filtersShort: 'Filter', clearFilters: 'Clear', activeN: n => `${n} on`,
       catalog: 'Dish catalog', catalogCount: n => `${n} ${n === '1' ? 'dish' : 'dishes'}`, catalogEmpty: 'No dishes match your filters.', randomOrder: 'Random order',
       todayNote: 'Pick a few ingredients above and bebi will match dishes to your kitchen.',
       savedTitle: 'My dishes', savedEmpty: 'Nothing here yet. Tap ⋯ on a dish to save it.', backToResults: 'Back to suggestions',
@@ -662,7 +662,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
       mShop: n => `Add ${n} missing ${n === 1 ? 'item' : 'items'} to shopping`, mVideo: 'Open original video', mCopy: 'Copy link to dish', mHide: 'Hide this dish', mOpen: 'Open details',
       mPick: 'Choose this ingredient', mUnpick: 'Unchoose', mPin: 'Dishes must use it', mUnpin: 'Not required', mPantry: 'Add to my pantry', mUnpantry: 'Remove from my pantry',
       mShopIng: 'Add to the shopping list', mNoEat: 'I can\'t eat this (hide dishes with it)', mEat: 'I can eat this again',
-      tFav: n => `${n} added to favourites`, tUnfav: n => `${n} removed from favourites`, tKeep: n => `Kept ${n} for later`, tHide: n => `Hid ${n}`,
+      tFav: n => `${n} added to favourites`, tUnfav: n => `${n} removed from favourites`, tUnkeep: n => `${n} is no longer kept`, tKeep: n => `Kept ${n} for later`, tHide: n => `Hid ${n}`,
       tNoEat: n => `Dishes with ${n} will not be suggested`, tCopied: 'Link copied', tMam: n => `${n} is in today's meal`, tShop: 'Added to the shopping list', undo: 'Undo',
       level: ['', 'Easy', 'Medium', 'Hard'], cost: ['', 'Cheap', 'Moderate', 'Pricey'],
       match: n => `${n}% match`, missing: 'Missing', 
@@ -683,7 +683,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
       rcPantry: 'Compare with your kitchen',
       profile: h => `@${h}'s page`, 
       close: 'Close',
-      shopTitle: 'Shopping list', shopEmpty: 'Nothing to buy yet.', shopFor: 'for', copy: 'Copy list', copied: 'Copied',
+      shopTitle: 'Shopping list', shopEmpty: 'Nothing to buy yet.', shopFind: 'Find a dish', shopBought: 'Bought', share: 'Send', shopFor: 'for', copy: 'Copy list', copied: 'Copied',
       clearDone: 'Remove bought items', clearShop: 'Clear all',
       status: (a, b) => `${a} ${a === '1' ? 'dish' : 'dishes'} to cook now, ${b} missing one or two things.`,
       mamNeed: 'No dish fits the chosen ingredients yet.', swap: 'Swap', slot: {man: 'Main', canh: 'Soup', 'xao-rau': 'Vegetables'},
@@ -750,6 +750,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   let lastSelectedIngredients = ids(state.have).join(',');
   const kitchen = () => ({have: ids(state.have), pin: ids(state.pin), pantry: ids(state.pantry), saved: [...state.saved],
     fav: [...state.fav], lang, riceView: state.rice});
+  let leaving = '';   // the address of a sheet being left, while the browser steps back (see the history below)
   function persist(syncProfile = true) {
     avoided = null;
     const snapshot = kitchen(), {have} = snapshot;
@@ -764,6 +765,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     lastSelectedIngredients = ingredients;
     const hash = ingredients ? '#co=' + ingredients : '';
     if (location.hash !== hash) history.replaceState(history.state, '', hash || location.pathname + location.search);
+    if (leaving) leaving = location.href;
   }
 
   // Another tab of the page saved something: this one takes it over, or its next save would undo it.
@@ -1274,7 +1276,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
 
   // ------------------------------------------------------------------ rendering helpers
   const icon = (name, cls = 'icon') => `<svg class="${cls}" aria-hidden="true"><use href="#ic-${name}"/></svg>`;
-  const pxIcon = (name, cls = 'ico') => `<svg class="${cls}" aria-hidden="true"><use href="#px-${name}"/></svg>`;
+  const pxIcon = (name, cls = 'ico') => `<svg class="${cls} i-${name}" aria-hidden="true"><use href="#px-${name}"/></svg>`;
   const cardMethods = {
     phin: ['Pha phin', 'Filter coffee', 'cup'], pressure: ['Nấu áp suất', 'Pressure cook', 'pot'],
     airfry: ['Chiên không dầu', 'Air fry', 'oven'], sear: ['Áp chảo', 'Pan-sear', 'pan'],
@@ -1303,7 +1305,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
       const s = document.getElementById(`px-${name}`);
       drawnIcons.set(name, `aria-hidden="true" viewBox="${s.getAttribute('viewBox')}">${s.innerHTML}</svg>`);
     }
-    return `<svg class="${cls}" ${drawnIcons.get(name)}`;
+    return `<svg class="${cls} i-${name}" ${drawnIcons.get(name)}`;
   };
   function cardIcon(name, level) {
     if (name === 'time') return drawnIcon('clock', 'card-meta-icon');
@@ -1583,10 +1585,10 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     if (state.view === 'saved') {
       const have = haveSet(), of = set => [...set].filter(id => !state.hidden.has(id)).map(id => DISH_BY_ID.get(id)).filter(Boolean).map(d => score(d, have));
       const favs = sortBy(of(state.fav).sort(byTitle)), keeps = sortBy(of(state.saved).filter(s => !state.fav.has(s.d.id)).sort(byTitle));
-      const group = (title, list) => list.length ? `<section class="tier"><div class="section-head"><h2>${esc(title)}<span class="badge">${list.length}</span></h2></div><ul class="grid">${list.map(s => card(s)).join('')}</ul></section>` : '';
+      const group = (title, list, mark) => list.length ? `<section class="tier"><div class="section-head"><h2>${pxIcon(mark)}${esc(title)}<span class="badge">${list.length}</span></h2></div><ul class="grid">${list.map(s => card(s)).join('')}</ul></section>` : '';
       const noEat = [...state.noEat].map(j => `<li><button type="button" class="chip no-eat" data-noeat="${ING[j].id}" aria-label="${esc(t('mEat'))}: ${esc(ingName(j))}">${esc(ingName(j))}</button></li>`).join('');
       catalogHeading(t('savedTitle'), favs.length + keeps.length, false);
-      results.innerHTML = `<div class="saved-groups">${group(t('favTitle'), favs)}${group(t('keepTitle'), keeps)}${favs.length || keeps.length ? '' : `<p class="empty">${esc(t('savedEmpty'))}</p>`}</div>
+      results.innerHTML = `<div class="saved-groups">${group(t('favTitle'), favs, 'heart')}${group(t('keepTitle'), keeps, 'bookmark-on')}${favs.length || keeps.length ? '' : `<p class="empty">${esc(t('savedEmpty'))}</p>`}</div>
         ${state.hidden.size ? `<p class="hidden-line">${esc(t('hiddenN')(state.hidden.size))} <button type="button" class="text-btn" data-unhide>${esc(t('unhideAll'))}</button></p>` : ''}
         ${noEat ? `<div class="hidden-line"><span>${esc(t('noEatTitle'))}</span><ul class="chips">${noEat}</ul></div>` : ''}`;
       return;
@@ -1597,7 +1599,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
       const title = state.dishSearch ? t('dishSearchTitle')(state.dishSearch.label) : sectionName || t('catalog');
       riceSwitch(counts);
       catalogHeading(title, list.length, true);
-      results.innerHTML = list.length ? grid(list) : `<p class="empty">${esc(t(state.dishSearch ? 'dishSearchEmpty' : 'catalogEmpty'))}</p>`;
+      results.innerHTML = list.length ? grid(list) : `<div class="empty"><p>${esc(state.dishSearch ? t('dishSearchEmpty')(state.dishSearch.label) : t('catalogEmpty'))}</p><p class="empty-ways">${filtersOn() || state.dishType ? `<button type="button" class="btn btn-primary btn-small" data-clear-filters>${esc(t('clearFilters'))}</button>` : ''}${state.dishSearch ? `<button type="button" class="btn btn-small" data-clear-search>${esc(t('clearSearch'))}</button>` : ''}</p></div>`;
       $('#status').textContent = t('catalogCount')(nf(list.length));
       return;
     }
@@ -1837,6 +1839,12 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     const active = Number(state.rice !== 'all') + Number(Boolean(state.time)) + state.levels.size
       + state.cuisines.size + state.roles.size + Number(Boolean(state.dishType)) + ['chay', 'cheap'].filter(k => state[k]).length;
     $('#filterCount').textContent = active ? nf(active) : '';
+    // Each filter that is on, as a tag of its own: a tap takes it off, like the same button inside.
+    const vi = lang === 'vi' ? 0 : 1, tag = (attr, value, label) => `<button type="button" class="seg on-tag" data-${attr}="${value}" aria-label="${esc(t('remove')(label))}">${esc(label)}${pxIcon('close')}</button>`;
+    $('#onFilters').innerHTML = (state.rice === 'all' ? '' : tag('rice', 'all', t(state.rice === 'com' ? 'withRice' : 'noRice')))
+      + [...state.levels].sort().map(level => tag('level', level, t('level')[level])).join('') + (state.time ? tag('time', 0, t('upTo')(state.time)) : '')
+      + [...state.cuisines].map(k => tag('cuisine', k, CUISINES[k][vi])).join('') + [...state.roles].map(k => tag('role', k, ROLES[k][vi])).join('')
+      + ['chay', 'cheap'].filter(k => state[k]).map(k => tag('flag', k, t(k))).join('');
     $('#clearFilters').hidden = !active;
     $('#filterBox > summary').setAttribute('aria-label', [t('filtersBtn'), active && t('activeN')(active)].filter(Boolean).join(', '));
     $('#moreFilter').innerHTML = `<span class="label">${esc(t('more'))}</span>` + ['chay', 'cheap'].map(k => seg('flag', k, t(k), state[k])).join('');
@@ -2187,7 +2195,10 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
         if (!k || n && accents && !(n > 1 && ` ${k} `.includes(` ${q} `))) return;
         // The ingredient's own name beats an alias (rau muống before ngò rí, alias rau mùi).
         const own = n === 0 ? 1 : 0;
-        if (k === q) best = Math.max(best, 4 + own);
+        if (k === q) best = Math.max(best, 6 + own);
+        // "bo" is bò and thịt bò before bột and bơ-something: a whole word beats the beginning of one.
+        else if (k.startsWith(q + ' ')) best = Math.max(best, 4.4 + own);
+        else if (` ${k} `.includes(` ${q} `)) best = Math.max(best, 4 + own);
         else if (k.startsWith(q)) best = Math.max(best, 3 + own);
         else if (k.includes(' ' + q)) best = Math.max(best, 2 + own);
         else if (q.length > 2 && k.includes(q)) best = Math.max(best, 1 + own);
@@ -2206,19 +2217,38 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     }
     return out.sort((a, b) => b.relevance - a.relevance || b.d.pop - a.d.pop || byTitle(a, b)).slice(0, 4).map(x => x.d);
   }
-  function renderSuggestions() {
+  // The letters already typed are light, what they lead to is bold.
+  function typedPart(name, q) {
+    let plain = '';
+    const from = [...name.normalize('NFC')].map(ch => { const letter = ch.toLowerCase().replace(/đ/g, 'd').normalize('NFD').replace(/[\u0300-\u036f]/g, ''); plain += /^[a-z0-9]$/.test(letter) ? letter : ' '; return ch; });
+    let at = (' ' + plain).indexOf(' ' + q);
+    if (at < 0) at = plain.indexOf(q);
+    return at < 0 || from.length !== plain.length ? esc(name) : `${esc(from.slice(0, at).join(''))}<i>${esc(from.slice(at, at + q.length).join(''))}</i>${esc(from.slice(at + q.length).join(''))}`;
+  }
+  const sugRow = (s, n, q) => s.type === 'ing'
+    ? `<li id="sug-${n}" role="option" aria-selected="false" data-n="${n}">${icon(ingIco(s.j))}<span class="sug-name">${typedPart(ingName(s.j), q)}</span>${state.have.has(s.j) ? pxIcon('check', 'ico sug-on') : ''}<span class="kind">${esc(t('ingredient'))}</span></li>`
+    : `<li id="sug-${n}" role="option" aria-selected="false" data-n="${n}" class="dish-sug">${icon(s.d.role in ROLES ? s.d.role : 'man')}<span class="sug-name">${typedPart(dishName(s.d), q)}</span><span class="kind">${esc(t(s.type === 'recent' ? 'recent' : 'dish'))}</span></li>`;
+  function renderSuggestions(recent = false) {
     const q = fold(search.value);
-    if (!q) { closeSuggestions(); return; }
-    const dishes = findDishes(dishQuery(search.value)), ings = findIngredients(q, false, dishes.length ? 4 : 8, accented(search.value));
-    sugItems = [...ings.map(j => ({type: 'ing', j})), ...dishes.map(d => ({type: 'dish', d}))];
+    if (!q && !recent) { closeSuggestions(); return; }
+    if (q) {
+      const dishes = findDishes(dishQuery(search.value)), ings = findIngredients(q, false, dishes.length ? 4 : 8, accented(search.value));
+      sugItems = [...ings.map(j => ({type: 'ing', j})), ...dishes.map(d => ({type: 'dish', d}))];
+    } else sugItems = viewed.map(id => DISH_BY_ID.get(id)).filter(d => d && !state.hidden.has(d.id) && !blockedByAvoid(d)).map(d => ({type: 'recent', d}));
     sugActive = -1;
-    sugBox.innerHTML = sugItems.map((s, n) => s.type === 'ing'
-      ? `<li id="sug-${n}" role="option" aria-selected="${n === sugActive}" data-n="${n}">${icon(ingIco(s.j))}<span>${esc(ingName(s.j))}</span>${state.have.has(s.j) ? ' ✓' : ''}<span class="kind">${esc(t('ingredient'))}</span></li>`
-      : `<li id="sug-${n}" role="option" aria-selected="${n === sugActive}" data-n="${n}" class="dish-sug">${icon(s.d.role in ROLES ? s.d.role : 'man')}<span>${esc(dishName(s.d))}</span><span class="kind">${esc(t('dish'))}</span></li>`).join('');
-    sugBox.hidden = !sugItems.length;
-    search.setAttribute('aria-expanded', String(!!sugItems.length));
+    sugBox.innerHTML = sugItems.map((s, n) => sugRow(s, n, q)).join('') || (q ? `<li class="sug-none" role="option" aria-disabled="true" aria-selected="false">${esc(t('sugNone'))}</li>` : '');
+    sugBox.hidden = !sugBox.firstChild;
+    search.setAttribute('aria-expanded', String(!sugBox.hidden));
     search.removeAttribute('aria-activedescendant');
   }
+  // The last dishes opened on this device, offered when the empty field is pressed: back to the pot in one tap.
+  const VIEWED = 'nau-viewed';
+  let viewed = (() => { try { const kept = JSON.parse(localStorage.getItem(VIEWED)); return Array.isArray(kept) ? kept.filter(id => typeof id === 'string').slice(0, 5) : []; } catch { return []; } })();
+  function noteViewed(id) {
+    viewed = [id, ...viewed.filter(one => one !== id)].slice(0, 5);
+    try { localStorage.setItem(VIEWED, JSON.stringify(viewed)); } catch { /* private mode */ }
+  }
+  search.addEventListener('click', () => { if (!search.value && sugBox.hidden) renderSuggestions(true); });
   function closeSuggestions() { sugBox.hidden = true; sugItems = []; sugActive = -1; search.setAttribute('aria-expanded', 'false'); search.removeAttribute('aria-activedescendant'); }
   function chooseSuggestion(n) {
     const s = sugItems[n];
@@ -2266,6 +2296,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     if (e.isComposing) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       if (typing) searchNow();
+      if (!search.value && sugBox.hidden) renderSuggestions(true);
       if (!sugItems.length) return;
       e.preventDefault();
       const next = e.key === 'ArrowDown' ? 1 : -1;
@@ -2292,9 +2323,42 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     title: v ? `Yêu cầu gỡ hoặc sửa: ${v.who && '@' + v.who + ' '}${v.id}` : `Sửa món: ${d.vi}`,
     body: v ? `Món: ${d.vi}\nVideo: ${videoUrl(v)}\n\nBạn muốn gỡ video này khỏi bebi nấu gì? hay sửa thông tin? Hãy ghi rõ ở đây.` : `Món: ${d.vi}\n\nThông tin cần sửa:`
   });
-  // How far each dish has been cooked today: ticked steps and servings stay when its sheet is closed and opened again.
-  const cooking = new Map();
-  const cookingOf = d => cooking.get(d.id) || cooking.set(d.id, {people: 0, done: new Set()}).get(d.id);
+  // How far each dish has been cooked: ticked steps and servings stay when its sheet is closed, and through a reload, for
+  // half a day after the last tick.
+  const COOKED = 'nau-cook', fresh = cook => Date.now() - cook.at < 12 * 3600e3;
+  const cooking = new Map((() => {
+    try { return JSON.parse(localStorage.getItem(COOKED)).map(([id, people, done, at]) => [id, {people: +people || 0, done: new Set(done), at}]).filter(([, cook]) => fresh(cook)); } catch { return []; }
+  })());
+  function cookingOf(d) {
+    const kept = cooking.get(d.id);
+    if (kept && fresh(kept)) return kept;
+    cooking.set(d.id, {people: 0, done: new Set(), at: Date.now()});
+    return cooking.get(d.id);
+  }
+  function keepCooking(cook) {
+    cook.at = Date.now();
+    const kept = [...cooking].filter(([, one]) => fresh(one) && (one.people || one.done.size)).map(([id, {people, done, at}]) => [id, people, [...done], at]);
+    try { localStorage.setItem(COOKED, JSON.stringify(kept)); } catch { /* private mode */ }
+  }
+  // The screen stays on while a dish is open: hands that cook do not wake a phone.
+  let awake = null, waking = false;
+  async function stayAwake() {
+    if (awake || waking || !dishDialog.open || document.hidden) return;
+    waking = true;
+    try {
+      const lock = await navigator.wakeLock.request('screen');
+      lock.addEventListener('release', () => { if (awake === lock) awake = null; });
+      if (dishDialog.open) awake = lock; else lock.release();
+    } catch { /* not offered here, or the battery is low */ }
+    waking = false;
+  }
+  document.addEventListener('visibilitychange', stayAwake);
+  // A sheet starts at its name: that is read out first, and no button looks chosen before anything was pressed.
+  function startAtTitle(sheet) {
+    const title = $('h2', sheet);
+    title.tabIndex = -1;
+    title.focus({preventScroll: true});
+  }
   function sheetParts(d) {
     const have = haveSet(), s = score(d, have), saved = state.saved.has(d.id);
     const tags = list => list.map(j => {
@@ -2314,8 +2378,9 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     return {
       head: `<div class="sheet-head dish-head">${icon(d.role in ROLES ? d.role : 'man')}<h2 id="dishTitle"${dishName(d).length > 34 ? ' class="long"' : ''}>${esc(dishName(d))}</h2>
         <button type="button" class="close" data-close aria-label="${esc(t('close'))}">${pxIcon('close')}</button></div>`,
-      sub: `<p class="sub">${esc([lang === 'en' ? dishSub(d) : '', CUISINES[cuisineOf(d)][lang === 'vi' ? 0 : 1], ROLES[d.role] ? ROLES[d.role][lang === 'vi' ? 0 : 1] : '',
-          t('level')[d.level], t('cost')[d.cost], d.chay && t('chay'), state.have.size && t('match')(s.pct)].filter(Boolean).join(', '))}</p>`,
+      sub: `<ul class="sub" role="list">${[lang === 'en' && dishSub(d) && ['sub-name', dishSub(d)], ['', CUISINES[cuisineOf(d)][lang === 'vi' ? 0 : 1]], ROLES[d.role] && ['', ROLES[d.role][lang === 'vi' ? 0 : 1]],
+          ['', t('level')[d.level]], ['', t('cost')[d.cost]], d.chay && ['sub-chay', t('chay')], state.have.size && ['sub-match', t('match')(s.pct)]]
+        .filter(one => one && one[1]).map(([cls, text]) => `<li${cls ? ` class="${cls}"` : ''}>${esc(text)}</li>`).join('')}</ul>`,
       actions: `${s.missing.length ? `<button type="button" class="btn btn-primary btn-small" data-shop="${d.id}">${pxIcon('basket')}${esc(t('addMissing')(s.missing.length))}</button>` : `<p class="all-have">${pxIcon('check')}${esc(t('allHave'))}</p>`}
         <button type="button" class="btn btn-small" data-fav="${d.id}" aria-pressed="${state.fav.has(d.id)}">${pxIcon(state.fav.has(d.id) ? 'heart' : 'heart-o')}${esc(state.fav.has(d.id) ? t('mUnfav') : t('mFav'))}</button>
         <button type="button" class="btn btn-small" data-save="${d.id}" aria-pressed="${saved}">${pxIcon(saved ? 'bookmark-on' : 'bookmark')}${esc(saved ? t('mUnkeep') : t('mKeep'))}</button>`,
@@ -2367,10 +2432,12 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     fillRecipe(d);
     namesIn();
     openedFrom = from || document.activeElement; dishDialog.dataset.dish = id;
+    noteViewed(id);
     if (!dishDialog.open) dishDialog.showModal();
     dishBody.scrollTop = 0;
     measureHead();
-    $('.close', dishBody).focus();
+    startAtTitle(dishDialog);
+    stayAwake();
     // See the video before deciding: the first one loads straight away as a still preview (the
     // official player, which plays only when pressed).
     const box = $('.vid', dishBody);
@@ -2383,7 +2450,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   function redrawSheet() {
     const d = dishDialog.open && DISH_BY_ID.get(dishDialog.dataset.dish), box = $('#recipeBox', dishBody);
     if (!d || !box) return;
-    const {head, sub, actions, swaps, rows} = sheetParts(d);
+    const {head, sub, actions, swaps, rows} = sheetParts(d), atTitle = document.activeElement === $('#dishTitle');
     steady(() => {
       $('.sheet-head', dishBody).outerHTML = head;
       $('.sub', dishBody).outerHTML = sub;
@@ -2392,6 +2459,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
       $('.rc-pantry > ul', dishBody).innerHTML = rows;
       if (box.recipe) renderRecipe(d, box.recipe);
     });
+    if (atTitle) startAtTitle(dishDialog);
     measureHead();
   }
   // ------------------------------------------------------------------ recipes
@@ -2551,6 +2619,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
       box.innerHTML = `<p class="rc-loading" role="status">${esc(t('rcUnavailable'))}</p>${lost ? `<button type="button" class="btn btn-small" data-rc-again>${esc(t('vidAgain'))}</button>` : ''}`;
       return;
     }
+    if (!box.recipe) once(box, 'is-new', 260);
     box.recipe = r;
     const cook = cookingOf(d);
     const en = lang === 'en' && r.se && r.se.length;
@@ -2581,9 +2650,16 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     const servings = n => /người/i.test(r.y) ? t('rcPeople')(n) : en ? plural(yieldText.replace(/\d+/, n)) : yieldText.replace(/\d+/, n);
     const serving = $('[data-rc-yield]', dishBody);
     serving.hidden = !yieldText;
-    if (yieldText) serving.innerHTML = `<dt>${esc(t(base ? 'rcServings' : 'rcYield'))}</dt><dd>${base ? `<div class="rc-scale">
+    // Another number of people only changes the number: the buttons stay where the finger is.
+    const number = base && serving.dataset.lang === lang && $('output', serving);
+    if (number) {
+      number.textContent = servings(people);
+      $('[data-rc-people="-1"]', serving).disabled = people <= 1;
+      $('[data-rc-people="1"]', serving).disabled = people >= 12;
+    } else if (yieldText) serving.innerHTML = `<dt>${esc(t(base ? 'rcServings' : 'rcYield'))}</dt><dd>${base ? `<div class="rc-scale">
       <output aria-live="polite">${esc(servings(people))}</output>
       <span>${servingButton(-1, 'rcLess', '−', people <= 1)}${servingButton(1, 'rcMore', '+', people >= 12)}</span></div>` : neat(yieldText)}</dd>`;
+    serving.dataset.lang = lang;
     const energy = $('[data-rc-energy]', dishBody);
     energy.hidden = !r.nutrition;
     if (r.nutrition) {
@@ -2603,21 +2679,38 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
       </section>
       <section class="rc-section rc-method${timed ? ' has-step-time' : ''}" aria-labelledby="rcSteps">
         <div class="rc-step-head"><h4 id="rcSteps">${esc(t('rcSteps'))}</h4>
-          <p class="rc-progress" role="status">${esc(t('rcProgress')(done.size, steps.length))}</p></div>
+          <p class="rc-progress" role="status"></p>
+          <span class="rc-bar" aria-hidden="true">${'<i></i>'.repeat(steps.length)}</span></div>
         ${written}<ol class="rc-steps" role="list">${steps.map((step, n) => `<li><button type="button" class="rc-step" data-n="${n}" aria-pressed="${done.has(n)}">
           <span class="rc-order" aria-hidden="true">${n + 1}</span><span class="rc-step-text">${neat(step)}</span>
           ${timed ? `<span class="rc-step-time">${esc(stepDuration(r.st[n]))}</span>` : ''}<span class="rc-check" aria-hidden="true"></span>
         </button></li>`).join('')}</ol>
       </section>
       ${tip ? `<aside class="rc-tip" aria-labelledby="rcTip"><h4 id="rcTip">${esc(t('rcTip'))}</h4><p>${neat(tip)}</p></aside>` : ''}`;
+    markSteps(done);
+  }
+  // How many steps are done, and which one comes next.
+  function markSteps(done) {
+    const steps = $$('.rc-step', dishBody), next = steps.find((step, n) => !done.has(n));
+    const count = steps.filter((step, n) => done.has(n)).length;
+    for (const step of steps) { if (step === next) step.setAttribute('aria-current', 'step'); else step.removeAttribute('aria-current'); }
+    $('.rc-progress', dishBody).textContent = t('rcProgress')(count, steps.length);
+    $$('.rc-bar i', dishBody).forEach((part, n) => part.classList.toggle('on', n < count));
+    return next;
   }
   dishBody.addEventListener('click', e => {
     const step = e.target.closest('.rc-step');
     if (step) {
-      const {done} = cookingOf(DISH_BY_ID.get(dishDialog.dataset.dish)), n = +step.dataset.n;
-      done.has(n) ? done.delete(n) : done.add(n);
-      step.setAttribute('aria-pressed', String(done.has(n)));
-      $('.rc-progress', dishBody).textContent = t('rcProgress')(done.size, step.closest('.rc-steps').children.length);
+      const cook = cookingOf(DISH_BY_ID.get(dishDialog.dataset.dish)), {done} = cook, n = +step.dataset.n, on = !done.has(n);
+      on ? done.add(n) : done.delete(n);
+      keepCooking(cook);
+      step.setAttribute('aria-pressed', String(on));
+      const next = markSteps(done);
+      if (!on) return;
+      once(step, 'is-new', 320);
+      navigator.vibrate?.(12);
+      if (!next) hearts($('.rc-bar', dishBody), 5);
+      else if (+next.dataset.n > n) next.scrollIntoView({block: 'nearest', behavior: reducedMotion.matches ? 'instant' : 'smooth'});
       return;
     }
     const again = e.target.closest('[data-rc-again]');
@@ -2625,14 +2718,16 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
       const d = DISH_BY_ID.get(dishDialog.dataset.dish);
       $('#recipeBox', dishBody).innerHTML = `<p class="rc-loading" role="status">${esc(t('rcLoading'))}</p>`;
       fillRecipe(d);
-      $('.close', dishBody).focus({preventScroll: true});
+      startAtTitle(dishDialog);
       return;
     }
     const more = e.target.closest('[data-rc-people]'), box = more && $('#recipeBox', dishBody);
     if (box && box.recipe) {
       const r = box.recipe, d = DISH_BY_ID.get(box.dataset.dish), cook = cookingOf(d), delta = +more.dataset.rcPeople;
       cook.people = Math.max(1, Math.min(12, (cook.people || recipeServingCount(r)) + delta));
+      keepCooking(cook);
       renderRecipe(d, r);
+      once($('.rc-amounts', dishBody), 'is-new', 300);
       const buttons = $('[data-rc-yield]', dishBody);
       ($(`[data-rc-people="${delta}"]:enabled`, buttons) || $('button:enabled', buttons))?.focus();
     }
@@ -2666,6 +2761,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   dishDialog.addEventListener('close', () => {
     if (dishDialog.open) return;
     $('.player', dishBody)?.replaceChildren();
+    awake?.release();
     // A card drawn anew meanwhile is another element with the same dish.
     const back = openedFrom?.isConnected ? openedFrom : dishDialog.dataset.dish && $(`#results h3 [data-open="${CSS.escape(dishDialog.dataset.dish)}"]`) || $('#catalogTitle');
     back?.focus({preventScroll: back !== openedFrom});
@@ -2679,22 +2775,35 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   // Back closes the sheet that is open instead of leaving the page: each open sheet is one step in the history.
   const stack = [], steps = () => history.state?.sheet || 0;
   if (history.state?.sheet === undefined) history.replaceState({sheet: 0}, '');
-  let leaving = '';
+  function layerOpened(layer) {
+    stack.push(layer);
+    const open = stack.filter(one => one.open).length;
+    if (steps() < open) { history.scrollRestoration = 'manual'; history.pushState({sheet: open}, ''); }
+  }
+  function layerClosed() {
+    stack.splice(0, stack.length, ...stack.filter(one => one.open));
+    if (steps() > stack.length && !leaving) { leaving = location.href; history.back(); }
+  }
   for (const sheet of $$('dialog')) {
     const show = sheet.showModal;
     sheet.showModal = () => {
       show.call(sheet);
       sheetOpened = performance.now();
-      stack.push(sheet);
-      const open = stack.filter(one => one.open).length;
-      if (steps() < open) { history.scrollRestoration = 'manual'; history.pushState({sheet: open}, ''); }
+      layerOpened(sheet);
+      rest();
     };
     sheet.addEventListener('close', () => {
+      rest();
       if (sheet.open) return;
-      stack.splice(0, stack.length, ...stack.filter(one => one.open));
       if (sheet === dishDialog && new URLSearchParams(location.hash.slice(1)).has('mon')) history.replaceState(history.state, '', location.pathname + location.search);
-      if (steps() > stack.length && !leaving) { leaving = location.href; history.back(); }
+      layerClosed();
     });
+  }
+  // The kitchen stands still behind a sheet; not behind the themes, which are tried on it.
+  function rest() {
+    const still = $$('dialog').some(sheet => sheet.open && sheet.id !== 'themeDialog');
+    $('#hero').classList.toggle('is-still', still);
+    NAU_THEME.rest(still);
   }
   addEventListener('popstate', () => {
     const open = stack.filter(one => one.open);
@@ -2789,7 +2898,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     const add = j => {
       const detail = gain(j) ? t('tuUnlocks')(gain(j)) : '';
       return `<li><button type="button" class="tu-add" data-tu-in="${ING[j].id}" aria-label="${esc([t('tuIn')(ingName(j)), detail].filter(Boolean).join('. '))}">${icon(ingIco(j))}
-        <span class="tu-add-text"><span class="tu-name">${esc(ingName(j))}</span>${detail ? `<small>${esc(detail)}</small>` : ''}</span><b aria-hidden="true">+</b></button></li>`;
+        <span class="tu-add-text"><span class="tu-name">${esc(ingName(j))}</span>${detail ? `<small>${esc(t('tuUnlocksShort')(gain(j)))}</small>` : ''}</span><b aria-hidden="true">+</b></button></li>`;
     };
     const shelves = (kind, list) => {
       const groups = t('tuShelves')[kind].map(name => ({name, ingredients: []}));
@@ -2854,9 +2963,8 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
       if (!reducedMotion.matches) tuDialog.classList.add('opening');
       tuDialog.showModal();
     }
-    const close = $('.close', tuDialog);
-    close.setAttribute('aria-label', t('close'));
-    close.focus();
+    $('.close', tuDialog).setAttribute('aria-label', t('close'));
+    startAtTitle(tuDialog);
   }
   const tuSubmit = $('#tuForm [type="submit"]'), tuSearchStatus = $('#tuSearchStatus');
   let tuOpenedFrom = null, tuItems = [], tuActive = -1;
@@ -2954,6 +3062,8 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
 
   // ------------------------------------------------------------------ shopping list
   const shopDialog = $('#shopDialog'), shopBody = $('#shopBody');
+  const CAN_SEND = Boolean(navigator.share) && matchMedia('(pointer: coarse)').matches;   // a phone's own "send to" sheet
+  let shopTimer = 0;
   function addMissing(id) {
     const d = DISH_BY_ID.get(id), have = haveSet();
     for (const j of score(d, have).missing) {
@@ -2966,7 +3076,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     $('#status').textContent = t('added');
   }
   function shopToast(message, was) {
-    toast(message, () => { state.shop = was; persist(); renderShop(); renderCounts(); $('.close', shopBody).focus({preventScroll: true}); }, $('#shopToast'));
+    toast(message, () => { state.shop = was; persist(); renderShop(); renderCounts(); startAtTitle(shopDialog); }, $('#shopToast'));
   }
   shopDialog.addEventListener('close', () => { $('#shopToast').hidden = true; });
   // Where the browser does not give the clipboard (an address without https, an old phone), the old way.
@@ -2983,15 +3093,37 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     return done;
   }
   function renderShop() {
+    clearTimeout(shopTimer); shopTimer = 0;
     const items = [...state.shop.entries()].map(([id, x]) => ({g: ING_BY_ID.get(id), ...x})).filter(x => x.g)
       .sort((a, b) => GROUPS.findIndex(g => g[0] === a.g.group) - GROUPS.findIndex(g => g[0] === b.g.group) || compareText(a.g.vi, b.g.vi, 'vi'));
+    const row = x => `<li class="${x.done ? 'done' : ''}" data-item="${x.g.id}"><label><input type="checkbox" data-done="${x.g.id}" ${x.done ? 'checked' : ''}>${icon(ingIco(x.g.i))}<span class="shop-name">${esc(ingName(x.g.i))}</span>
+        ${x.dishes.length ? `<span class="from">${esc(t('shopFor'))} ${esc(x.dishes.map(id => dishName(DISH_BY_ID.get(id))).join(', '))}</span>` : ''}</label></li>`;
+    const part = list => list.length ? `<ul class="shop-list">${list.map(row).join('')}</ul>` : '', bought = items.filter(x => x.done);
     shopBody.innerHTML = `<div class="sheet-head plain-head"><h2 id="shopTitle">${esc(t('shopTitle'))}</h2>
         <button type="button" class="close" data-close aria-label="${esc(t('close'))}">${pxIcon('close')}</button></div>
-      ${items.length ? `<ul class="shop-list">${items.map(x => `<li class="${x.done ? 'done' : ''}"><label><input type="checkbox" data-done="${x.g.id}" ${x.done ? 'checked' : ''}>${icon(ingIco(x.g.i))}<span class="shop-name">${esc(ingName(x.g.i))}</span>
-        ${x.dishes.length ? `<span class="from">${esc(t('shopFor'))} ${esc(x.dishes.map(id => dishName(DISH_BY_ID.get(id))).join(', '))}</span>` : ''}</label></li>`).join('')}</ul>
-      <div class="sheet-actions"><button type="button" class="btn btn-primary btn-small" data-copy>${esc(t('copy'))}</button><button type="button" class="btn btn-small" data-clear-done>${esc(t('clearDone'))}</button><button type="button" class="text-btn" data-clear-shop>${esc(t('clearShop'))}</button></div>`
-      : `<p class="empty">${esc(t('shopEmpty'))}</p>`}`;
+      ${items.length ? `${part(items.filter(x => !x.done))}${bought.length ? `<h3 class="shop-bought">${esc(t('shopBought'))}</h3>${part(bought)}` : ''}
+      <div class="sheet-actions">${CAN_SEND ? `<button type="button" class="btn btn-primary btn-small" data-send>${esc(t('share'))}</button>` : ''}<button type="button" class="btn${CAN_SEND ? '' : ' btn-primary'} btn-small" data-copy>${esc(t('copy'))}</button><button type="button" class="btn btn-small" data-clear-done>${esc(t('clearDone'))}</button><button type="button" class="text-btn" data-clear-shop>${esc(t('clearShop'))}</button></div>`
+      : `<div class="empty"><p>${esc(t('shopEmpty'))}</p><button type="button" class="btn btn-primary btn-small" data-shop-find>${esc(t('shopFind'))}</button></div>`}`;
   }
+  // What was bought goes below the rest, once nobody has touched the list for a moment: no row slips away under a finger.
+  function settleShop() {
+    clearTimeout(shopTimer);
+    shopTimer = setTimeout(() => {
+      shopTimer = 0;
+      if (!shopDialog.open) return;
+      const rows = () => $$('[data-item]', shopBody), top = shopBody.scrollTop, was = new Map(rows().map(li => [li.dataset.item, li.getBoundingClientRect().top]));
+      const at = document.activeElement?.dataset.done;
+      steady(renderShop);
+      if (at && !shopDialog.contains(document.activeElement)) $(`[data-done="${at}"]`, shopBody)?.focus({preventScroll: true});
+      shopBody.scrollTop = top;
+      if (reducedMotion.matches) return;
+      for (const li of rows()) {
+        const from = was.get(li.dataset.item) - li.getBoundingClientRect().top;
+        if (from) li.animate([{transform: `translateY(${from}px)`}, {transform: 'none'}], {duration: 240, easing: 'cubic-bezier(.2, .8, .3, 1)'});
+      }
+    }, 1200);
+  }
+  shopBody.addEventListener('pointerdown', () => { if (shopTimer) settleShop(); });
 
   // ------------------------------------------------------------------ mâm cơm
   const SLOTS = ['man', 'canh', 'xao-rau'];
@@ -3040,7 +3172,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     }
     state.mamInputs = inputs;
     state.mamNow = Object.fromEntries(Object.entries(picks).map(([role, s]) => [role, s.d.id]));
-    $('#mamSlots').innerHTML = SLOTS.map(role => `<li class="slot"><div class="slot-head"><h3 class="slot-label">${esc(t('slot')[role])}</h3>${picks[role] ? `<button type="button" class="text-btn" data-swap="${role}" aria-label="${esc(t('swap'))}: ${esc(t('slot')[role])}">${esc(t('swap'))}</button>` : ''}</div>
+    $('#mamSlots').innerHTML = SLOTS.map(role => `<li class="slot" data-slot="${role}"><div class="slot-head"><h3 class="slot-label">${esc(t('slot')[role])}</h3>${picks[role] ? `<button type="button" class="text-btn" data-swap="${role}" aria-label="${esc(t('swap'))}: ${esc(t('slot')[role])}">${esc(t('swap'))}</button>` : ''}</div>
       ${picks[role] ? `<ul class="grid">${card(picks[role])}</ul>` : `<p class="slot-empty">${esc(t('mamNeed'))}</p>`}</li>`).join('');
   }
 
@@ -3055,6 +3187,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     const el = e.target.closest('button, a');
     if (!el) return;
     const ds = el.dataset;
+    if (el.classList.contains('on-tag')) queueMicrotask(() => ($('#onFilters button') || $('#filterBox > summary')).focus({preventScroll: true}));
     if ('tuOpen' in ds) { openTu(el); return; }
     const section = ds.dishSection || (el.id === 'drinksCounter' ? 'drinks' : '');
     if (section) {
@@ -3111,6 +3244,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     if (ds.time !== undefined) { state.time = +ds.time; updateFilter(el, 'time'); return; }
     if (ds.cuisine) { state.cuisines.has(ds.cuisine) ? state.cuisines.delete(ds.cuisine) : state.cuisines.add(ds.cuisine); updateFilter(el, 'cuisine'); return; }
     if (ds.role) { state.roles.has(ds.role) ? state.roles.delete(ds.role) : state.roles.add(ds.role); updateFilter(el, 'role'); return; }
+    if ('clearSearch' in ds) { openCatalog('', !state.have.size || state.browsing); return; }
     if ('clearFilters' in ds) {
       clearFilters();
       state.rice = 'all'; state.dishType = ''; state.shown = PAGE; state.tabPicked = false;
@@ -3158,25 +3292,34 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
         const on = set.has(id);
         el.setAttribute('aria-pressed', String(on));
         el.innerHTML = ds.save ? pxIcon(on ? 'bookmark-on' : 'bookmark') + esc(t(on ? 'mUnkeep' : 'mKeep')) : pxIcon(on ? 'heart' : 'heart-o') + esc(t(on ? 'mUnfav' : 'mFav'));
+        if (on) { once(el, 'is-new', 600); if (ds.fav) hearts(el); }
       }
       remark(id); if (state.mamOpen) renderMam();
       return;
     }
     if (ds.vidAgain !== undefined) { showVideo(el.closest('.vid'), +el.closest('.vid').dataset.at || 0); return; }
     if (ds.vidPick !== undefined) { showVideo(el.closest('.vid'), +ds.vidPick); return; }
-    if (ds.shop) { addMissing(ds.shop); el.lastChild.textContent = t('added'); el.nextElementSibling?.focus({preventScroll: true}); el.disabled = true; return; }
+    if (ds.shop) {
+      if (el.getAttribute('aria-disabled')) return;
+      addMissing(ds.shop); say(t('added'));
+      el.innerHTML = pxIcon('check') + esc(t('added')); el.classList.add('is-done'); el.setAttribute('aria-disabled', 'true');   // it keeps the focus
+      once(el, 'is-new', 600);
+      return;
+    }
     if ('close' in ds) { el.closest('dialog').close(); return; }
     if ('back' in ds) { state.view = 'results'; renderResults(); renderCounts(); $('#catalogTitle').focus(); return; }
-    if (ds.swap) { delete state.mamFix[ds.swap]; persist(); state.mamTurn = state.mamTurn || {}; state.mamTurn[ds.swap] = (state.mamTurn[ds.swap] || 0) + 1; steady(() => renderMam(ds.swap)); return; }
+    if (ds.swap) { delete state.mamFix[ds.swap]; persist(); state.mamTurn = state.mamTurn || {}; state.mamTurn[ds.swap] = (state.mamTurn[ds.swap] || 0) + 1; steady(() => renderMam(ds.swap)); once($(`[data-slot="${ds.swap}"]`), 'is-new', 400); return; }
     if (ds.menu) { const r = el.getBoundingClientRect(); openMenu({dish: ds.menu}, r.right, r.bottom + 4, el, true); return; }
     if ('unhide' in ds) { state.hidden.clear(); refresh(false); return; }
     if (ds.noeat) { state.noEat.delete(ING_BY_ID.get(ds.noeat).i); refresh(false); return; }
-    if ('copy' in ds) {
+    if ('shopFind' in ds) { shopDialog.close(); openCatalog('', true); return; }
+    if ('copy' in ds || 'send' in ds) {
       const text = [...state.shop.entries()].filter(([, x]) => !x.done).map(([id]) => '- ' + ingName(ING_BY_ID.get(id).i)).join('\n');
       const tell = word => {
-        el.textContent = t(word);
-        clearTimeout(el.back); el.back = setTimeout(() => { el.textContent = t('copy'); }, 2000);
+        el.textContent = t(word); say(t(word));
+        clearTimeout(el.back); el.back = setTimeout(() => { el.textContent = t('send' in ds ? 'share' : 'copy'); }, 2000);
       };
+      if (text && 'send' in ds) { navigator.share({text: t('shopTitle') + ':\n' + text}).catch(() => {}); return; }
       if (text) copyText(t('shopTitle') + ':\n' + text).then(ok => tell(ok ? 'copied' : 'copyFail'));
       else tell('nothingToCopy');
       return;
@@ -3246,7 +3389,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     const box = e.target.closest('[data-done]');
     if (!box) return;
     const item = state.shop.get(box.dataset.done);
-    if (item) { item.done = box.checked ? 1 : 0; persist(); box.closest('li').classList.toggle('done', box.checked); renderCounts(); }
+    if (item) { item.done = box.checked ? 1 : 0; persist(); box.closest('li').classList.toggle('done', box.checked); renderCounts(); settleShop(); if (box.checked) navigator.vibrate?.(12); }
   });
   results.addEventListener('keydown', e => {
     const tab = e.target.closest('[role=tab]');
@@ -3269,7 +3412,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     state.have = new Set(); state.pin = new Set(); refresh();
     toast(t('tCleared'), () => { state.have = have; state.pin = pin; refresh(); });
   });
-  $('#shopButton').addEventListener('click', () => { renderShop(); shopDialog.showModal(); $('.close', shopBody).focus(); });
+  $('#shopButton').addEventListener('click', () => { renderShop(); shopDialog.showModal(); startAtTitle(shopDialog); });
   $('#savedButton').addEventListener('click', () => {
     state.view = state.view === 'saved' ? 'results' : 'saved';
     renderResults(); renderCounts();
@@ -3282,7 +3425,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     $('#mam').hidden = false; renderMam(); goMam();
   });
   const filtersOn = () => state.time || state.chay || state.cheap || state.withVideo || state.rice !== 'all' || state.cuisines.size || state.roles.size || state.levels.size;
-  $('#mamShuffle').addEventListener('click', () => { state.mamSeed++; state.mamTurn = {}; state.mamFix = {}; persist(); renderMam(); });
+  $('#mamShuffle').addEventListener('click', () => { state.mamSeed++; state.mamTurn = {}; state.mamFix = {}; persist(); renderMam(); $$('.slot').forEach(slot => once(slot, 'is-new', 400)); });
   $('#pickButton').addEventListener('click', e => {
     const inSection = currentSection(), here = inSection || state.dishSearch;
     let pool;
@@ -3297,10 +3440,13 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     }
     const others = pool.filter(s => s.d.id !== state.lastPick), choices = others.length ? others : pool;
     if (!choices.length) { toast(t(state.have.size && !here && !filtersOn() ? 'pickNone' : 'pickNoneHere')); return; }
-    once(e.currentTarget, 'is-rolling', 500);
-    const s = choices[Math.floor(Math.random() * choices.length)];
+    const s = choices[Math.floor(Math.random() * choices.length)], button = e.currentTarget;
+    if (button.classList.contains('is-rolling')) return;
     state.lastPick = s.d.id;
-    openDish(s.d.id, e.currentTarget);
+    if (reducedMotion.matches) { openDish(s.d.id, button); return; }
+    // The dice roll first, then show what they fell on.
+    once(button, 'is-rolling', 360);
+    setTimeout(() => { if (document.querySelector('dialog[open]')) return; openDish(s.d.id, button); once($('.dish-head .icon', dishBody), 'is-new', 600); }, 340);
   });
   function setLang(l, save = true) {
     lang = l;
@@ -3311,6 +3457,7 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     search.placeholder = t('placeholder');
     updateSearchButton();
     tuSearch.placeholder = t('tuSearchPh');
+    $('#toTop').setAttribute('aria-label', t('toTop'));
     document.title = l === 'vi' ? 'bebi nấu gì?' : 'bebi nấu gì? What to cook today';
     if (l === 'en') namesIn();
     renderAll(); renderAir(); profiles?.updateButtons();
@@ -3326,23 +3473,45 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   // choose, require, pantry, shopping and "can't eat".
   const ctx = $('#ctxMenu'), toastBox = $('#toast');
   let menuFrom = null, toastTimer = 0, activeToast = toastBox;
+  // On a phone the menu lies along the bottom like a sheet: Back closes it, and a tap beside it does nothing else.
+  const docked = matchMedia('(max-width: 500px)'), menuLayer = {get open() { return !ctx.hidden; }, close() { closeMenu(false); }};
+  // Said aloud: one line in the page and one in each sheet, always there, filled a moment later so that it is noticed.
+  function say(text) {
+    const line = $('dialog[open] > [data-say]') || $('body > [data-say]');
+    line.textContent = '';
+    setTimeout(() => { line.textContent = text; }, 60);
+  }
   function toast(text, undo, box = toastBox) {
     if (activeToast !== box) activeToast.hidden = true;
     activeToast = box;
     box.innerHTML = `<span>${esc(text)}</span>${undo ? `<button type="button">${esc(t('undo'))}</button>` : ''}`;
-    box.hidden = false;
+    box.hidden = true; void box.offsetWidth; box.hidden = false;   // one after another pops up again
+    say(text);
     if (undo) box.querySelector('button').onclick = () => { undo(); box.hidden = true; };
+    leaveIn(undo ? 10000 : 2600);
+  }
+  function leaveIn(ms) {
+    const box = activeToast;
     clearTimeout(toastTimer);
     box.classList.remove('is-leaving');
     const gone = () => {
-      if (box.contains(document.activeElement)) ($('.close', box.closest('dialog') || document.createElement('i')) || $('#catalogTitle')).focus({preventScroll: true});
+      if (box.contains(document.activeElement)) { const sheet = box.closest('dialog'); if (sheet) startAtTitle(sheet); else $('#catalogTitle').focus({preventScroll: true}); }
       box.hidden = true; box.classList.remove('is-leaving');
     };
     toastTimer = setTimeout(() => {
       if (reducedMotion.matches) { gone(); return; }
       box.classList.add('is-leaving');
       toastTimer = setTimeout(gone, 160);
-    }, undo ? 6000 : 2600);
+    }, ms);
+  }
+  // It waits while the pointer, a finger or the keyboard is on it.
+  for (const box of $$('.toast')) {
+    const wait = () => { if (box === activeToast && !box.hidden) { clearTimeout(toastTimer); box.classList.remove('is-leaving'); } };
+    const go = () => { if (box === activeToast && !box.hidden) leaveIn(4000); };
+    box.addEventListener('pointerenter', wait);
+    box.addEventListener('pointerleave', go);
+    box.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) wait(); });
+    box.addEventListener('focusout', go);
   }
   const item = (act, ic, label, on = false, cls = '') => `<button type="button" role="menuitem" class="${cls}${on ? ' on' : ''}" data-act="${act}">${pxIcon(ic)}<span>${esc(label)}</span></button>`;
   function openMenu(target, x, y, from, alignRight) {
@@ -3361,7 +3530,8 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
         + item('open', 'search', t('mOpen'))
         + (liveVideos(d).length ? item('video', 'play', t('mVideo')) : '')
         + item('copy', 'link', t('mCopy'))
-        + item('hide', 'hide', t('mHide'));
+        + '<hr>'
+        + item('hide', 'hide', t('mHide'), false, 'away');
     } else {
       const g = ING_BY_ID.get(target.ing);
       if (!g) return;
@@ -3379,17 +3549,25 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     ctx.dataset.dish = target.dish || '';
     ctx.dataset.ing = target.ing || '';
     ctx.hidden = false;
+    if (docked.matches) {
+      ctx.style.cssText = '';
+      layerOpened(menuLayer);
+      ctx.querySelector('button')?.focus();
+      return;
+    }
     const w = ctx.offsetWidth, h = ctx.offsetHeight;
     let left = alignRight ? x - w : x, top = y;
     left = Math.max(8, Math.min(left, innerWidth - w - 8));
     if (top + h > innerHeight - 8) top = Math.max(8, (alignRight ? y - h - 52 : y - h));
     ctx.style.left = left + 'px';
     ctx.style.top = top + 'px';
+    ctx.style.transformOrigin = `${Math.max(0, Math.min(w, x - left))}px ${Math.max(0, Math.min(h, y - top))}px`;
     ctx.querySelector('button')?.focus();
   }
   function closeMenu(refocus) {
     if (ctx.hidden) return;
     ctx.hidden = true;
+    if (stack.includes(menuLayer)) layerClosed();
     if (refocus && menuFrom && menuFrom.focus) menuFrom.focus();
   }
   ctx.addEventListener('click', e => {
@@ -3401,14 +3579,14 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
       const name = dishName(d);
       if (act === 'fav') {
         const on = !state.fav.has(id);
-        on ? state.fav.add(id) : state.fav.delete(id);
-        persist(); renderCounts(); remark(id); if (state.mamOpen) renderMam(); toast(t(on ? 'tFav' : 'tUnfav')(name));
+        const put = keep => { keep ? state.fav.add(id) : state.fav.delete(id); persist(); renderCounts(); remark(id); if (state.mamOpen) renderMam(); };
+        put(on); toast(t(on ? 'tFav' : 'tUnfav')(name), on ? null : () => put(true));
         const mark = on && $(`[data-dish="${CSS.escape(id)}"] .marks .fav`);
         if (mark) { once(mark, 'is-new', 600); hearts(mark); cheer(); }
       } else if (act === 'keep') {
         const on = !state.saved.has(id);
-        on ? state.saved.add(id) : state.saved.delete(id);
-        persist(); renderCounts(); remark(id); if (state.mamOpen) renderMam(); if (on) toast(t('tKeep')(name));
+        const put = keep => { keep ? state.saved.add(id) : state.saved.delete(id); persist(); renderCounts(); remark(id); if (state.mamOpen) renderMam(); };
+        put(on); toast(t(on ? 'tKeep' : 'tUnkeep')(name), on ? null : () => put(true));
       } else if (act === 'mam') {
         state.mamFix[d.role] = id; persist();
         state.mamOpen = true; $('#mam').hidden = false; renderMam();
@@ -3453,7 +3631,11 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
     else if (e.key === 'End') { e.preventDefault(); items[items.length - 1].focus(); }
     else if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); closeMenu(true); }
   });
-  document.addEventListener('pointerdown', e => { if (!ctx.hidden && !ctx.contains(e.target)) closeMenu(false); }, true);
+  document.addEventListener('pointerdown', e => {
+    if (ctx.hidden || ctx.contains(e.target)) return;
+    closeMenu(false);
+    if (docked.matches) swallowUntil = performance.now() + 500;
+  }, true);
   addEventListener('scroll', () => closeMenu(false), {passive: true});
   addEventListener('resize', () => closeMenu(false));
   // What a right click or long press is about: a dish card, or an ingredient chip.
@@ -3567,19 +3749,26 @@ window.NAU_ICONS = {"bot-dau-ga-rang":"bot-mi","bot-dau-nanh":"bot-mi","dau-den"
   function freshen() { once($('.tier', $('#results')), 'is-new', 700); }
   function hearts(from, count = 4, size = 2) {
     if (reducedMotion.matches) return;
-    const box = from.getBoundingClientRect(), x = box.left + box.width / 2 + scrollX, y = box.top + Math.min(box.height / 2, box.height * .3) + scrollY;
+    const sheet = from.closest('dialog');   // a sheet lies over the page, and so do its hearts
+    const box = from.getBoundingClientRect(), x = box.left + box.width / 2 + (sheet ? 0 : scrollX), y = box.top + Math.min(box.height / 2, box.height * .3) + (sheet ? 0 : scrollY);
+    const spread = Math.min(box.width, 180);
     for (let i = 0; i < count; i++) {
       const heart = document.createElement('i');
       heart.className = 'love-pop';
-      heart.style.cssText = `left:${x + (i - (count - 1) / 2) * box.width * .3}px;top:${y}px;--size:${size + i % 2};--late:${i * 70}ms;--dx:${(i - (count - 1) / 2) * 3}px`;
+      heart.style.cssText = `${sheet ? 'position:fixed;' : ''}left:${x + (i - (count - 1) / 2) * spread * .3}px;top:${y}px;--size:${size + i % 2};--late:${i * 70}ms;--dx:${(i - (count - 1) / 2) * 3}px`;
       heart.addEventListener('animationend', () => heart.remove());
-      document.body.append(heart);
+      (sheet || document.body).append(heart);
     }
   }
   kChef.addEventListener('click', () => { cheer(); hearts(kChef, 3, innerWidth > 700 ? 3 : 2); });
   // What is out of sight does not move and is not drawn.
   const outOfSight = new IntersectionObserver(entries => entries.forEach(en => en.target.classList.toggle('is-away', !en.isIntersecting)), {rootMargin: '200px 0px'});
   [hero, $('.picker-layout'), $('#catalogControls')].forEach(el => outOfSight.observe(el));
+
+  // A long list has a way back up: once its toolbar lies some screens above.
+  const toTop = $('#toTop');
+  new IntersectionObserver(seen => { const {isIntersecting, boundingClientRect: box} = seen.at(-1); toTop.hidden = isIntersecting || box.bottom > 0; }, {rootMargin: '300% 0px 0px 0px'}).observe($('#catalogControls'));
+  toTop.addEventListener('click', () => { $('#catalogTitle').focus({preventScroll: true}); $('#catalogControls').scrollIntoView({block: 'start', behavior: 'instant'}); });
 
   // ------------------------------------------------------------------ takedown link
   $('#takedownLink').href = `${REPO}/issues/new?` + new URLSearchParams({title: 'Yêu cầu gỡ hoặc sửa', body: 'Video hoặc món cần gỡ hay sửa (dán link gốc):\n\n'});
